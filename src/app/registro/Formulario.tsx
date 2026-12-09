@@ -99,16 +99,14 @@ export function FormularioRegistro({ ligas, categorias, equipos, posiciones }: P
       </fieldset>
 
       <fieldset className="tarjeta flex flex-col gap-3 p-5 text-sm">
-        <legend className="titulo px-1 text-sm text-marca">Consentimientos</legend>
-        {[
-          ["acepta_terminos", "Acepto los Términos de Uso (obligatorio)", e.acepta_terminos],
-          ["acepta_aviso", `${conTutor ? "Como padre, madre o tutor, acepto" : "Acepto"} el Aviso de Privacidad y el tratamiento de datos (obligatorio)`, e.acepta_aviso],
-          ["acepta_imagen", "Autorizo el uso de la imagen del atleta en la plataforma (opcional)"],
-          ["acepta_coaches", "Autorizo compartir los resultados con Coaches aprobados (opcional)"],
-          ["acepta_comunicaciones", "Quiero recibir avisos de próximos Combines (opcional)"],
-        ].map(([n, t, err]) => (
-          <label key={n} className="flex items-start gap-3"><input type="checkbox" name={n} className="mt-1 h-5 w-5 accent-[#00c795]" /><span>{t}{err && <span className="block text-xs text-bajo">{err}</span>}</span></label>
-        ))}
+        <legend className="titulo px-1 text-sm text-marca">Consentimiento</legend>
+        <label className="flex items-start gap-3">
+          <input type="checkbox" name="acepta_todo" required className="mt-1 h-5 w-5 shrink-0 accent-[#00c795]" />
+          <span>
+            {conTutor ? "Como padre, madre o tutor del atleta, acepto" : "Acepto"} los Términos de Uso y el Aviso de Privacidad, y autorizo el tratamiento de los datos, el uso de la imagen del atleta en la plataforma, que sus resultados se compartan con Coaches aprobados y recibir avisos de próximos Combines.
+            {(e.acepta_terminos || e.acepta_aviso) && <span className="block text-xs text-bajo">Debes aceptar el consentimiento para continuar</span>}
+          </span>
+        </label>
         <p className="text-xs text-suave">El perfil solo se publica cuando el padre, madre o tutor firma la hoja de consentimiento el día del Combine.</p>
       </fieldset>
 

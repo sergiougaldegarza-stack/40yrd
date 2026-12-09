@@ -10,7 +10,10 @@ export type EstadoRegistro = { errores?: Record<string, string>; error?: string;
 const VERSION_LEGAL = "borrador-2026-12"; // cambia cuando el abogado apruebe los textos
 
 export async function preRegistrar(_: EstadoRegistro, form: FormData): Promise<EstadoRegistro> {
-  const crudo = Object.fromEntries(form.entries());
+  const crudo: Record<string, FormDataEntryValue> = Object.fromEntries(form.entries());
+  // Un solo consentimiento integral (Checo, 2026-12-09): cubre todos los permisos.
+  if (crudo.acepta_todo === "on")
+    for (const k of ["acepta_terminos", "acepta_aviso", "acepta_imagen", "acepta_coaches", "acepta_comunicaciones"]) crudo[k] = "on";
   const r = esquemaPreregistro.safeParse(crudo);
   if (!r.success) {
     const errores: Record<string, string> = {};
