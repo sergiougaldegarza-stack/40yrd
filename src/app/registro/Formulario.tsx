@@ -79,13 +79,13 @@ export function FormularioRegistro({ ligas, categorias, equipos, posiciones }: P
             <option value="">Elige…</option>{ligas.map((l) => <option key={l.id} value={l.id}>{l.nombre}</option>)}
           </select>
         </Campo>
-        <Campo nombre="categoria_id" etiqueta="Categoría">
-          <select key={`c${liga}`} id="categoria_id" name="categoria_id" className="campo"><option value="">Elige…</option>{categorias.filter((c) => c.liga_id === liga).map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}</select>
+        <Campo nombre="categoria_id" etiqueta="Categoría" error={e.categoria_id}>
+          <select key={`c${liga}`} id="categoria_id" name="categoria_id" className="campo" required><option value="">Elige…</option>{categorias.filter((c) => c.liga_id === liga).map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}</select>
         </Campo>
         <div className="md:col-span-2">
           <Campo nombre="equipo_id" etiqueta="Equipo" error={e.equipo_id}>
             {!equipoOtro ? (
-              <select key={`e${liga}`} id="equipo_id" name="equipo_id" className="campo" onChange={(ev) => setEquipoOtro(ev.target.value === "otro")}>
+              <select key={`e${liga}`} id="equipo_id" name="equipo_id" className="campo" required onChange={(ev) => setEquipoOtro(ev.target.value === "otro")}>
                 <option value="">Elige…</option>{equipos.filter((q) => q.liga_id === liga).map((q) => <option key={q.id} value={q.id}>{q.nombre}</option>)}
                 <option value="otro">Mi equipo no está en la lista…</option>
               </select>
@@ -95,7 +95,7 @@ export function FormularioRegistro({ ligas, categorias, equipos, posiciones }: P
           </Campo>
           {equipoOtro && <p className="mt-1 text-xs text-suave">El Administrador revisará y aprobará el equipo nuevo.</p>}
         </div>
-        <Campo nombre="posicion_principal" etiqueta="Posición principal"><select id="posicion_principal" name="posicion_principal" className="campo" required><option value="">Elige…</option>{posiciones.map((p) => <option key={p.codigo} value={p.codigo}>{p.codigo.replace("OL_", "OL ")} · {p.nombre}</option>)}</select></Campo>
+        <Campo nombre="posicion_principal" etiqueta="Posición principal" error={e.posicion_principal}><select id="posicion_principal" name="posicion_principal" className="campo" required><option value="">Elige…</option>{posiciones.map((p) => <option key={p.codigo} value={p.codigo}>{p.codigo.replace("OL_", "OL ")} · {p.nombre}</option>)}</select></Campo>
         <Campo nombre="posicion_secundaria" etiqueta="Posición secundaria (opcional)" error={e.posicion_secundaria}><select id="posicion_secundaria" name="posicion_secundaria" className="campo"><option value="">Ninguna</option>{posiciones.map((p) => <option key={p.codigo} value={p.codigo}>{p.codigo.replace("OL_", "OL ")} · {p.nombre}</option>)}</select></Campo>
       </fieldset>
 

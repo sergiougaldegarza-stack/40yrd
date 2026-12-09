@@ -23,10 +23,10 @@ export const esquemaPreregistro = z
     pais: z.string().trim().length(2).toUpperCase(),
     ciudad: opcional,
     liga_id: z.coerce.number().int().positive("Elige tu liga"),
-    categoria_id: z.coerce.number().int().positive().optional().or(z.literal("").transform(() => undefined)),
+    categoria_id: z.coerce.number({ message: "Elige tu categoría" }).int().positive("Elige tu categoría"),
     equipo_id: opcional,
     equipo_nuevo: opcional,
-    posicion_principal: z.enum(POSICIONES),
+    posicion_principal: z.enum(POSICIONES, { message: "Elige tu posición principal" }),
     posicion_secundaria: z.enum(POSICIONES).optional().or(z.literal("").transform(() => undefined)),
     correo: z.string().trim().toLowerCase().email("Correo no válido"),
     tipo_correo: z.enum(["Atleta", "Padre", "Madre", "Tutor"]),
@@ -42,6 +42,7 @@ export const esquemaPreregistro = z
     acepta_comunicaciones: z.literal("on").optional(),
   })
   .superRefine((d, ctx) => {
+    if (!d.equipo_id && !d.equipo_nuevo) ctx.addIssue({ code: "custom", path: ["equipo_id"], message: "Elige tu equipo" });
     if (d.tipo_documento === "CURP" && !CURP_RE.test(d.numero_documento))
       ctx.addIssue({ code: "custom", path: ["numero_documento"], message: "La CURP debe tener 18 caracteres válidos" });
     if (new Date(d.fecha_nacimiento) > new Date())

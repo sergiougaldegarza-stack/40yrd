@@ -26,6 +26,7 @@ export async function actualizarDeportivo(_: Estado, form: FormData): Promise<Es
   const ligaId = Number(form.get("liga_id")) || a.liga_id;
   const equipoId = Number(form.get("equipo_id")) || null;
   if (!equipoId) return { error: "Elige un equipo de la liga." };
+  if (!(Number(form.get("categoria_id")) > 0)) return { error: "Elige tu categoría." };
   const errLiga = await validarLigaEquipo(supabaseAdmin(), ligaId, Number(form.get("categoria_id")) || null, equipoId);
   if (errLiga) return { error: errLiga };
   const cambios: Record<string, unknown> = {
