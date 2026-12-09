@@ -80,12 +80,12 @@ export function FormularioRegistro({ ligas, categorias, equipos, posiciones }: P
           </select>
         </Campo>
         <Campo nombre="categoria_id" etiqueta="Categoría">
-          <select id="categoria_id" name="categoria_id" className="campo"><option value="">Elige…</option>{categorias.filter((c) => c.liga_id === liga).map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}</select>
+          <select key={`c${liga}`} id="categoria_id" name="categoria_id" className="campo"><option value="">Elige…</option>{categorias.filter((c) => c.liga_id === liga).map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}</select>
         </Campo>
         <div className="md:col-span-2">
           <Campo nombre="equipo_id" etiqueta="Equipo" error={e.equipo_id}>
             {!equipoOtro ? (
-              <select id="equipo_id" name="equipo_id" className="campo" onChange={(ev) => setEquipoOtro(ev.target.value === "otro")}>
+              <select key={`e${liga}`} id="equipo_id" name="equipo_id" className="campo" onChange={(ev) => setEquipoOtro(ev.target.value === "otro")}>
                 <option value="">Elige…</option>{equipos.filter((q) => q.liga_id === liga).map((q) => <option key={q.id} value={q.id}>{q.nombre}</option>)}
                 <option value="otro">Mi equipo no está en la lista…</option>
               </select>

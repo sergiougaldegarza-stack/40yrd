@@ -5,6 +5,7 @@ import { auditar } from "@/lib/auditoria";
 import { POSICIONES } from "@/lib/scoring";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { recalcularAtleta } from "@/lib/evaluaciones";
+import { validarLigaEquipo } from "@/lib/ligas";
 
 export type Estado = { error?: string; ok?: string } | undefined;
 
@@ -22,10 +23,15 @@ export async function actualizarDeportivo(_: Estado, form: FormData): Promise<Es
   const secundaria = String(form.get("posicion_secundaria") ?? "") || null;
   if (!(POSICIONES as readonly string[]).includes(principal)) return { error: "Posición no válida." };
   if (secundaria && (secundaria === principal || !(POSICIONES as readonly string[]).includes(secundaria))) return { error: "La posición secundaria debe ser distinta." };
+  const ligaId = Number(form.get("liga_id")) || a.liga_id;
+  const equipoId = Number(form.get("equipo_id")) || null;
+  if (!equipoId) return { error: "Elige un equipo de la liga." };
+  const errLiga = await validarLigaEquipo(supabaseAdmin(), ligaId, Number(form.get("categoria_id")) || null, equipoId);
+  if (errLiga) return { error: errLiga };
   const cambios: Record<string, unknown> = {
-    liga_id: Number(form.get("liga_id")) || a.liga_id,
+    liga_id: ligaId,
     categoria_id: Number(form.get("categoria_id")) || null,
-    equipo_id: Number(form.get("equipo_id")) || a.equipo_id,
+    equipo_id: equipoId,
     posicion_principal: principal, posicion_secundaria: secundaria,
   };
   // Nombre, documento y nacimiento solo antes del primer Combine

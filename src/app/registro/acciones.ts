@@ -1,4 +1,5 @@
 "use server";
+import { validarLigaEquipo } from "@/lib/ligas";
 import { correoInternoAtleta } from "@/lib/auth";
 import { auditar } from "@/lib/auditoria";
 import { enviarCorreo, plantillaCorreo, urlSitio } from "@/lib/correo";
@@ -28,6 +29,8 @@ export async function preRegistrar(_: EstadoRegistro, form: FormData): Promise<E
 
   // Equipo nuevo: queda pendiente de aprobación del Administrador
   let equipo_id = d.equipo_id ? Number(d.equipo_id) : null;
+  const errLiga = await validarLigaEquipo(admin, Number(d.liga_id), d.categoria_id ? Number(d.categoria_id) : null, equipo_id);
+  if (errLiga) return { errores: { [errLiga.includes("equipo") ? "equipo_id" : "liga_id"]: errLiga } };
   if (!equipo_id && d.equipo_nuevo) {
     const nombre = d.equipo_nuevo.toUpperCase();
     const { data: eq } = await admin.from("equipos").select("id").eq("liga_id", d.liga_id).ilike("nombre", nombre).maybeSingle();
