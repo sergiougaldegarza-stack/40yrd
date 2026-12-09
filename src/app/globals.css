@@ -47,6 +47,17 @@ label.etq { display: block; font-size: .85rem; color: var(--color-suave); margin
 .carta.volteada .carta-int { transform: rotateY(180deg); }
 .carta-cara { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .carta-reverso { position: absolute; inset: 0; transform: rotateY(180deg); }
+/* Talent Card holográfica (TOP 25): brillo arcoíris que sigue al mouse o al dedo, con inclinación 3D */
+.carta-holo { transition: transform .25s ease-out; transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+.carta-holo.activa { transition: none; }
+.holo { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; mix-blend-mode: color-dodge; opacity: .5;
+  background: linear-gradient(115deg, transparent 15%, rgb(255 0 150 / .5) 28%, rgb(255 220 0 / .5) 38%, rgb(0 255 170 / .5) 48%, rgb(0 180 255 / .5) 58%, rgb(170 60 255 / .5) 68%, transparent 82%);
+  background-size: 300% 300%; background-position: var(--px, 0%) var(--py, 0%); animation: holo-brillo 6s ease-in-out infinite alternate; }
+.carta-holo.activa .holo { animation: none; opacity: .7; }
+.holo::after { content: ""; position: absolute; inset: 0; border-radius: inherit; mix-blend-mode: overlay;
+  background: radial-gradient(circle at var(--px, 30%) var(--py, 20%), rgb(255 255 255 / .55), transparent 45%); }
+@keyframes holo-brillo { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
+@media (prefers-reduced-motion: reduce) { .holo { animation: none; } .carta-holo { transform: none; } }
 .cancha { background-color: #0f172a; background-image: repeating-linear-gradient(0deg, rgb(255 255 255 / .05) 0 2px, transparent 2px 40px), radial-gradient(ellipse at top, rgb(0 199 149 / .25), transparent 60%); }
 @media print { html { background: #fff; color: #0f172a; } }
 

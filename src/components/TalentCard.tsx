@@ -23,6 +23,28 @@ export function TalentCard({ d }: { d: DatosTarjeta }) {
   const [volteada, setVolteada] = useState(false);
   const frente = useRef<HTMLDivElement>(null);
   const reverso = useRef<HTMLDivElement>(null);
+  const caja = useRef<HTMLDivElement>(null);
+  // Holográfica: solo atletas que están en el TOP 25 (decisión de Checo 2026-12-09).
+  const holo = !!d.lugar && d.lugar <= 25;
+
+  function mover(ev: React.PointerEvent<HTMLDivElement>) {
+    const el = caja.current;
+    if (!el || !holo) return;
+    const r = el.getBoundingClientRect();
+    const x = (ev.clientX - r.left) / r.width;
+    const y = (ev.clientY - r.top) / r.height;
+    el.style.setProperty("--px", `${x * 100}%`);
+    el.style.setProperty("--py", `${y * 100}%`);
+    el.style.setProperty("--rx", `${(0.5 - y) * 14}deg`);
+    el.style.setProperty("--ry", `${(x - 0.5) * 14}deg`);
+    el.classList.add("activa");
+  }
+  function soltar() {
+    const el = caja.current;
+    if (!el) return;
+    ["--px", "--py", "--rx", "--ry"].forEach((v) => el.style.removeProperty(v));
+    el.classList.remove("activa");
+  }
   const partes = d.nombre.trim().split(/\s+/);
   const nombre = partes.slice(0, Math.max(1, partes.length - 2)).join(" ");
   const apellido = partes.length > 2 ? partes.slice(-2).join(" ") : partes.slice(1).join(" ");
@@ -42,7 +64,7 @@ export function TalentCard({ d }: { d: DatosTarjeta }) {
   return (
     <div className="mx-auto w-full max-w-sm">
       <p className="titulo mb-2 text-center text-sm uppercase tracking-[0.25em] text-marca">Talent Card</p>
-      <div className={`carta ${volteada ? "volteada" : ""}`}>
+      <div ref={caja} onPointerMove={mover} onPointerLeave={soltar} className={`carta ${volteada ? "volteada" : ""} ${holo ? "carta-holo" : ""}`}>
         <div className="carta-int aspect-[5/7]">
           {/* Frente */}
           <div ref={frente} className="carta-cara cancha absolute inset-0 overflow-hidden rounded-2xl border border-borde">
@@ -54,6 +76,7 @@ export function TalentCard({ d }: { d: DatosTarjeta }) {
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-fondo via-fondo/30 to-transparent" />
             <div className="absolute left-4 top-4"><Logo /></div>
+            {holo && <div className="holo" aria-hidden />}
             <div className="absolute right-4 top-14 rounded-xl border border-marca/60 bg-fondo/80 px-3 py-2 text-center">
               <p className="num titulo text-3xl text-marca">{d.puntuacion.toFixed(1)}</p>
               <Estrellas n={d.estrellas} tam="text-xs" />
