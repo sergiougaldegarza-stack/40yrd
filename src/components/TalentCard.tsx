@@ -12,6 +12,12 @@ export interface DatosTarjeta {
   pruebas: { nombre: string; valor: string; porcentaje: number | null; nivel: Nivel | null }[];
 }
 
+/** Tamaño del nombre del equipo según su largo, para que llene el renglón sin cortarse. */
+function tamEquipo(e: string) {
+  const n = e.length;
+  return n <= 12 ? "text-2xl" : n <= 16 ? "text-xl" : n <= 20 ? "text-lg" : n <= 26 ? "text-base" : "text-sm";
+}
+
 /** Talent Card del atleta (antes "tarjeta coleccionable", Módulo 10 sección 7.1; nombre decidido por Checo 2026-12-09). */
 export function TalentCard({ d }: { d: DatosTarjeta }) {
   const [volteada, setVolteada] = useState(false);
@@ -57,7 +63,7 @@ export function TalentCard({ d }: { d: DatosTarjeta }) {
               <p className="titulo text-4xl leading-none">{apellido || nombre}</p>
               <p className="mt-3 flex items-baseline gap-2">
                 <span className="titulo text-2xl leading-none text-marca">{d.posicion.replace("OL_", "OL ")}</span>
-                {d.equipo && <span className="text-xs text-suave">{d.equipo}</span>}
+                {d.equipo && <span className={`titulo min-w-0 truncate leading-none text-texto/90 ${tamEquipo(d.equipo)}`}>{d.equipo}</span>}
               </p>
             </div>
           </div>
