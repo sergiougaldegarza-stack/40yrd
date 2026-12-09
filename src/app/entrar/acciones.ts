@@ -36,7 +36,7 @@ export async function entrar(_: Estado, form: FormData): Promise<Estado> {
   }
   await auditar({ usuario_id: data.user.id, accion: "inicio_sesion" });
   if (u.debe_cambiar_contrasena) redirect("/cambiar-contrasena");
-  redirect(u.rol === "atleta" ? "/mi-perfil" : u.rol === "coach" ? "/" : "/admin");
+  redirect(u.rol === "atleta" ? "/mi-perfil" : "/");
 }
 
 export async function salir() {

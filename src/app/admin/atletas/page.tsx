@@ -1,10 +1,11 @@
 import { usuarioActual } from "@/lib/auth";
 import Link from "next/link";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { Avatar, Encabezado, Vacio } from "@/components/ui";
+import { Avatar, Encabezado, Seccion, Vacio } from "@/components/ui";
+import { aprobarEquipo } from "../acciones";
 import { fecha } from "@/lib/formato";
 
-export const metadata = { title: "Atletas" };
+export const metadata = { title: "Pre-registros" };
 
 export default async function Atletas({ searchParams }: PageProps<"/admin/atletas">) {
   const sp = await searchParams;
@@ -14,14 +15,25 @@ export default async function Atletas({ searchParams }: PageProps<"/admin/atleta
   const general = (await usuarioActual())?.rol === "admin_general"; // el número de documento solo lo ve el Admin General
   let q = sb.from("atletas").select("id, nombre_completo, numero_documento, posicion_principal, pais, foto_path, activo, consentimiento_path, creado_en, equipos(nombre), evaluaciones(estado)").order("creado_en", { ascending: false }).limit(200);
   if (buscar) q = q.or(`nombre_completo.ilike.%${buscar.replace(/[%,()]/g, "")}%,numero_documento.ilike.%${buscar.replace(/[%,()]/g, "").toUpperCase()}%`);
-  const { data } = await q;
+  const [{ data }, { data: equipos }] = await Promise.all([q, sb.from("equipos").select("id, nombre, ligas(nombre)").eq("aprobado", false)]);
   let lista = data ?? [];
   if (filtro === "sin_combine") lista = lista.filter((a) => (a.evaluaciones ?? []).length === 0);
   if (filtro === "completos") lista = lista.filter((a) => a.consentimiento_path && (a.evaluaciones as { estado: string }[]).some((e) => e.estado === "publicada"));
   const chip = (f: string, t: string) => <Link href={`/admin/atletas?filtro=${f}${buscar ? `&q=${buscar}` : ""}`} className={`rounded-full border px-3 py-1 text-sm ${filtro === f ? "border-marca text-marca" : "border-borde text-suave"}`}>{t}</Link>;
   return (
     <>
-      <Encabezado icono="atletas" etiqueta="Panel de administración" titulo="Atletas" subtitulo="Pre-registros, Fichas Combine y hojas de consentimiento" />
+      <Encabezado icono="atletas" etiqueta="Panel de administración" titulo="Pre-registros" subtitulo="Pre-registros, Fichas Combine y hojas de consentimiento" />
+      {(equipos ?? []).length > 0 && (
+        <section className="tarjeta mb-6 p-4">
+          <Seccion titulo="Equipos propuestos por atletas" icono="registro" />
+          {(equipos ?? []).map((e) => (
+            <form key={e.id} action={aprobarEquipo} className="flex items-center justify-between border-t border-borde py-2 first:border-0">
+              <span>{e.nombre} <span className="text-suave">· {(e.ligas as unknown as { nombre: string })?.nombre}</span></span>
+              <input type="hidden" name="equipo_id" value={e.id} /><button className="btn btn-sec">Aprobar</button>
+            </form>
+          ))}
+        </section>
+      )}
       <form className="mb-3 flex gap-2"><input name="q" defaultValue={buscar} placeholder="Buscar por nombre o documento" className="campo" /><input type="hidden" name="filtro" value={filtro} /><button className="btn btn-sec">Buscar</button></form>
       <div className="mb-4 flex flex-wrap gap-2">{chip("", "Todos")}{chip("sin_combine", "Pre-registros sin Combine")}{chip("completos", "Perfiles completos")}</div>
       {lista.length === 0 ? <Vacio icono="atletas" titulo="No hay atletas con ese filtro" /> : (

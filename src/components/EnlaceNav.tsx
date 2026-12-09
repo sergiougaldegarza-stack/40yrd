@@ -6,7 +6,7 @@ import { Icono, type NombreIcono } from "./Icono";
 /** Enlace del menú que se marca cuando es la sección actual. */
 export function EnlaceNav({ href, texto, icono, movil = false }: { href: string; texto: string; icono: NombreIcono; movil?: boolean }) {
   const ruta = usePathname();
-  const activo = href === "/" || href === "/admin" ? ruta === href : ruta === href || ruta.startsWith(`${href}/`);
+  const activo = href === "/" ? ruta === href : ruta === href || ruta.startsWith(`${href}/`);
   if (movil)
     return (
       <Link href={href} className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${activo ? "text-marca" : "text-suave"}`}>

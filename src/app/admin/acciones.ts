@@ -186,7 +186,7 @@ export async function aprobarEquipo(form: FormData) {
   const id = Number(form.get("equipo_id"));
   await supabaseAdmin().from("equipos").update({ aprobado: true }).eq("id", id);
   await auditar({ usuario_id: u.id, accion: "aprobar_equipo", tabla: "equipos", registro_id: String(id) });
-  revalidatePath("/admin");
+  revalidatePath("/admin/atletas");
 }
 
 // ------------------------------------------------------------ Usuarios administradores

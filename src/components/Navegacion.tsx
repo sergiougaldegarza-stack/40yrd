@@ -10,33 +10,36 @@ type Item = { href: string; texto: string; icono: NombreIcono };
 const menus: Record<Rol | "visitante", Item[]> = {
   visitante: [
     { href: "/", texto: "TOP 25", icono: "top25" },
+    { href: "/atletas", texto: "Atletas", icono: "atletas" },
     { href: "/pruebas", texto: "Pruebas", icono: "pruebas" },
     { href: "/records", texto: "Récords", icono: "records" },
     { href: "/registro", texto: "Pre-registro", icono: "registro" },
   ],
   atleta: [
-    { href: "/mi-perfil", texto: "Mi perfil", icono: "perfil" },
     { href: "/", texto: "TOP 25", icono: "top25" },
+    { href: "/atletas", texto: "Atletas", icono: "atletas" },
+    { href: "/mi-perfil", texto: "Mi perfil", icono: "perfil" },
     { href: "/pruebas", texto: "Pruebas", icono: "pruebas" },
     { href: "/records", texto: "Récords", icono: "records" },
   ],
   coach: [
     { href: "/", texto: "TOP 25", icono: "top25" },
+    { href: "/atletas", texto: "Atletas", icono: "atletas" },
     { href: "/pruebas", texto: "Pruebas", icono: "pruebas" },
     { href: "/records", texto: "Récords", icono: "records" },
   ],
   admin_combine: [
-    { href: "/admin", texto: "Dashboard", icono: "dashboard" },
-    { href: "/admin/atletas", texto: "Atletas", icono: "atletas" },
-    { href: "/admin/combines", texto: "Combines", icono: "combines" },
     { href: "/", texto: "TOP 25", icono: "top25" },
+    { href: "/atletas", texto: "Atletas", icono: "atletas" },
+    { href: "/admin/atletas", texto: "Pre-registros", icono: "registro" },
+    { href: "/admin/combines", texto: "Combines", icono: "combines" },
   ],
   admin_general: [
-    { href: "/admin", texto: "Dashboard", icono: "dashboard" },
-    { href: "/admin/atletas", texto: "Atletas", icono: "atletas" },
+    { href: "/", texto: "TOP 25", icono: "top25" },
+    { href: "/atletas", texto: "Atletas", icono: "atletas" },
+    { href: "/admin/atletas", texto: "Pre-registros", icono: "registro" },
     { href: "/admin/combines", texto: "Combines", icono: "combines" },
     { href: "/admin/usuarios", texto: "Usuarios", icono: "usuarios" },
-    { href: "/", texto: "TOP 25", icono: "top25" },
   ],
 };
 
