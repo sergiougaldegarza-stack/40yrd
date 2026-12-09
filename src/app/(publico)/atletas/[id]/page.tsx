@@ -32,21 +32,21 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
     <div className="flex flex-col gap-6">
       {/* Encabezado del jugador, estilo ficha de reclutamiento */}
       <section className="portada relative overflow-hidden rounded-2xl border border-borde p-5 md:p-8">
-        <div className="relative flex flex-col items-center gap-5 text-center md:flex-row md:text-left">
+        <div className="relative flex flex-col items-center gap-5 text-center lg:flex-row lg:text-left">
           <span className="rounded-full p-1 shadow-[0_0_30px_-6px_var(--color-marca)]" style={{ background: "linear-gradient(140deg, var(--color-marca), transparent)" }}>
             <Avatar nombre={a.nombre_completo} foto={a.foto_path} pais={a.pais} tam={112} />
           </span>
           <div className="min-w-0 flex-1">
             <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.2em] text-marca">{[a.liga, a.categoria].filter(Boolean).join(" · ") || "Atleta"}</p>
-            <h1 className="titulo text-3xl italic leading-none md:text-5xl" style={{ fontWeight: 800 }}>{a.nombre_completo}</h1>
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-sm md:justify-start">
+            <h1 className="titulo text-3xl italic leading-none [overflow-wrap:anywhere] sm:text-4xl xl:text-5xl" style={{ fontWeight: 800 }}>{a.nombre_completo}</h1>
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-sm lg:justify-start">
               <span className="-skew-x-12 rounded bg-marca px-2.5 py-0.5 font-extrabold text-fondo"><span className="inline-block skew-x-12">{[a.posicion_principal, a.posicion_secundaria].filter(Boolean).join(" / ").replaceAll("OL_", "OL ")}</span></span>
               <span className="font-semibold uppercase tracking-wide">{a.equipo ?? "Sin equipo"}</span>
               <span className="text-suave">· Nac. {a.anio_nacimiento}</span>
             </div>
           </div>
           {ultima && (
-            <div className="flex items-center gap-4 rounded-xl border border-marca/40 bg-fondo/70 px-5 py-3">
+            <div className="flex shrink-0 items-center gap-4 rounded-xl border border-marca/40 bg-fondo/70 px-5 py-3">
               {lugar && <Medalla lugar={lugar} tam="lg" />}
               <div className="text-center">
                 <p className="num puntos text-5xl leading-none text-marca">{Number(ultima.puntuacion).toFixed(1)}</p>
