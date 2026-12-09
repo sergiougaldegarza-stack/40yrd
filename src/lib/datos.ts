@@ -28,11 +28,12 @@ export async function perfilPublico(id: string) {
   const sb = supabasePublico();
   const { data: atleta } = await sb.from("v_atletas_publicos").select("*").eq("id", id).maybeSingle();
   if (!atleta) return null;
-  const [{ data: evs }, { data: medidas }, { data: pruebas }, { data: rk }] = await Promise.all([
+  const [{ data: evs }, { data: medidas }, { data: pruebas }, { data: rk }, { data: logros }] = await Promise.all([
     sb.from("v_evaluaciones_publicas").select("*").eq("atleta_id", id).order("fecha", { ascending: false }),
     sb.from("v_medidas_publicas").select("*").eq("atleta_id", id).maybeSingle(),
     sb.from("pruebas").select("codigo, nombre, area, orden").order("orden"),
     sb.from("v_ranking").select("lugar").eq("atleta_id", id).maybeSingle(),
+    sb.from("v_logros_top25").select("evaluacion_id, lugar, ciudad, fecha").eq("atleta_id", id).order("lugar").order("fecha"),
   ]);
   const ids = (evs ?? []).map((e) => e.id);
   const { data: res } = ids.length
@@ -42,7 +43,10 @@ export async function perfilPublico(id: string) {
     ...e,
     resultados: (res ?? []).filter((r) => r.evaluacion_id === e.id),
   }));
-  return { atleta, evaluaciones, medidas, pruebas: pruebas ?? [], lugar: rk?.lugar as number | undefined };
+  return {
+    atleta, evaluaciones, medidas, pruebas: pruebas ?? [], lugar: rk?.lugar as number | undefined,
+    logros: (logros ?? []) as { evaluacion_id: string; lugar: number; ciudad: string; fecha: string }[],
+  };
 }
 
 /** Récord personal: mejor resultado publicado en cada prueba (menor tiempo o mayor marca). */

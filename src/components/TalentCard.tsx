@@ -9,7 +9,7 @@ import type { Nivel } from "@/lib/scoring";
 export interface DatosTarjeta {
   nombre: string; foto: string | null; posicion: string; equipo: string | null; liga: string | null;
   categoria: string | null; combine: string; ciudad: string; anio: number; puntuacion: number; estrellas: number;
-  lugar?: number; ruta?: string; medidas: { etiqueta: string; valor: string }[];
+  lugar?: number; ruta?: string; holo?: boolean; logro?: { lugar: number; combine: string }; medidas: { etiqueta: string; valor: string }[];
   pruebas: { nombre: string; valor: string; porcentaje: number | null; nivel: Nivel | null }[];
 }
 
@@ -31,8 +31,8 @@ export function TalentCard({ d }: { d: DatosTarjeta }) {
     if (!d.ruta) return;
     QRCode.toDataURL(`${window.location.origin}${d.ruta}`, { margin: 1, width: 160, color: { dark: "#0f172a", light: "#ffffff" } }).then(setQr).catch(() => setQr(null));
   }, [d.ruta]);
-  // Holográfica: solo atletas que están en el TOP 25 (decisión de Checo 2026-12-09).
-  const holo = !!d.lugar && d.lugar <= 25;
+  // Holográfica: la evaluación de esta tarjeta entró al TOP 25 al publicarse; queda así para siempre (Checo 2026-12-09).
+  const holo = !!d.holo;
 
   function mover(ev: React.PointerEvent<HTMLDivElement>) {
     const el = caja.current;
@@ -128,6 +128,12 @@ export function TalentCard({ d }: { d: DatosTarjeta }) {
               <div className="min-w-0">
                 <Logo />
                 <p className="titulo mt-1.5 text-sm uppercase leading-tight text-marca">Combine {d.ciudad} {d.anio}</p>
+                {d.logro && (
+                  <p className="mt-1 flex items-center gap-1.5 text-[10px] font-semibold uppercase">
+                    <span className="holo-arco titulo rounded px-1.5 py-0.5 text-[9px] text-fondo">TOP 25</span>
+                    <span className="truncate text-suave">N.º {d.logro.lugar} · {d.logro.combine}</span>
+                  </p>
+                )}
                 <p className="truncate text-[10px] text-suave">{[d.liga, d.categoria, d.lugar ? `Lugar ${d.lugar} general` : null].filter(Boolean).join(" · ")}</p>
               </div>
               {/* eslint-disable-next-line @next/next/no-img-element */}

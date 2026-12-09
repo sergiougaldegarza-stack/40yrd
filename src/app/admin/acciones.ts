@@ -141,7 +141,9 @@ export async function publicar(form: FormData) {
   const { data: evs } = await q;
   if (evs?.length) {
     await sb.from("evaluaciones").update({ estado: "publicada", publicada_por: u.id, publicada_en: new Date().toISOString() }).in("id", evs.map((e) => e.id));
-    await auditar({ usuario_id: u.id, accion: "publicar", tabla: "combines", registro_id: combineId, despues: { evaluaciones: evs.length } });
+    // Talent Card: guarda quién entró al TOP 25 con este Combine (registro permanente).
+    const { data: nuevosTop } = await sb.rpc("registrar_top25");
+    await auditar({ usuario_id: u.id, accion: "publicar", tabla: "combines", registro_id: combineId, despues: { evaluaciones: evs.length, nuevos_top25: nuevosTop ?? 0 } });
     for (const e of evs) {
       const a = e.atletas as unknown as { correo: string; nombre_completo: string; consentimiento_path: string | null };
       if (!a?.consentimiento_path) continue;

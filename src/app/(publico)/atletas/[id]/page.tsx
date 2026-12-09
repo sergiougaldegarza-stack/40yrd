@@ -15,9 +15,11 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const p = await perfilPublico(id);
   if (!p) notFound();
-  const { atleta: a, evaluaciones, medidas, pruebas, lugar } = p;
+  const { atleta: a, evaluaciones, medidas, pruebas, lugar, logros } = p;
   const ultima = evaluaciones[0];
   const anterior = evaluaciones[1];
+  // Talent Card: holográfica si ESA evaluación entró al TOP 25 (queda para siempre); el reverso muestra su mejor logro.
+  const mejorLogro = logros[0];
   const pr = recordsPersonales(evaluaciones);
   const nombrePrueba = Object.fromEntries(pruebas.map((x) => [x.codigo, x.nombre]));
   const medidasLista = [
@@ -62,7 +64,9 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
         <TalentCard d={{
           nombre: a.nombre_completo, foto: fotoUrl(a.foto_path), posicion: a.posicion_principal, equipo: a.equipo, liga: a.liga,
           categoria: a.categoria, combine: ultima.combine, ciudad: ultima.ciudad, anio: new Date(ultima.fecha).getFullYear(),
-          puntuacion: Number(ultima.puntuacion), estrellas: ultima.estrellas, lugar, ruta: `/atletas/${id}`, medidas: medidasLista,
+          puntuacion: Number(ultima.puntuacion), estrellas: ultima.estrellas, lugar, ruta: `/atletas/${id}`,
+          holo: !!ultima && logros.some((l) => l.evaluacion_id === ultima.id),
+          logro: mejorLogro ? { lugar: mejorLogro.lugar, combine: `Combine ${mejorLogro.ciudad} ${new Date(mejorLogro.fecha).getFullYear()}` } : undefined, medidas: medidasLista,
           pruebas: ultima.resultados.sort((x, y) => (pruebas.findIndex((q) => q.codigo === x.prueba_codigo) - pruebas.findIndex((q) => q.codigo === y.prueba_codigo))).map((r) => ({
             nombre: nombrePrueba[r.prueba_codigo], valor: r.nr ? "NR" : resultado(r.prueba_codigo, r.mejor, { carga: r.carga_mejor, reps: r.reps_mejor }),
             porcentaje: r.porcentaje, nivel: r.nivel,
