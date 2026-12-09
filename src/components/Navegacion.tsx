@@ -56,7 +56,7 @@ export async function Navegacion() {
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-borde bg-[#0b1222] md:flex">
         <div className="h-[3px] bg-gradient-to-r from-marca via-marca/60 to-transparent" />
         <div className="flex flex-1 flex-col p-5">
-          <Link href="/" className="mb-8 mt-1"><Logo /></Link>
+          <Link href="/" className="mb-8 mt-1"><Logo className="h-16 w-auto" /></Link>
           <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-suave/70">Secciones</p>
           <nav className="flex flex-col gap-1">
             {items.map((i) => <EnlaceNav key={i.href} {...i} />)}
@@ -77,8 +77,8 @@ export async function Navegacion() {
       {/* Celular: encabezado */}
       <header className="sticky top-0 z-30 border-b border-borde bg-[#0b1222]/95 backdrop-blur md:hidden">
         <div className="h-[3px] bg-gradient-to-r from-marca via-marca/60 to-transparent" />
-        <div className="flex h-14 items-center justify-between px-4">
-          <Link href="/"><Logo /></Link>
+        <div className="flex h-16 items-center justify-between px-4">
+          <Link href="/"><Logo className="h-12 w-auto" /></Link>
           {u ? <form action={salir}><button className="btn btn-sec min-h-9 px-3 text-xs"><LogOut size={14} aria-hidden /> Salir</button></form>
             : <Link href="/entrar" className="btn btn-marca min-h-9 px-3 text-xs"><Icono nombre="entrar" tam={14} /> Entrar</Link>}
         </div>
