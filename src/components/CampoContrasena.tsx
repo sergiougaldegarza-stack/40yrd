@@ -2,11 +2,11 @@
 import { useState } from "react";
 
 /** Campo de contraseña con botón de ojo para mostrar u ocultar lo escrito. */
-export function CampoContrasena({ id, name, autoComplete }: { id: string; name?: string; autoComplete: string }) {
+export function CampoContrasena({ id, name, autoComplete, minLength }: { id: string; name?: string; autoComplete: string; minLength?: number }) {
   const [ver, setVer] = useState(false);
   return (
     <div className="relative">
-      <input id={id} name={name ?? id} type={ver ? "text" : "password"} className="campo pr-11" autoComplete={autoComplete} required />
+      <input id={id} name={name ?? id} type={ver ? "text" : "password"} className="campo pr-11" autoComplete={autoComplete} minLength={minLength} required />
       <button
         type="button"
         onClick={() => setVer((v) => !v)}

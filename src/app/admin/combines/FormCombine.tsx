@@ -1,5 +1,5 @@
 "use client";
-import { useActionState } from "react";
+import { startTransition, useActionState } from "react";
 import { crearCombine } from "../acciones";
 import { Aviso } from "@/components/ui";
 
@@ -9,7 +9,7 @@ export function FormCombine({ admins }: { admins: { id: string; nombre: string }
     <div><label className="etq" htmlFor={n}>{t}</label><input id={n} name={n} className="campo" {...extra} /></div>
   );
   return (
-    <form action={accion} className="tarjeta grid gap-4 p-5 md:grid-cols-2">
+    <form className="tarjeta grid gap-4 p-5 md:grid-cols-2" onSubmit={(ev) => { ev.preventDefault(); const datos = new FormData(ev.currentTarget); startTransition(() => accion(datos)); }}>
       {c("folio", "Folio (ej. QRO-2027-01)", { required: true })}
       {c("nombre", "Nombre", { required: true, placeholder: "Combine piloto Querétaro" })}
       {c("ciudad", "Ciudad", { required: true, defaultValue: "Querétaro" })}

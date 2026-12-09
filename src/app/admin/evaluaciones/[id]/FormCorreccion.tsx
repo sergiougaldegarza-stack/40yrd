@@ -1,5 +1,5 @@
 "use client";
-import { useActionState } from "react";
+import { startTransition, useActionState } from "react";
 import { corregirEvaluacion } from "../../acciones";
 import { Aviso } from "@/components/ui";
 import type { FilaCaptura } from "@/lib/captura";
@@ -12,7 +12,7 @@ export function FormCorreccion({ id, fila: f, confirmados, evaluador, posiciones
   const [estado, accion, pendiente] = useActionState(corregirEvaluacion, undefined);
   const inp = (n: string, v: unknown, t = "") => (<div><label className="etq" htmlFor={n}>{t}</label><input id={n} name={n} defaultValue={s(v)} className="campo num" inputMode="decimal" /></div>);
   return (
-    <form action={accion} className="tarjeta flex flex-col gap-5 p-5">
+    <form className="tarjeta flex flex-col gap-5 p-5" onSubmit={(ev) => { ev.preventDefault(); const datos = new FormData(ev.currentTarget); startTransition(() => accion(datos)); }}>
       <input type="hidden" name="evaluacion_id" value={id} />
       <h2 className="titulo text-sm">Corregir en sitio (solo el día del Combine)</h2>
       <p className="text-xs text-suave">Escribe números, F para intento inválido o NR si el atleta no presentó la prueba.</p>

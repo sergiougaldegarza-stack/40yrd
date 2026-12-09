@@ -1,5 +1,5 @@
 "use client";
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { preRegistrar } from "./acciones";
 import { Aviso } from "@/components/ui";
 import { edadEn } from "@/lib/validacion";
@@ -44,7 +44,15 @@ export function FormularioRegistro({ ligas, categorias, equipos, posiciones }: P
     );
 
   return (
-    <form action={accion} className="flex flex-col gap-6">
+    <form
+      className="flex flex-col gap-6"
+      onSubmit={(ev) => {
+        // Se envía a mano para que, si hay errores, el formulario no se borre.
+        ev.preventDefault();
+        const datos = new FormData(ev.currentTarget);
+        startTransition(() => accion(datos));
+      }}
+    >
       <fieldset className="tarjeta grid gap-4 p-5 md:grid-cols-2">
         <legend className="titulo px-1 text-sm text-marca">Datos del atleta</legend>
         <div className="md:col-span-2"><Campo nombre="nombre_completo" etiqueta="Nombre completo" error={e.nombre_completo}><input id="nombre_completo" name="nombre_completo" className="campo" required maxLength={150} /></Campo></div>
@@ -105,8 +113,8 @@ export function FormularioRegistro({ ligas, categorias, equipos, posiciones }: P
           <Campo nombre="tutor_relacion" etiqueta="Relación con el atleta" error={e.tutor_relacion}><select id="tutor_relacion" name="tutor_relacion" className="campo"><option>Madre</option><option>Padre</option><option>Tutor</option></select></Campo>
         </>)}
         <div className="grid gap-4 md:col-span-2 md:grid-cols-2">
-          <Campo nombre="contrasena" etiqueta="Contraseña" error={e.contrasena}><CampoContrasena id="contrasena" autoComplete="new-password" /></Campo>
-          <Campo nombre="confirma" etiqueta="Confirma la contraseña" error={e.confirma}><CampoContrasena id="confirma" autoComplete="new-password" /></Campo>
+          <Campo nombre="contrasena" etiqueta="Contraseña" error={e.contrasena}><CampoContrasena id="contrasena" autoComplete="new-password" minLength={10} /></Campo>
+          <Campo nombre="confirma" etiqueta="Confirma la contraseña" error={e.confirma}><CampoContrasena id="confirma" autoComplete="new-password" minLength={10} /></Campo>
           <p className="-mt-2 text-xs text-suave md:col-span-2">Mínimo 10 caracteres, con letras y números.</p>
         </div>
       </fieldset>
