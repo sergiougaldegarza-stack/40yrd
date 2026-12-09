@@ -25,7 +25,8 @@ export function TarjetaColeccionable({ d }: { d: DatosTarjeta }) {
   async function descargar() {
     const nodo = volteada ? reverso.current : frente.current;
     if (!nodo) return;
-    const url = await toPng(nodo, { pixelRatio: 2, cacheBust: true });
+    // El reverso está girado 180° para la animación: en la imagen se quita el giro.
+    const url = await toPng(nodo, { pixelRatio: 2, cacheBust: true, style: { transform: "none" } });
     const a = document.createElement("a");
     a.href = url;
     a.download = `40yrd-${d.nombre.toLowerCase().replace(/\s+/g, "-")}${volteada ? "-reverso" : ""}.png`;
