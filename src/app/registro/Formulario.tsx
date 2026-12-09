@@ -29,6 +29,7 @@ export function FormularioRegistro({ ligas, categorias, equipos, posiciones }: P
   const [nac, setNac] = useState("");
   const [tipoCorreo, setTipoCorreo] = useState("Atleta");
   const [equipoOtro, setEquipoOtro] = useState(false);
+  const [tipoDoc, setTipoDoc] = useState("CURP");
   const menor = nac ? edadEn(nac) < 18 : false;
   const conTutor = menor || tipoCorreo !== "Atleta";
   const e = estado?.errores ?? {};
@@ -38,7 +39,7 @@ export function FormularioRegistro({ ligas, categorias, equipos, posiciones }: P
       <div className="tarjeta p-6">
         <h2 className="titulo mb-2 text-lg text-marca">¡Pre-registro recibido!</h2>
         <p>Enviamos un enlace a <b>{estado.correo}</b>. Ábrelo para confirmar el correo y activar la cuenta.</p>
-        <p className="mt-2 text-suave">Para entrar se usa el número de documento y la contraseña que elegiste. Tu perfil se vuelve público después de tu primer Combine, con la hoja de consentimiento firmada.</p>
+        <p className="mt-2 text-suave">Para entrar se usa la CURP (o el pasaporte, si es extranjero) y la contraseña que elegiste. Tu perfil se vuelve público después de tu primer Combine, con la hoja de consentimiento firmada.</p>
       </div>
     );
 
@@ -47,8 +48,17 @@ export function FormularioRegistro({ ligas, categorias, equipos, posiciones }: P
       <fieldset className="tarjeta grid gap-4 p-5 md:grid-cols-2">
         <legend className="titulo px-1 text-sm text-marca">Datos del atleta</legend>
         <div className="md:col-span-2"><Campo nombre="nombre_completo" etiqueta="Nombre completo" error={e.nombre_completo}><input id="nombre_completo" name="nombre_completo" className="campo" required maxLength={150} /></Campo></div>
-        <Campo nombre="tipo_documento" etiqueta="Tipo de documento"><select id="tipo_documento" name="tipo_documento" className="campo"><option value="CURP">CURP (mexicanos)</option><option value="PASAPORTE">Pasaporte (extranjeros)</option></select></Campo>
-        <Campo nombre="numero_documento" etiqueta="Número de documento" error={e.numero_documento}><input id="numero_documento" name="numero_documento" className="campo uppercase" required maxLength={30} /></Campo>
+        <Campo nombre="tipo_documento" etiqueta="Nacionalidad">
+          <select id="tipo_documento" name="tipo_documento" className="campo" value={tipoDoc} onChange={(ev) => setTipoDoc(ev.target.value)}>
+            <option value="CURP">Mexicana</option>
+            <option value="PASAPORTE">Extranjera</option>
+          </select>
+        </Campo>
+        {tipoDoc === "CURP" ? (
+          <Campo key="curp" nombre="numero_documento" etiqueta="CURP" error={e.numero_documento}><input id="numero_documento" name="numero_documento" className="campo uppercase" placeholder="18 caracteres" required minLength={18} maxLength={18} /></Campo>
+        ) : (
+          <Campo key="pasaporte" nombre="numero_documento" etiqueta="Número de pasaporte (solo extranjeros)" error={e.numero_documento}><input id="numero_documento" name="numero_documento" className="campo uppercase" required maxLength={30} /></Campo>
+        )}
         <Campo nombre="fecha_nacimiento" etiqueta="Fecha de nacimiento" error={e.fecha_nacimiento}><input id="fecha_nacimiento" name="fecha_nacimiento" type="date" className="campo" required value={nac} onChange={(ev) => setNac(ev.target.value)} /></Campo>
         <Campo nombre="pais" etiqueta="País"><select id="pais" name="pais" className="campo" defaultValue="MX"><option value="MX">México</option><option value="US">Estados Unidos</option><option value="CA">Canadá</option><option value="CO">Colombia</option><option value="ES">España</option><option value="AR">Argentina</option></select></Campo>
         <Campo nombre="ciudad" etiqueta="Ciudad"><input id="ciudad" name="ciudad" className="campo" /></Campo>
