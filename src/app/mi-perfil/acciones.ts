@@ -39,7 +39,10 @@ export async function actualizarDeportivo(_: Estado, form: FormData): Promise<Es
   const { error } = await sb.from("atletas").update(cambios).eq("id", a.id);
   if (error) return { error: "No se pudo guardar." };
   // Cambio de posición: se recalculan las evaluaciones publicadas contra el nuevo estándar
-  if (principal !== a.posicion_principal) await recalcularPorPosicion(a.id, principal);
+  if (principal !== a.posicion_principal) {
+    try { await recalcularPorPosicion(a.id, principal); }
+    catch (e) { console.error(e); return { error: `Se guardó la posición, pero no se pudo recalcular la puntuación (${(e as Error).message}).` }; }
+  }
   await auditar({ usuario_id: u.id, accion: "editar_perfil", tabla: "atletas", registro_id: a.id, antes: { liga_id: a.liga_id, categoria_id: a.categoria_id, equipo_id: a.equipo_id, posicion_principal: a.posicion_principal, posicion_secundaria: a.posicion_secundaria }, despues: cambios });
   revalidatePath("/", "layout");
   return { ok: "Cambios guardados." };

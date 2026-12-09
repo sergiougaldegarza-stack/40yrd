@@ -118,14 +118,14 @@ export async function recalcularAtleta(sb: Admin, atletaId: string, posicion: st
   const { data: evs } = await sb.from("evaluaciones").select("id, estado").eq("atleta_id", atletaId);
   for (const ev of evs ?? []) {
     const actual = await filaDesdeEvaluacion(sb, ev.id);
-    if (!actual) continue;
+    if (!actual) throw new Error(`No se pudo leer la evaluación ${ev.id}`);
     actual.fila.posicion = posicion;
     if (ev.estado === "borrador") {
       await guardarFila(sb, actual.combineId, actual.fila, "", estandares, new Set(), actual.confirmados);
       continue;
     }
     const r = calcularFila(actual.fila, estandares);
-    await sb.rpc("aplicar_recalculo", {
+    const { error } = await sb.rpc("aplicar_recalculo", {
       p_evaluacion: ev.id,
       p_evaluacion_datos: { posicion, puntuacion: r.puntuacion, estrellas: r.estrellas, num_nr: r.numNR, num_excelente: r.numExcelente, completa: r.completa },
       p_resultados: r.pruebas.map((p) => {
@@ -133,5 +133,6 @@ export async function recalcularAtleta(sb: Admin, atletaId: string, posicion: st
         return { prueba_codigo: p.codigo, porcentaje: p.nr || p.faltante ? "" : p.porcentaje, nivel: p.faltante ? "" : p.nivel, estandar_id: x.estandar_id, estandar_valor: x.estandar_valor, estandar_superado: p.estandarSuperado };
       }),
     });
+    if (error) throw new Error(`Recálculo: ${error.message}`);
   }
 }
