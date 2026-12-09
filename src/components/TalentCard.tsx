@@ -12,8 +12,8 @@ export interface DatosTarjeta {
   pruebas: { nombre: string; valor: string; porcentaje: number | null; nivel: Nivel | null }[];
 }
 
-/** Tarjeta coleccionable del atleta (Módulo 10, sección 7.1). */
-export function TarjetaColeccionable({ d }: { d: DatosTarjeta }) {
+/** Talent Card del atleta (antes "tarjeta coleccionable", Módulo 10 sección 7.1; nombre decidido por Checo 2026-12-09). */
+export function TalentCard({ d }: { d: DatosTarjeta }) {
   const [volteada, setVolteada] = useState(false);
   const frente = useRef<HTMLDivElement>(null);
   const reverso = useRef<HTMLDivElement>(null);
@@ -29,12 +29,13 @@ export function TarjetaColeccionable({ d }: { d: DatosTarjeta }) {
     const url = await toPng(nodo, { pixelRatio: 2, cacheBust: true, style: { transform: "none" } });
     const a = document.createElement("a");
     a.href = url;
-    a.download = `40yrd-${d.nombre.toLowerCase().replace(/\s+/g, "-")}${volteada ? "-reverso" : ""}.png`;
+    a.download = `40yrd-talent-card-${d.nombre.toLowerCase().replace(/\s+/g, "-")}${volteada ? "-reverso" : ""}.png`;
     a.click();
   }
 
   return (
     <div className="mx-auto w-full max-w-sm">
+      <p className="titulo mb-2 text-center text-sm uppercase tracking-[0.25em] text-marca">Talent Card</p>
       <div className={`carta ${volteada ? "volteada" : ""}`}>
         <div className="carta-int aspect-[5/7]">
           {/* Frente */}
@@ -85,7 +86,7 @@ export function TarjetaColeccionable({ d }: { d: DatosTarjeta }) {
       </div>
       <div className="mt-3 flex justify-center gap-2">
         <button className="btn btn-sec" onClick={() => setVolteada((v) => !v)}>↻ Voltear</button>
-        <button className="btn btn-sec" onClick={descargar}>Descargar imagen</button>
+        <button className="btn btn-sec" onClick={descargar}>Descargar Talent Card</button>
       </div>
     </div>
   );

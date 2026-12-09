@@ -1,6 +1,6 @@
 /** Logo oficial 40 YRD (versión horizontal generada por Checo con Meta AI).
  *  En menú y portadas: marca + línea + leyenda «Combine Analytics · México» debajo (Checo 2026-12-09).
- *  Sin tamaño (tarjeta coleccionable): imagen original completa. */
+ *  Sin tamaño (Talent Card): imagen original completa. */
 export function Logo({ grande = false, tam }: { grande?: boolean; tam?: "menu" | "movil" }) {
   if (!grande && !tam) {
     // eslint-disable-next-line @next/next/no-img-element

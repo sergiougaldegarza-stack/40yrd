@@ -4,7 +4,7 @@ import { Avatar, Estrellas, NivelPill, Seccion, Medalla } from "@/components/ui"
 import { PlacaIcono, type NombreIcono } from "@/components/Icono";
 const ICONO_AREA: Record<string, NombreIcono> = { Velocidad: "velocidad", Agilidad: "agilidad", Fuerza: "fuerza", Potencia: "potencia" };
 import { Radar } from "@/components/Radar";
-import { TarjetaColeccionable } from "@/components/TarjetaColeccionable";
+import { TalentCard } from "@/components/TalentCard";
 import { estandar, estatura, fecha, fotoUrl, resultado } from "@/lib/formato";
 import { AREA_DE, PRUEBAS_TIEMPO, type CodigoPrueba } from "@/lib/scoring";
 
@@ -59,7 +59,7 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
       </section>
 
       {ultima && (
-        <TarjetaColeccionable d={{
+        <TalentCard d={{
           nombre: a.nombre_completo, foto: fotoUrl(a.foto_path), posicion: a.posicion_principal, equipo: a.equipo, liga: a.liga,
           categoria: a.categoria, combine: ultima.combine, ciudad: ultima.ciudad, anio: new Date(ultima.fecha).getFullYear(),
           puntuacion: Number(ultima.puntuacion), estrellas: ultima.estrellas, lugar, medidas: medidasLista,
