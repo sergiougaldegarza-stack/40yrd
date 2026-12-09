@@ -103,10 +103,11 @@ export function FormularioRegistro({ ligas, categorias, equipos, posiciones }: P
         {conTutor && (<>
           <Campo nombre="tutor_nombre" etiqueta="Nombre del padre, madre o tutor" error={e.tutor_nombre}><input id="tutor_nombre" name="tutor_nombre" className="campo" required /></Campo>
           <Campo nombre="tutor_relacion" etiqueta="Relación con el atleta" error={e.tutor_relacion}><select id="tutor_relacion" name="tutor_relacion" className="campo"><option>Madre</option><option>Padre</option><option>Tutor</option></select></Campo>
-          <Campo nombre="tutor_curp" etiqueta="CURP del tutor" error={e.tutor_curp}><input id="tutor_curp" name="tutor_curp" className="campo uppercase" maxLength={18} /></Campo>
         </>)}
-        <Campo nombre="contrasena" etiqueta="Contraseña (10+ caracteres, letras y números)" error={e.contrasena}><CampoContrasena id="contrasena" autoComplete="new-password" /></Campo>
-        <Campo nombre="confirma" etiqueta="Confirma la contraseña" error={e.confirma}><CampoContrasena id="confirma" autoComplete="new-password" /></Campo>
+        <div className="grid gap-4 md:col-span-2 md:grid-cols-2">
+          <Campo nombre="contrasena" etiqueta="Contraseña (10+ caracteres, letras y números)" error={e.contrasena}><CampoContrasena id="contrasena" autoComplete="new-password" /></Campo>
+          <Campo nombre="confirma" etiqueta="Confirma la contraseña" error={e.confirma}><CampoContrasena id="confirma" autoComplete="new-password" /></Campo>
+        </div>
       </fieldset>
 
       <fieldset className="tarjeta flex flex-col gap-3 p-5 text-sm">
