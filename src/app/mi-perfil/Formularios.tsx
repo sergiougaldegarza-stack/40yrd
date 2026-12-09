@@ -1,5 +1,5 @@
 "use client";
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { actualizarDeportivo, subirFoto } from "./acciones";
 import { Aviso } from "@/components/ui";
 
@@ -23,8 +23,14 @@ export function FormDeportivo({ a, ligas, categorias, equipos, posiciones, bloqu
   const [liga, setLiga] = useState(a.liga_id ?? 0);
   const [pos, setPos] = useState(a.posicion_principal);
   return (
-    <form action={accion} className="tarjeta grid gap-4 p-5 md:grid-cols-2"
-      onSubmit={(e) => { if (pos !== a.posicion_principal && !confirm("Se recalcularán tus porcentajes, niveles, estrellas y lugar con el estándar de la nueva posición. Tus resultados no cambian. ¿Continuar?")) e.preventDefault(); }}>
+    <form className="tarjeta grid gap-4 p-5 md:grid-cols-2"
+      onSubmit={(e) => {
+        // Sin reinicio del formulario: lo que eligió el atleta se queda a la vista después de guardar
+        e.preventDefault();
+        if (pos !== a.posicion_principal && !confirm("Se recalcularán tus porcentajes, niveles, estrellas y lugar con el estándar de la nueva posición. Tus resultados no cambian. ¿Continuar?")) return;
+        const datos = new FormData(e.currentTarget);
+        startTransition(() => accion(datos));
+      }}>
       <div><label className="etq" htmlFor="nombre_completo">Nombre completo</label><input id="nombre_completo" name="nombre_completo" defaultValue={a.nombre_completo} className="campo" disabled={bloqueado} /></div>
       <div><label className="etq" htmlFor="fecha_nacimiento">Fecha de nacimiento</label><input id="fecha_nacimiento" name="fecha_nacimiento" type="date" defaultValue={a.fecha_nacimiento} className="campo" disabled={bloqueado} /></div>
       {bloqueado && <p className="text-xs text-suave md:col-span-2">Después de tu primer Combine, para cambiar nombre, documento o fecha de nacimiento escríbele al Administrador.</p>}
