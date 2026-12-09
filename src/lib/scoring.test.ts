@@ -1,0 +1,77 @@
+import { describe, expect, it } from "vitest";
+import { divisionPorPeso, puntuarPrueba, resumirEvaluacion, textoAPulgadas, type CodigoPrueba, type ResultadoPrueba } from "./scoring";
+
+const fake = (codigo: CodigoPrueba, porcentaje: number, extra: Partial<ResultadoPrueba> = {}): ResultadoPrueba => ({
+  codigo, nr: false, faltante: false, mejor: 1, porcentaje, nivel: "Normal", estandarSuperado: false, ...extra,
+});
+
+describe("Bench Press", () => {
+  it("ejemplo del maestro: RB de 176 lb levanta 155 lb 12 veces = 49.0%", () => {
+    const r = puntuarPrueba({ codigo: "BENCH_PRESS", bench: [{ carga: 155, reps: 12 }, { carga: "F", reps: null }] }, 23, 176);
+    expect(r.division).toBe("III");
+    expect(r.cargaRef).toBe(165);
+    expect(r.mejor).toBeCloseTo(11.27, 2);
+    expect(r.porcentaje).toBeCloseTo(49.01, 1);
+  });
+  it("peso justo en el límite va a la división más ligera", () => {
+    expect(divisionPorPeso(216).division).toBe("II");
+    expect(divisionPorPeso(216.01).division).toBe("I");
+    expect(divisionPorPeso(121).division).toBe("VI");
+    expect(divisionPorPeso(45).division).toBe("VI");
+  });
+});
+
+describe("pruebas de tiempo y distancia", () => {
+  it("tiempo: 100 × estándar ÷ resultado, con tope 100", () => {
+    const r = puntuarPrueba({ codigo: "40Y_DASH", intentos: [5.1, 4.9] }, 4.53);
+    expect(r.mejor).toBe(4.9);
+    expect(r.porcentaje).toBeCloseTo(92.45, 2);
+    const rapido = puntuarPrueba({ codigo: "40Y_DASH", intentos: [4.4] }, 4.53);
+    expect(rapido.porcentaje).toBe(100);
+    expect(rapido.estandarSuperado).toBe(true);
+  });
+  it("distancia: 100 × resultado ÷ estándar; F no cuenta", () => {
+    const r = puntuarPrueba({ codigo: "BROAD_JUMP", intentos: ["F", 100] }, 124);
+    expect(r.porcentaje).toBeCloseTo(80.65, 2);
+    expect(r.nivel).toBe("Excelente");
+  });
+  it("NR y faltante", () => {
+    expect(puntuarPrueba({ codigo: "VERTICAL_JUMP", intentos: ["NR"] }, 38).nr).toBe(true);
+    expect(puntuarPrueba({ codigo: "VERTICAL_JUMP", intentos: ["F", "F"] }, 38).faltante).toBe(true);
+  });
+});
+
+describe("puntuación acumulada y estrellas", () => {
+  const codigos: CodigoPrueba[] = ["10Y_SPLIT", "40Y_DASH", "20Y_SHUTTLE", "3CONE_DRILL", "VERTICAL_JUMP", "BROAD_JUMP", "BENCH_PRESS"];
+  it("ejemplo del maestro: 85,80,78,72,75,70,65 = 75.0, 4 estrellas", () => {
+    const ps = [85, 80, 78, 72, 75, 70, 65].map((p, i) => fake(codigos[i], p));
+    const r = resumirEvaluacion(ps);
+    expect(r.puntuacion).toBe(75);
+    expect(r.estrellas).toBe(4);
+  });
+  it("ejemplo del maestro: con NR en lugar del 65 = 65.71, 3 estrellas", () => {
+    const ps = [85, 80, 78, 72, 75, 70].map((p, i) => fake(codigos[i], p));
+    ps.push(fake("BROAD_JUMP", 0, { nr: true, nivel: "NR" }));
+    ps[5] = fake("BENCH_PRESS", 70);
+    const r = resumirEvaluacion(ps);
+    expect(r.puntuacion).toBeCloseTo(65.71, 2);
+    expect(r.estrellas).toBe(3);
+  });
+  it("sin Bench se divide entre 6 y máximo 4 estrellas", () => {
+    const ps = codigos.slice(0, 6).map((c) => fake(c, 95));
+    ps.push(fake("BENCH_PRESS", 0, { nr: true, nivel: "NR" }));
+    const r = resumirEvaluacion(ps);
+    expect(r.puntuacion).toBe(95);
+    expect(r.estrellas).toBe(4);
+  });
+  it("5 estrellas solo con 225 lb", () => {
+    const ps = codigos.slice(0, 6).map((c) => fake(c, 95));
+    expect(resumirEvaluacion([...ps, fake("BENCH_PRESS", 90, { levanto225: false })]).estrellas).toBe(4);
+    expect(resumirEvaluacion([...ps, fake("BENCH_PRESS", 90, { levanto225: true })]).estrellas).toBe(5);
+  });
+});
+
+it("convierte pies y pulgadas", () => {
+  expect(textoAPulgadas(`10'05"`)).toBe(125);
+  expect(textoAPulgadas(`8'06"`)).toBe(102);
+});
