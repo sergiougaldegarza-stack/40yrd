@@ -44,7 +44,8 @@ export async function guardarFila(sb: Admin, combineId: string, f: FilaCaptura, 
   const estatura = estaturaDeFila(f);
   if (estatura != null && f.peso != null) {
     const ficha = { atleta_id: atleta.id, combine_id: combineId, estatura_pulg: estatura, peso_lb: f.peso, brazo_pulg: f.brazo, mano_pulg: f.mano, wingspan_pulg: f.wingspan, ...(usuarioId ? { capturo_id: usuarioId } : {}) };
-    const { data } = await sb.from("fichas_combine").upsert(ficha, { onConflict: "atleta_id,combine_id" }).select("id").single();
+    const { data, error } = await sb.from("fichas_combine").upsert(ficha, { onConflict: "atleta_id,combine_id" }).select("id").single();
+    if (error) alertas.push(`Aviso: no se guardó la Ficha Combine (${error.message})`);
     fichaId = data?.id ?? null;
   }
   if (!posicionValida) return { ...base, estado: "REVISAR", alertas };
