@@ -83,7 +83,15 @@ export function TalentCard({ d }: { d: DatosTarjeta }) {
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-fondo via-fondo/30 to-transparent" />
             <div className="absolute left-4 top-4"><Logo /></div>
-            {holo && <div className="holo" aria-hidden />}
+            {holo && (
+              <>
+                <div className="holo-marco holo-arco" aria-hidden />
+                <div className="holo-arco absolute right-4 top-36 flex h-14 w-14 flex-col items-center justify-center rounded-full border-2 border-white/70 text-fondo shadow-lg">
+                  <span className="titulo text-[9px] leading-none tracking-widest">TOP</span>
+                  <span className="titulo text-xl leading-none">25</span>
+                </div>
+              </>
+            )}
             <div className="absolute right-4 top-14 rounded-xl border border-marca/60 bg-fondo/80 px-3 py-2 text-center">
               <p className="num titulo text-3xl text-marca">{d.puntuacion.toFixed(1)}</p>
               <Estrellas n={d.estrellas} tam="text-xs" />
