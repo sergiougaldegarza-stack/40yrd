@@ -19,7 +19,7 @@ export function FormularioEntrar() {
         <label className="etq" htmlFor="contrasena">Contraseña</label>
         <CampoContrasena id="contrasena" autoComplete="current-password" />
       </div>
-      {vencido && !estado && <Aviso tipo="error">El enlace ya se usó o venció. Pide uno nuevo en "¿Olvidaste tu contraseña?".</Aviso>}
+      {vencido && !estado && <Aviso tipo="error">El enlace ya se usó o venció. Pide uno nuevo en «¿Olvidaste tu contraseña?».</Aviso>}
       {estado?.error && <Aviso tipo="error">{estado.error}</Aviso>}
       <button className="btn btn-marca" disabled={pendiente}>{pendiente ? "Entrando…" : "Entrar"}</button>
       <div className="flex justify-between text-sm text-suave">
