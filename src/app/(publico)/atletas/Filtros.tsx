@@ -27,7 +27,7 @@ export function Filtros({ v, total, ligas, categorias, equipos, posiciones }: {
         <label className="relative block">
           <span className="sr-only">Nombre</span>
           <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-suave" aria-hidden />
-          <input defaultValue={v.nombre} placeholder="Buscar por nombre…" className="campo pl-9"
+          <input defaultValue={v.nombre} placeholder="Buscar por nombre…" className="campo" style={{ paddingLeft: "2.25rem" }}
             onKeyDown={(e) => { if (e.key === "Enter") ir({ nombre: e.currentTarget.value.trim() }); }}
             onBlur={(e) => { if (e.currentTarget.value.trim() !== v.nombre) ir({ nombre: e.currentTarget.value.trim() }); }} />
         </label>
