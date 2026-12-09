@@ -105,8 +105,9 @@ export function FormularioRegistro({ ligas, categorias, equipos, posiciones }: P
           <Campo nombre="tutor_relacion" etiqueta="Relación con el atleta" error={e.tutor_relacion}><select id="tutor_relacion" name="tutor_relacion" className="campo"><option>Madre</option><option>Padre</option><option>Tutor</option></select></Campo>
         </>)}
         <div className="grid gap-4 md:col-span-2 md:grid-cols-2">
-          <Campo nombre="contrasena" etiqueta="Contraseña (10+ caracteres, letras y números)" error={e.contrasena}><CampoContrasena id="contrasena" autoComplete="new-password" /></Campo>
+          <Campo nombre="contrasena" etiqueta="Contraseña" error={e.contrasena}><CampoContrasena id="contrasena" autoComplete="new-password" /></Campo>
           <Campo nombre="confirma" etiqueta="Confirma la contraseña" error={e.confirma}><CampoContrasena id="confirma" autoComplete="new-password" /></Campo>
+          <p className="-mt-2 text-xs text-suave md:col-span-2">Mínimo 10 caracteres, con letras y números.</p>
         </div>
       </fieldset>
 
