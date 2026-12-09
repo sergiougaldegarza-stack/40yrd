@@ -62,7 +62,7 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
         <TalentCard d={{
           nombre: a.nombre_completo, foto: fotoUrl(a.foto_path), posicion: a.posicion_principal, equipo: a.equipo, liga: a.liga,
           categoria: a.categoria, combine: ultima.combine, ciudad: ultima.ciudad, anio: new Date(ultima.fecha).getFullYear(),
-          puntuacion: Number(ultima.puntuacion), estrellas: ultima.estrellas, lugar, medidas: medidasLista,
+          puntuacion: Number(ultima.puntuacion), estrellas: ultima.estrellas, lugar, ruta: `/atletas/${id}`, medidas: medidasLista,
           pruebas: ultima.resultados.sort((x, y) => (pruebas.findIndex((q) => q.codigo === x.prueba_codigo) - pruebas.findIndex((q) => q.codigo === y.prueba_codigo))).map((r) => ({
             nombre: nombrePrueba[r.prueba_codigo], valor: r.nr ? "NR" : resultado(r.prueba_codigo, r.mejor, { carga: r.carga_mejor, reps: r.reps_mejor }),
             porcentaje: r.porcentaje, nivel: r.nivel,

@@ -1,5 +1,6 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import QRCode from "qrcode";
 import { toPng } from "html-to-image";
 import { Logo } from "./Logo";
 import { Estrellas, NivelPill } from "./ui";
@@ -8,7 +9,7 @@ import type { Nivel } from "@/lib/scoring";
 export interface DatosTarjeta {
   nombre: string; foto: string | null; posicion: string; equipo: string | null; liga: string | null;
   categoria: string | null; combine: string; ciudad: string; anio: number; puntuacion: number; estrellas: number;
-  lugar?: number; medidas: { etiqueta: string; valor: string }[];
+  lugar?: number; ruta?: string; medidas: { etiqueta: string; valor: string }[];
   pruebas: { nombre: string; valor: string; porcentaje: number | null; nivel: Nivel | null }[];
 }
 
@@ -24,6 +25,12 @@ export function TalentCard({ d }: { d: DatosTarjeta }) {
   const frente = useRef<HTMLDivElement>(null);
   const reverso = useRef<HTMLDivElement>(null);
   const caja = useRef<HTMLDivElement>(null);
+  const [qr, setQr] = useState<string | null>(null);
+  // QR al perfil público del atleta (la página de verificación de autenticidad queda para la fase posterior).
+  useEffect(() => {
+    if (!d.ruta) return;
+    QRCode.toDataURL(`${window.location.origin}${d.ruta}`, { margin: 1, width: 160, color: { dark: "#0f172a", light: "#ffffff" } }).then(setQr).catch(() => setQr(null));
+  }, [d.ruta]);
   // Holográfica: solo atletas que están en el TOP 25 (decisión de Checo 2026-12-09).
   const holo = !!d.lugar && d.lugar <= 25;
 
@@ -109,7 +116,15 @@ export function TalentCard({ d }: { d: DatosTarjeta }) {
                 </div>
               ))}
             </div>
-            <p className="absolute inset-x-0 bottom-3 text-center text-[10px] text-suave">{[d.liga, d.categoria, d.lugar ? `Lugar ${d.lugar} general` : null].filter(Boolean).join(" · ")}</p>
+            <div className="absolute inset-x-5 bottom-4 flex items-end justify-between gap-3 border-t border-borde pt-3">
+              <div className="min-w-0">
+                <Logo />
+                <p className="titulo mt-1.5 text-sm uppercase leading-tight text-marca">Combine {d.ciudad} {d.anio}</p>
+                <p className="truncate text-[10px] text-suave">{[d.liga, d.categoria, d.lugar ? `Lugar ${d.lugar} general` : null].filter(Boolean).join(" · ")}</p>
+              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {qr && <img src={qr} alt="Código QR al perfil del atleta" className="h-16 w-16 shrink-0 rounded-md" />}
+            </div>
           </div>
         </div>
       </div>
