@@ -17,11 +17,13 @@ export function EnlaceNav({ href, texto, icono, movil = false }: { href: string;
     <Link
       href={href}
       aria-current={activo ? "page" : undefined}
-      className={`relative flex h-14 items-center gap-2 px-3 text-sm font-bold uppercase tracking-wide transition-colors ${activo ? "text-texto" : "text-suave hover:text-texto"}`}
+      className={`group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-bold uppercase tracking-wide transition-colors ${activo ? "bg-marca/10 text-texto" : "text-suave hover:bg-tarjeta hover:text-texto"}`}
     >
-      <Icono nombre={icono} tam={16} className={activo ? "text-marca" : ""} />
+      {activo && <span className="absolute inset-y-1.5 left-0 w-[3px] rounded-r bg-marca" />}
+      <span className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${activo ? "bg-marca text-fondo shadow-[0_4px_14px_-4px_var(--color-marca)]" : "bg-tarjeta text-suave group-hover:text-marca"}`}>
+        <Icono nombre={icono} tam={17} />
+      </span>
       {texto}
-      {activo && <span className="absolute inset-x-2 bottom-0 h-[3px] rounded-t bg-marca" />}
     </Link>
   );
 }

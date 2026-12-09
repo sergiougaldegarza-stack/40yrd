@@ -48,27 +48,35 @@ export async function Navegacion() {
   const items = menus[rol ?? "visitante"];
   return (
     <>
-      {/* Barra superior tipo transmisión deportiva */}
-      <header className="sticky top-0 z-30 border-b border-borde bg-[#0b1222]/95 backdrop-blur">
+      {/* Computadora: barra lateral izquierda */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-borde bg-[#0b1222] md:flex">
         <div className="h-[3px] bg-gradient-to-r from-marca via-marca/60 to-transparent" />
-        <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4 md:px-8">
-          <Link href="/" className="shrink-0"><Logo /></Link>
-          <nav className="hidden flex-1 items-center md:flex">
+        <div className="flex flex-1 flex-col p-5">
+          <Link href="/" className="mb-8 mt-1"><Logo /></Link>
+          <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-suave/70">Secciones</p>
+          <nav className="flex flex-col gap-1">
             {items.map((i) => <EnlaceNav key={i.href} {...i} />)}
           </nav>
-          <div className="ml-auto flex items-center gap-3 text-sm">
+          <div className="mt-auto border-t border-borde pt-4 text-sm">
             {u ? (
               <>
-                <span className="hidden text-right leading-tight lg:block">
-                  <span className="block max-w-40 truncate font-semibold">{u.nombre}</span>
-                  {rol && <span className="block text-[11px] uppercase tracking-wider text-marca">{nombreRol[rol]}</span>}
-                </span>
-                <form action={salir}><button className="btn btn-sec min-h-9 px-3 text-xs"><LogOut size={14} aria-hidden /> Salir</button></form>
+                <p className="truncate font-semibold">{u.nombre}</p>
+                {rol && <p className="text-[11px] font-bold uppercase tracking-wider text-marca">{nombreRol[rol]}</p>}
+                <form action={salir}><button className="btn btn-sec mt-3 min-h-9 w-full text-xs"><LogOut size={14} aria-hidden /> Cerrar sesión</button></form>
               </>
             ) : (
-              <Link href="/entrar" className="btn btn-marca min-h-9 px-4 text-xs uppercase tracking-wide"><Icono nombre="entrar" tam={14} /> Entrar</Link>
+              <Link href="/entrar" className="btn btn-marca min-h-10 w-full text-xs uppercase tracking-wide"><Icono nombre="entrar" tam={14} /> Entrar</Link>
             )}
           </div>
+        </div>
+      </aside>
+      {/* Celular: encabezado */}
+      <header className="sticky top-0 z-30 border-b border-borde bg-[#0b1222]/95 backdrop-blur md:hidden">
+        <div className="h-[3px] bg-gradient-to-r from-marca via-marca/60 to-transparent" />
+        <div className="flex h-14 items-center justify-between px-4">
+          <Link href="/"><Logo /></Link>
+          {u ? <form action={salir}><button className="btn btn-sec min-h-9 px-3 text-xs"><LogOut size={14} aria-hidden /> Salir</button></form>
+            : <Link href="/entrar" className="btn btn-marca min-h-9 px-3 text-xs"><Icono nombre="entrar" tam={14} /> Entrar</Link>}
         </div>
       </header>
       {/* Celular: barra inferior */}
