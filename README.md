@@ -3,6 +3,11 @@
 Plataforma web para mostrar el talento de jugadores de football americano en México.
 La especificación completa es el Maestro General v1.3 (carpeta del proyecto `maestro/`).
 
+## En línea
+- Sitio: https://40yrd.mx (www.40yrd.mx redirige aquí)
+- Cada push a `main` se publica solo en Vercel
+- Correos: Resend con el dominio 40yrd.mx (remitente no-responder@40yrd.mx)
+
 ## Tecnología
 - Next.js (páginas y servidor), publicado en Vercel
 - Supabase: base de datos Postgres, cuentas de usuario y archivos (fotos y hojas de consentimiento)
