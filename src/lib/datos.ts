@@ -47,14 +47,14 @@ export async function perfilPublico(id: string) {
 
 /** Récord personal: mejor resultado publicado en cada prueba (menor tiempo o mayor marca). */
 export function recordsPersonales(evs: EvaluacionPublica[]) {
-  const pr: Partial<Record<CodigoPrueba, { valor: number; fecha: string; evaluacion_id: string }>> = {};
+  const pr: Partial<Record<CodigoPrueba, { valor: number; fecha: string; evaluacion_id: string; carga?: number | null; reps?: number | null }>> = {};
   for (const e of evs) {
     for (const r of e.resultados) {
       if (r.nr || r.mejor == null) continue;
       const tiempo = AREA_DE[r.prueba_codigo] === "Velocidad" || AREA_DE[r.prueba_codigo] === "Agilidad";
       const act = pr[r.prueba_codigo];
       if (!act || (tiempo ? r.mejor < act.valor : r.mejor > act.valor))
-        pr[r.prueba_codigo] = { valor: r.mejor, fecha: e.fecha, evaluacion_id: e.id };
+        pr[r.prueba_codigo] = { valor: r.mejor, fecha: e.fecha, evaluacion_id: e.id, carga: r.carga_mejor, reps: r.reps_mejor };
     }
   }
   return pr;

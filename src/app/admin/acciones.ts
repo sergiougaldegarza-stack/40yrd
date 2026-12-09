@@ -82,7 +82,8 @@ export async function cargarPlantilla(_: EstadoAccion, form: FormData): Promise<
   await auditar({ usuario_id: u.id, accion: "carga_plantilla", tabla: "combines", registro_id: combineId, despues: { filas: filas.length, archivo: archivo.name } });
   revalidatePath(`/admin/combines/${combineId}`);
   const revisar = filas.filter((f) => f.estado === "REVISAR").length;
-  return { filas, ok: `${filas.filter((f) => f.guardada).length} evaluaciones guardadas en Borrador${revisar ? `; ${revisar} filas en REVISAR` : ""}.` };
+  const g = filas.filter((f) => f.guardada).length;
+  return { filas, ok: `${g} ${g === 1 ? "evaluación guardada" : "evaluaciones guardadas"} en Borrador${revisar ? `; ${revisar} ${revisar === 1 ? "fila" : "filas"} en REVISAR` : ""}.` };
 }
 
 // ------------------------------------------------------------ Corrección en pantalla (Borrador)

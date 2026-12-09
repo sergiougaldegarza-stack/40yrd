@@ -31,8 +31,8 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
     <>
       <Encabezado titulo={c.nombre} subtitulo={`${c.folio} · ${c.ciudad} · ${c.sede} · ${fecha(c.fecha)}`} />
       {sp.aviso === "revisar" && <div className="mb-4"><Aviso tipo="error">No se puede enviar: hay atletas en REVISAR. Corrígelos primero.</Aviso></div>}
-      {sp.aviso === "enviadas" && <div className="mb-4"><Aviso tipo="ok">{sp.n} evaluaciones enviadas a publicación.</Aviso></div>}
-      {sp.aviso === "publicadas" && <div className="mb-4"><Aviso tipo="ok">{sp.n} evaluaciones publicadas.</Aviso></div>}
+      {sp.aviso === "enviadas" && <div className="mb-4"><Aviso tipo="ok">{sp.n === "1" ? "1 evaluación enviada" : `${sp.n} evaluaciones enviadas`} a publicación.</Aviso></div>}
+      {sp.aviso === "publicadas" && <div className="mb-4"><Aviso tipo="ok">{sp.n === "1" ? "1 evaluación publicada" : `${sp.n} evaluaciones publicadas`}.</Aviso></div>}
 
       <section className="tarjeta mb-6 p-5">
         <h2 className="titulo mb-1 text-sm">1 · Inscritos ({ins?.length ?? 0})</h2>

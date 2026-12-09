@@ -111,7 +111,7 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
             <ul className="flex flex-col gap-2 text-sm">
               {pruebas.map((pz) => {
                 const v = pr[pz.codigo as CodigoPrueba];
-                return <li key={pz.codigo} className="flex justify-between"><span>{pz.nombre}</span><span className="num text-suave">{v ? `${resultado(pz.codigo, v.valor)} · ${fecha(v.fecha)}` : "—"}</span></li>;
+                return <li key={pz.codigo} className="flex justify-between"><span>{pz.nombre}</span><span className="num text-suave">{v ? `${resultado(pz.codigo, v.valor, { carga: v.carga, reps: v.reps })} · ${fecha(v.fecha)}` : "—"}</span></li>;
               })}
             </ul>
           </div>
