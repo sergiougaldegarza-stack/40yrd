@@ -12,7 +12,7 @@ const COLOR_GRUPO: Record<string, string> = {
 const colorGrupo = (g: string) => COLOR_GRUPO[g] ?? "#00c795";
 // DB usa las mismas marcas que CB (decisión de Checo); OL agrupa Tackle, Guard y Center.
 const ETIQUETA: Record<string, string> = { CB: "CB / DB" };
-const NOTA: Record<string, string> = { OL: "Tackle · Guard · Center", CB: "Mismas marcas" };
+const NOTA: Record<string, string> = { OL: "Tackle · Guard · Center" };
 
 export default async function Records() {
   const { data } = await supabasePublico().from("v_records_historicos").select("*").order("orden");
