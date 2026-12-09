@@ -3,6 +3,7 @@ import { useActionState } from "react";
 import Link from "next/link";
 import { entrar } from "./acciones";
 import { Aviso } from "@/components/ui";
+import { CampoContrasena } from "@/components/CampoContrasena";
 
 export function FormularioEntrar() {
   const [estado, accion, pendiente] = useActionState(entrar, undefined);
@@ -14,7 +15,7 @@ export function FormularioEntrar() {
       </div>
       <div>
         <label className="etq" htmlFor="contrasena">Contraseña</label>
-        <input id="contrasena" name="contrasena" type="password" className="campo" autoComplete="current-password" required />
+        <CampoContrasena id="contrasena" autoComplete="current-password" />
       </div>
       {estado?.error && <Aviso tipo="error">{estado.error}</Aviso>}
       <button className="btn btn-marca" disabled={pendiente}>{pendiente ? "Entrando…" : "Entrar"}</button>

@@ -3,6 +3,7 @@ import { useActionState, useState } from "react";
 import { preRegistrar } from "./acciones";
 import { Aviso } from "@/components/ui";
 import { edadEn } from "@/lib/validacion";
+import { CampoContrasena } from "@/components/CampoContrasena";
 
 type Cat = { id: number; liga_id: number; nombre: string };
 interface Props {
@@ -94,8 +95,8 @@ export function FormularioRegistro({ ligas, categorias, equipos, posiciones }: P
           <Campo nombre="tutor_relacion" etiqueta="Relación con el atleta" error={e.tutor_relacion}><select id="tutor_relacion" name="tutor_relacion" className="campo"><option>Madre</option><option>Padre</option><option>Tutor</option></select></Campo>
           <Campo nombre="tutor_curp" etiqueta="CURP del tutor" error={e.tutor_curp}><input id="tutor_curp" name="tutor_curp" className="campo uppercase" maxLength={18} /></Campo>
         </>)}
-        <Campo nombre="contrasena" etiqueta="Contraseña (10+ caracteres, letras y números)" error={e.contrasena}><input id="contrasena" name="contrasena" type="password" className="campo" autoComplete="new-password" required /></Campo>
-        <Campo nombre="confirma" etiqueta="Confirma la contraseña" error={e.confirma}><input id="confirma" name="confirma" type="password" className="campo" autoComplete="new-password" required /></Campo>
+        <Campo nombre="contrasena" etiqueta="Contraseña (10+ caracteres, letras y números)" error={e.contrasena}><CampoContrasena id="contrasena" autoComplete="new-password" /></Campo>
+        <Campo nombre="confirma" etiqueta="Confirma la contraseña" error={e.confirma}><CampoContrasena id="confirma" autoComplete="new-password" /></Campo>
       </fieldset>
 
       <fieldset className="tarjeta flex flex-col gap-3 p-5 text-sm">
