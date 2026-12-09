@@ -31,7 +31,7 @@ export default async function DetalleAtleta({ params }: PageProps<"/admin/atleta
         <section className="tarjeta p-5">
           <div className="mb-4 flex items-center gap-3"><Avatar nombre={a.nombre_completo} foto={a.foto_path} pais={a.pais} tam={56} /><span className="chip">{[a.posicion_principal, a.posicion_secundaria].filter(Boolean).join(" / ")}</span></div>
           <dl className="grid grid-cols-2 gap-3 text-sm">
-            {dato("Documento", `${a.tipo_documento} ${a.numero_documento}`)}{dato("Nacimiento", fecha(a.fecha_nacimiento))}
+            {dato("Nacimiento", fecha(a.fecha_nacimiento))}{dato("Documento", a.tipo_documento === "PASAPORTE" ? "Pasaporte" : "CURP")}
             {dato("Liga", nom(a.ligas))}{dato("Categoría", nom(a.categorias))}
             {dato("Equipo", <>{nom(a.equipos)}{a.equipos && !(a.equipos as { aprobado: boolean }).aprobado && <span className="ml-1 text-xs text-normal">(por aprobar)</span>}</>)}{dato("País y ciudad", [a.pais, a.ciudad].filter(Boolean).join(" · "))}
             {dato("Correo", `${a.correo} (${a.tipo_correo})`)}{dato("Tutor", a.tutor_nombre ? `${a.tutor_nombre} (${a.tutor_relacion})` : null)}
