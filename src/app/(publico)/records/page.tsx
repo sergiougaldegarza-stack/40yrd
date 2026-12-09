@@ -4,9 +4,12 @@ import { resultado } from "@/lib/formato";
 
 export const metadata = { title: "Récords Históricos" };
 const GRUPOS = ["QB", "RB", "WR", "TE", "OL", "DE", "DT", "LB", "CB", "S"];
-// Color de la posición por lado del balón, para dar variedad (Checo 2026-12-09): ofensiva dorado, defensiva azul.
-const OFENSIVA = ["QB", "RB", "WR", "TE", "OL"];
-const colorGrupo = (g: string) => (OFENSIVA.includes(g) ? "#f5c542" : "#60a5fa");
+// Un color por posición para dar variedad (Checo 2026-12-09).
+const COLOR_GRUPO: Record<string, string> = {
+  QB: "#f5c542", RB: "#fb923c", WR: "#38bdf8", TE: "#a78bfa", OL: "#94a3b8",
+  DE: "#f472b6", DT: "#ef4444", LB: "#22c55e", CB: "#2dd4bf", S: "#818cf8",
+};
+const colorGrupo = (g: string) => COLOR_GRUPO[g] ?? "#00c795";
 const NOMBRE_GRUPO: Record<string, string> = { OL: "OL (Tackle, Guard, Center)", CB: "CB y DB" };
 
 export default async function Records() {
@@ -18,7 +21,7 @@ export default async function Records() {
       <div className="grid gap-4 md:grid-cols-2">
         {GRUPOS.map((g) => (
           <section key={g} className="tarjeta p-4">
-            <h2 className="titulo mb-3 flex items-center gap-2 border-b-2 pb-2 italic" style={{ fontWeight: 800, borderColor: colorGrupo(g) }}><span className="-skew-x-12 rounded px-2 text-fondo" style={{ background: colorGrupo(g) }}><span className="inline-block skew-x-12">{g}</span></span><span className="text-sm text-suave">{NOMBRE_GRUPO[g] ? NOMBRE_GRUPO[g].replace(/^\S+\s/, "") : ""}</span><span className="ml-auto text-[10px] not-italic tracking-widest" style={{ color: colorGrupo(g) }}>{OFENSIVA.includes(g) ? "OFENSIVA" : "DEFENSIVA"}</span></h2>
+            <h2 className="titulo mb-3 flex items-center gap-2 border-b-2 pb-2 italic" style={{ fontWeight: 800, borderColor: colorGrupo(g) }}><span className="-skew-x-12 rounded px-2 text-fondo" style={{ background: colorGrupo(g) }}><span className="inline-block skew-x-12">{g}</span></span><span className="text-sm text-suave">{NOMBRE_GRUPO[g] ? NOMBRE_GRUPO[g].replace(/^\S+\s/, "") : ""}</span></h2>
             <table className="w-full text-sm">
               <tbody>
                 {filas.filter((f) => f.grupo_posicion === g).map((f) => (
