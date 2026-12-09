@@ -108,10 +108,10 @@ create table estandares (
   id bigint generated always as identity primary key,
   grupo_posicion text not null,      -- QB, RB, WR, TE, OL, DE, DT, LB, CB, S
   prueba_codigo text not null references pruebas (codigo),
-  rango_bajo numeric(8,2),
-  rango_alto numeric(8,2),
-  valor_100 numeric(8,2) not null,   -- único valor con el que se puntúa
-  record_valor numeric(8,2),         -- solo referencial (Récords Históricos)
+  rango_bajo numeric(8,3),
+  rango_alto numeric(8,3),
+  valor_100 numeric(8,3) not null,   -- único valor con el que se puntúa
+  record_valor numeric(8,3),         -- solo referencial (Récords Históricos)
   record_atleta text,
   record_anio int,
   fuente text not null default 'Combine NFL',
@@ -306,7 +306,7 @@ create table resultados (
   mejor numeric(8,2),                -- s, pulgadas o repeticiones equivalentes
   division text, carga_ref int, carga_mejor numeric(6,2), reps_mejor int,
   estandar_id bigint references estandares (id),
-  estandar_valor numeric(8,2),
+  estandar_valor numeric(8,3),
   porcentaje numeric(6,2),
   nivel nivel_prueba,
   estandar_superado boolean not null default false,
@@ -498,3 +498,14 @@ create policy "evaluaciones admin" on evaluaciones for all using (es_admin()) wi
 create policy "resultados admin" on resultados for all using (es_admin()) with check (es_admin());
 
 create policy "auditoria" on auditoria for select using (es_admin_general());
+
+-- ============================================================ Permisos del API
+-- El proyecto no da acceso automático a tablas nuevas: se otorga aquí y la
+-- seguridad por renglón (arriba) decide qué renglones ve cada quien.
+grant usage on schema public to anon, authenticated;
+grant select on ligas, categorias, equipos, posiciones, pruebas, estandares, divisiones_bench, combines to anon;
+grant select, insert, update on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+grant execute on all functions in schema public to service_role;

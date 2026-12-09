@@ -152,7 +152,7 @@ insert into estandares (grupo_posicion, prueba_codigo, rango_bajo, rango_alto, v
 ('TE', '3CONE_DRILL', 7.0, 7.3, 7.0, 6.73, 'Dennis Pitta', 2010),
 ('TE', '20Y_SHUTTLE', 4.3, 4.5, 4.3, 4.01, 'Tony Scheffler', 2006),
 ('TE', 'BENCH_PRESS', 18.0, 23.0, 23.0, 35.0, 'Joe Don Duncan / Orson Charles', 2014),
-('OL', '40Y_DASH', 5.26, 5.26, 5.26, 4.71, 'Terron Armstead', 2013),
+('OL', '40Y_DASH', 5.264, 5.264, 5.264, 4.71, 'Terron Armstead', 2013),
 ('OL', '10Y_SPLIT', 1.7, 1.85, 1.7, 1.66, 'Jacob Monk', 2024),
 ('OL', 'VERTICAL_JUMP', 25.0, 32.0, 32.0, 38.5, 'Garret Greenfield', 2024),
 ('OL', 'BROAD_JUMP', 100.0, 109.0, 109.0, 121.0, 'Tristan Wirfs / Kolton Miller', 2020),

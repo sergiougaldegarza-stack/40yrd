@@ -27,5 +27,3 @@ begin
 end $$;
 revoke all on function aplicar_recalculo(uuid, jsonb, jsonb) from public, anon, authenticated;
 
--- Las funciones de apoyo de seguridad tampoco se exponen a visitantes
-revoke execute on function rol_actual(), es_admin(), es_admin_general() from anon;

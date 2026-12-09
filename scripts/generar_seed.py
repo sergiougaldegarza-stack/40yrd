@@ -19,7 +19,7 @@ def q(s):
     return "null" if s is None else "'" + str(s).replace("'", "''") + "'"
 
 def n(v):
-    return "null" if v is None else repr(round(float(v), 2))
+    return "null" if v is None else repr(round(float(v), 3))
 
 src, out = sys.argv[1], sys.argv[2]
 ws = openpyxl.load_workbook(src, data_only=True)["Récords_por_posición"]
