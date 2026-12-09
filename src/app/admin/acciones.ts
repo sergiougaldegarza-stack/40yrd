@@ -1,0 +1,224 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { requiereRol } from "@/lib/auth";
+import { auditar } from "@/lib/auditoria";
+import { leerPlantilla } from "@/lib/plantilla";
+import { filaDesdeEvaluacion, guardarFila, mapaEstandares, type ResultadoCarga } from "@/lib/evaluaciones";
+import { parseIntento } from "@/lib/scoring";
+import { supabaseAdmin } from "@/lib/supabase/server";
+import { enviarCorreo, plantillaCorreo, urlSitio } from "@/lib/correo";
+
+export type EstadoAccion = { error?: string; ok?: string; filas?: ResultadoCarga[] } | undefined;
+
+// ------------------------------------------------------------ Combines
+export async function crearCombine(_: EstadoAccion, form: FormData): Promise<EstadoAccion> {
+  const u = await requiereRol("admin_general");
+  const g = (k: string) => String(form.get(k) ?? "").trim() || null;
+  if (!g("folio") || !g("nombre") || !g("ciudad") || !g("sede") || !g("fecha")) return { error: "Folio, nombre, ciudad, sede y fecha son obligatorios." };
+  const sb = supabaseAdmin();
+  const { data, error } = await sb.from("combines").insert({
+    folio: g("folio")!.toUpperCase(), nombre: g("nombre"), tipo: g("tipo") ?? "Propio", ciudad: g("ciudad"), sede: g("sede"),
+    fecha: g("fecha"), hora_inicio: g("hora_inicio"), cupo: g("cupo") ? Number(g("cupo")) : null, precio: g("precio") ? Number(g("precio")) : null,
+    invita: g("invita"), admin_combine_id: g("admin_combine_id"), publicado: form.get("publicado") === "on", creado_por: u.id,
+  }).select("id").single();
+  if (error) return { error: error.code === "23505" ? "Ya existe un Combine con ese folio." : "No se pudo crear el Combine." };
+  await auditar({ usuario_id: u.id, accion: "crear_combine", tabla: "combines", registro_id: data.id });
+  redirect(`/admin/combines/${data.id}`);
+}
+
+export async function inscribir(_: EstadoAccion, form: FormData): Promise<EstadoAccion> {
+  const u = await requiereRol("admin_general", "admin_combine");
+  const combineId = String(form.get("combine_id"));
+  const doc = String(form.get("documento") ?? "").trim().toUpperCase();
+  const pago = String(form.get("pago") ?? "Pendiente");
+  const sb = supabaseAdmin();
+  const { data: a } = await sb.from("atletas").select("id, nombre_completo").eq("numero_documento", doc).maybeSingle();
+  if (!a) return { error: "No hay ningún atleta con ese documento. Primero debe hacer su Pre-registro." };
+  const { data: max } = await sb.from("inscripciones").select("folio_atleta").eq("combine_id", combineId).order("folio_atleta", { ascending: false }).limit(1).maybeSingle();
+  const { error } = await sb.from("inscripciones").insert({ combine_id: combineId, atleta_id: a.id, folio_atleta: (max?.folio_atleta ?? 0) + 1, estado_pago: pago });
+  if (error) return { error: error.code === "23505" ? "Ese atleta ya está inscrito." : "No se pudo inscribir." };
+  await auditar({ usuario_id: u.id, accion: "inscribir", tabla: "inscripciones", registro_id: `${combineId}/${a.id}` });
+  revalidatePath(`/admin/combines/${combineId}`);
+  return { ok: `${a.nombre_completo} inscrito.` };
+}
+
+export async function cambiarPago(form: FormData) {
+  const u = await requiereRol("admin_general", "admin_combine");
+  const id = String(form.get("inscripcion_id"));
+  const pago = String(form.get("pago"));
+  const sb = supabaseAdmin();
+  const { data } = await sb.from("inscripciones").update({ estado_pago: pago }).eq("id", id).select("combine_id").single();
+  await auditar({ usuario_id: u.id, accion: "cambiar_pago", tabla: "inscripciones", registro_id: id, despues: { pago } });
+  if (data) revalidatePath(`/admin/combines/${data.combine_id}`);
+}
+
+// ------------------------------------------------------------ Carga de la plantilla
+export async function cargarPlantilla(_: EstadoAccion, form: FormData): Promise<EstadoAccion> {
+  const u = await requiereRol("admin_general", "admin_combine");
+  const combineId = String(form.get("combine_id"));
+  const archivo = form.get("archivo");
+  if (!(archivo instanceof File) || archivo.size === 0) return { error: "Elige el archivo de la plantilla (.xlsx)." };
+  if (archivo.size > 5 * 1024 * 1024) return { error: "El archivo pesa más de 5 MB." };
+  let leida;
+  try {
+    leida = await leerPlantilla(await archivo.arrayBuffer());
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "No se pudo leer el archivo." };
+  }
+  const sb = supabaseAdmin();
+  const { data: combine } = await sb.from("combines").select("folio").eq("id", combineId).single();
+  const folioArchivo = leida.datosCombine["Folio del Combine"];
+  if (folioArchivo && combine && folioArchivo.toUpperCase() !== combine.folio)
+    return { error: `La plantilla es del Combine ${folioArchivo}, no de ${combine.folio}.` };
+  if (leida.filas.length === 0) return { error: "La plantilla no tiene atletas capturados." };
+
+  const conteo = new Map<string, number>();
+  leida.filas.forEach((f) => conteo.set(f.numero_documento, (conteo.get(f.numero_documento) ?? 0) + 1));
+  const duplicados = new Set([...conteo].filter(([, n]) => n > 1).map(([d]) => d));
+  const estandares = await mapaEstandares(sb);
+  const filas: ResultadoCarga[] = [];
+  for (const f of leida.filas) filas.push(await guardarFila(sb, combineId, f, u.id, estandares, duplicados));
+  await auditar({ usuario_id: u.id, accion: "carga_plantilla", tabla: "combines", registro_id: combineId, despues: { filas: filas.length, archivo: archivo.name } });
+  revalidatePath(`/admin/combines/${combineId}`);
+  const revisar = filas.filter((f) => f.estado === "REVISAR").length;
+  return { filas, ok: `${filas.filter((f) => f.guardada).length} evaluaciones guardadas en Borrador${revisar ? `; ${revisar} filas en REVISAR` : ""}.` };
+}
+
+// ------------------------------------------------------------ Corrección en pantalla (Borrador)
+export async function corregirEvaluacion(_: EstadoAccion, form: FormData): Promise<EstadoAccion> {
+  const u = await requiereRol("admin_general", "admin_combine");
+  const id = String(form.get("evaluacion_id"));
+  const sb = supabaseAdmin();
+  const actual = await filaDesdeEvaluacion(sb, id);
+  if (!actual) return { error: "No existe la evaluación." };
+  const { data: ev } = await sb.from("evaluaciones").select("estado, cargada_en").eq("id", id).single();
+  if (ev?.estado !== "borrador") return { error: "Solo se corrige una evaluación en Borrador." };
+  const f = actual.fila;
+  const n = (k: string) => { const v = parseIntento(form.get(k)); return typeof v === "number" ? v : null; };
+  const i = (k: string) => parseIntento(form.get(k));
+  Object.assign(f, {
+    posicion: String(form.get("posicion") || f.posicion),
+    estatura_pies: n("estatura_pies"), estatura_pulg: n("estatura_pulg"), estatura_fracc: n("estatura_fracc") ?? 0,
+    peso: n("peso"), brazo: n("brazo"), mano: n("mano"), wingspan: n("wingspan"),
+    observaciones: String(form.get("observaciones") ?? "") || null,
+  });
+  for (const c of Object.keys(f.intentos) as (keyof typeof f.intentos)[]) f.intentos[c] = [i(`${c}_1`), i(`${c}_2`)];
+  f.bench = [{ carga: i("bench_carga_1"), reps: i("bench_reps_1") }, { carga: i("bench_carga_2"), reps: i("bench_reps_2") }];
+  const confirmados = form.getAll("confirmar").map(String);
+  const antes = actual.fila;
+  const r = await guardarFila(sb, actual.combineId, f, u.id, await mapaEstandares(sb), new Set(), confirmados);
+  await sb.from("evaluaciones").update({ evaluador: String(form.get("evaluador") ?? "") || null }).eq("id", id);
+  await auditar({ usuario_id: u.id, accion: "corregir_evaluacion", tabla: "evaluaciones", registro_id: id, antes, despues: f });
+  revalidatePath(`/admin/evaluaciones/${id}`);
+  return { ok: `Guardado. Estado: ${r.estado}.`, filas: [r] };
+}
+
+// ------------------------------------------------------------ Enviar y publicar
+export async function enviarAPublicacion(form: FormData) {
+  const u = await requiereRol("admin_general", "admin_combine");
+  const combineId = String(form.get("combine_id"));
+  const sb = supabaseAdmin();
+  const { data: evs } = await sb.from("evaluaciones").select("id, estado_captura, completa").eq("combine_id", combineId).eq("estado", "borrador");
+  const listas = (evs ?? []).filter((e) => e.estado_captura !== "REVISAR" && e.completa);
+  if ((evs ?? []).some((e) => e.estado_captura === "REVISAR")) redirect(`/admin/combines/${combineId}?aviso=revisar`);
+  if (listas.length) {
+    await sb.from("evaluaciones").update({ estado: "enviada", enviada_por: u.id, enviada_en: new Date().toISOString() }).in("id", listas.map((e) => e.id));
+    await auditar({ usuario_id: u.id, accion: "enviar_a_publicacion", tabla: "combines", registro_id: combineId, despues: { evaluaciones: listas.length } });
+  }
+  revalidatePath(`/admin/combines/${combineId}`);
+  redirect(`/admin/combines/${combineId}?aviso=enviadas&n=${listas.length}`);
+}
+
+export async function publicar(form: FormData) {
+  const u = await requiereRol("admin_general");
+  const combineId = String(form.get("combine_id"));
+  const ids = form.getAll("evaluacion_id").map(String);
+  const sb = supabaseAdmin();
+  let q = sb.from("evaluaciones").select("id, atleta_id, atletas(correo, nombre_completo, consentimiento_path)").eq("combine_id", combineId).eq("estado", "enviada");
+  if (ids.length) q = q.in("id", ids);
+  const { data: evs } = await q;
+  if (evs?.length) {
+    await sb.from("evaluaciones").update({ estado: "publicada", publicada_por: u.id, publicada_en: new Date().toISOString() }).in("id", evs.map((e) => e.id));
+    await auditar({ usuario_id: u.id, accion: "publicar", tabla: "combines", registro_id: combineId, despues: { evaluaciones: evs.length } });
+    for (const e of evs) {
+      const a = e.atletas as unknown as { correo: string; nombre_completo: string; consentimiento_path: string | null };
+      if (!a?.consentimiento_path) continue;
+      await enviarCorreo(a.correo, "Resultados del Combine publicados",
+        plantillaCorreo("¡Resultados publicados!", `Ya están publicados los resultados de <b>${a.nombre_completo}</b> en 40 YRD.`, { texto: "Ver perfil", url: `${urlSitio()}/atletas/${e.atleta_id}` }));
+    }
+  }
+  revalidatePath("/", "layout");
+  redirect(`/admin/combines/${combineId}?aviso=publicadas&n=${evs?.length ?? 0}`);
+}
+
+// ------------------------------------------------------------ Atletas
+export async function cargarConsentimiento(_: EstadoAccion, form: FormData): Promise<EstadoAccion> {
+  const u = await requiereRol("admin_general", "admin_combine");
+  const atletaId = String(form.get("atleta_id"));
+  const archivo = form.get("archivo");
+  if (!(archivo instanceof File) || archivo.size === 0) return { error: "Elige la hoja escaneada (PDF o foto)." };
+  const ext = archivo.type === "application/pdf" ? "pdf" : archivo.type === "image/png" ? "png" : "jpg";
+  const ruta = `${atletaId}/${Date.now()}.${ext}`;
+  const sb = supabaseAdmin();
+  const { error } = await sb.storage.from("consentimientos").upload(ruta, archivo, { contentType: archivo.type });
+  if (error) return { error: "No se pudo subir el archivo: " + error.message };
+  await sb.from("atletas").update({ consentimiento_path: ruta, consentimiento_cargado_en: new Date().toISOString(), consentimiento_cargado_por: u.id }).eq("id", atletaId);
+  await auditar({ usuario_id: u.id, accion: "carga_consentimiento", tabla: "atletas", registro_id: atletaId });
+  revalidatePath(`/admin/atletas/${atletaId}`);
+  return { ok: "Hoja de consentimiento cargada." };
+}
+
+export async function cambiarActivo(form: FormData) {
+  const u = await requiereRol("admin_general");
+  const id = String(form.get("atleta_id"));
+  const activo = form.get("activo") === "1";
+  const sb = supabaseAdmin();
+  const { data: a } = await sb.from("atletas").update({ activo }).eq("id", id).select("usuario_id").single();
+  if (a?.usuario_id) await sb.from("usuarios").update({ estado: activo ? "activo" : "desactivado" }).eq("id", a.usuario_id);
+  await auditar({ usuario_id: u.id, accion: activo ? "reactivar_atleta" : "desactivar_atleta", tabla: "atletas", registro_id: id, motivo: String(form.get("motivo") ?? "") });
+  revalidatePath(`/admin/atletas/${id}`);
+}
+
+export async function aprobarEquipo(form: FormData) {
+  const u = await requiereRol("admin_general", "admin_combine");
+  const id = Number(form.get("equipo_id"));
+  await supabaseAdmin().from("equipos").update({ aprobado: true }).eq("id", id);
+  await auditar({ usuario_id: u.id, accion: "aprobar_equipo", tabla: "equipos", registro_id: String(id) });
+  revalidatePath("/admin");
+}
+
+// ------------------------------------------------------------ Usuarios administradores
+export async function crearAdminCombine(_: EstadoAccion, form: FormData): Promise<EstadoAccion> {
+  const u = await requiereRol("admin_general");
+  const nombre = String(form.get("nombre") ?? "").trim();
+  const correo = String(form.get("correo") ?? "").trim().toLowerCase();
+  if (!nombre || !/^\S+@\S+\.\S+$/.test(correo)) return { error: "Escribe nombre y correo válidos." };
+  const sb = supabaseAdmin();
+  const temporal = crypto.randomUUID().replace(/-/g, "").slice(0, 14) + "A1";
+  const { data, error } = await sb.auth.admin.createUser({ email: correo, password: temporal, email_confirm: true });
+  if (error || !data.user) return { error: "No se pudo crear la cuenta (¿el correo ya existe?)." };
+  await sb.from("usuarios").insert({ id: data.user.id, rol: "admin_combine", estado: "activo", nombre, correo_contacto: correo, debe_cambiar_contrasena: true });
+  const { data: link } = await sb.auth.admin.generateLink({ type: "recovery", email: correo });
+  if (link?.properties?.hashed_token)
+    await enviarCorreo(correo, "Tu acceso de Administrador de Combine en 40 YRD",
+      plantillaCorreo(`Hola, ${nombre}`, "Te dieron de alta como Administrador de Combine. Define tu contraseña con este enlace de un solo uso.",
+        { texto: "Definir contraseña", url: `${urlSitio()}/auth/confirmar?token_hash=${link.properties.hashed_token}&type=recovery` }));
+  await auditar({ usuario_id: u.id, accion: "alta_admin_combine", tabla: "usuarios", registro_id: data.user.id });
+  revalidatePath("/admin/usuarios");
+  return { ok: `${nombre} recibirá un correo para definir su contraseña.` };
+}
+
+export async function cambiarEstadoUsuario(form: FormData) {
+  const u = await requiereRol("admin_general");
+  const id = String(form.get("usuario_id"));
+  const estado = String(form.get("estado"));
+  const motivo = String(form.get("motivo") ?? "") || null;
+  if (id === u.id) return;
+  const sb = supabaseAdmin();
+  const { data: antes } = await sb.from("usuarios").select("estado").eq("id", id).single();
+  await sb.from("usuarios").update({ estado }).eq("id", id);
+  await sb.from("cambios_estado_cuenta").insert({ usuario_id: id, estado_anterior: antes?.estado, estado_nuevo: estado, motivo, responsable_id: u.id });
+  await auditar({ usuario_id: u.id, accion: "cambio_estado_cuenta", tabla: "usuarios", registro_id: id, antes, despues: { estado }, motivo: motivo ?? undefined });
+  revalidatePath("/admin/usuarios");
+}

@@ -255,6 +255,8 @@ create table fichas_combine (
   creado_en timestamptz not null default now()
 );
 
+create unique index ficha_por_combine on fichas_combine (atleta_id, combine_id) where combine_id is not null;
+
 -- ============================================================ Evaluaciones
 create table evaluaciones (
   id uuid primary key default gen_random_uuid(),
@@ -274,8 +276,14 @@ create table evaluaciones (
   completa boolean not null default false,
   bench_hecho boolean,
   levanto_225 boolean,
+  -- Revisión de la captura (plantilla): LISTO, LISTO CON AVISOS o REVISAR
+  estado_captura text,
+  alertas text[] not null default '{}',
+  confirmados text[] not null default '{}', -- pruebas confirmadas con el evaluador
+  folio_atleta int,
   -- Uso interno
   evaluador text,
+  observaciones text,
   cargada_por uuid references usuarios (id),
   cargada_en timestamptz not null default now(),
   enviada_por uuid references usuarios (id),

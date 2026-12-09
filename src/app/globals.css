@@ -1,26 +1,51 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Paleta aprobada (Módulo 10) */
+@theme {
+  --color-fondo: #0f172a;
+  --color-tarjeta: #1e293b;
+  --color-borde: #334155;
+  --color-texto: #f8fafc;
+  --color-suave: #94a3b8;
+  --color-marca: #00c795;
+  --color-excelente: #22c55e;
+  --color-normal: #f59e0b;
+  --color-bajo: #ef4444;
+  --color-nr: #64748b;
+  --color-pr: #a78bfa;
+  --color-velocidad: #38bdf8;
+  --color-agilidad: #a78bfa;
+  --color-fuerza: #fb923c;
+  --color-potencia: #f472b6;
+  --color-estrella: #facc15;
+  --color-oro: #f5c542;
+  --color-plata: #c0c7d1;
+  --color-bronce: #cd7f32;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-titulo: var(--font-sora), system-ui, sans-serif;
+  --radius-tarjeta: 10px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+html { background: var(--color-fondo); color: var(--color-texto); }
+body { font-family: var(--font-sans); }
+.num { font-variant-numeric: tabular-nums; }
+.titulo { font-family: var(--font-titulo); font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; }
+.tarjeta { background: var(--color-tarjeta); border: 1px solid var(--color-borde); border-radius: var(--radius-tarjeta); box-shadow: 0 1px 2px rgb(0 0 0 / 0.2); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: 0 1.1rem; border-radius: 8px; font-weight: 600; }
+.btn-marca { background: var(--color-marca); color: var(--color-fondo); }
+.btn-marca:hover { filter: brightness(1.08); }
+.btn-sec { border: 1px solid var(--color-borde); color: var(--color-texto); }
+.btn-sec:hover { background: var(--color-borde); }
+.campo { width: 100%; min-height: 44px; background: var(--color-fondo); border: 1px solid var(--color-borde); border-radius: 8px; padding: .5rem .75rem; color: var(--color-texto); }
+.campo:focus { outline: 2px solid var(--color-marca); outline-offset: 0; }
+label.etq { display: block; font-size: .85rem; color: var(--color-suave); margin-bottom: .25rem; }
+.chip { display: inline-block; font-size: .75rem; font-weight: 600; color: var(--color-marca); background: rgb(0 199 149 / 0.15); padding: .1rem .5rem; border-radius: 999px; }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+/* Tarjeta coleccionable: giro */
+.carta { perspective: 1200px; }
+.carta-int { position: relative; transition: transform .7s; transform-style: preserve-3d; }
+.carta.volteada .carta-int { transform: rotateY(180deg); }
+.carta-cara { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.carta-reverso { position: absolute; inset: 0; transform: rotateY(180deg); }
+.cancha { background-color: #0f172a; background-image: repeating-linear-gradient(0deg, rgb(255 255 255 / .05) 0 2px, transparent 2px 40px), radial-gradient(ellipse at top, rgb(0 199 149 / .25), transparent 60%); }
+@media print { html { background: #fff; color: #0f172a; } }

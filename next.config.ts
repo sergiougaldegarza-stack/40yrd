@@ -4,6 +4,9 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // La plantilla oficial del Combine se lee en el servidor al descargarla con inscritos
+  outputFileTracingIncludes: { "/admin/combines/[id]/plantilla": ["./plantillas/**"] },
+  experimental: { serverActions: { bodySizeLimit: "6mb" } },
   turbopack: {
     rules: {
       "*.css": {

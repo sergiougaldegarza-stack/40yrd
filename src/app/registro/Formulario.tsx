@@ -1,0 +1,120 @@
+"use client";
+import { useActionState, useState } from "react";
+import { preRegistrar } from "./acciones";
+import { Aviso } from "@/components/ui";
+import { edadEn } from "@/lib/validacion";
+
+type Cat = { id: number; liga_id: number; nombre: string };
+interface Props {
+  ligas: { id: number; nombre: string }[];
+  categorias: Cat[];
+  equipos: Cat[];
+  posiciones: { codigo: string; nombre: string }[];
+}
+
+function Campo({ nombre, etiqueta, error, children }: { nombre: string; etiqueta: string; error?: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <label className="etq" htmlFor={nombre}>{etiqueta}</label>
+      {children}
+      {error && <p className="mt-1 text-xs text-bajo">{error}</p>}
+    </div>
+  );
+}
+
+export function FormularioRegistro({ ligas, categorias, equipos, posiciones }: Props) {
+  const [estado, accion, pendiente] = useActionState(preRegistrar, undefined);
+  const [liga, setLiga] = useState<number | "">("");
+  const [nac, setNac] = useState("");
+  const [tipoCorreo, setTipoCorreo] = useState("Atleta");
+  const [equipoOtro, setEquipoOtro] = useState(false);
+  const menor = nac ? edadEn(nac) < 18 : false;
+  const conTutor = menor || tipoCorreo !== "Atleta";
+  const e = estado?.errores ?? {};
+
+  if (estado?.ok)
+    return (
+      <div className="tarjeta p-6">
+        <h2 className="titulo mb-2 text-lg text-marca">¡Pre-registro recibido!</h2>
+        <p>Enviamos un enlace a <b>{estado.correo}</b>. Ábrelo para confirmar el correo y activar la cuenta.</p>
+        <p className="mt-2 text-suave">Para entrar se usa el número de documento y la contraseña que elegiste. Tu perfil se vuelve público después de tu primer Combine, con la hoja de consentimiento firmada.</p>
+      </div>
+    );
+
+  return (
+    <form action={accion} className="flex flex-col gap-6">
+      <fieldset className="tarjeta grid gap-4 p-5 md:grid-cols-2">
+        <legend className="titulo px-1 text-sm text-marca">Datos del atleta</legend>
+        <div className="md:col-span-2"><Campo nombre="nombre_completo" etiqueta="Nombre completo" error={e.nombre_completo}><input id="nombre_completo" name="nombre_completo" className="campo" required maxLength={150} /></Campo></div>
+        <Campo nombre="tipo_documento" etiqueta="Tipo de documento"><select id="tipo_documento" name="tipo_documento" className="campo"><option value="CURP">CURP (mexicanos)</option><option value="PASAPORTE">Pasaporte (extranjeros)</option></select></Campo>
+        <Campo nombre="numero_documento" etiqueta="Número de documento" error={e.numero_documento}><input id="numero_documento" name="numero_documento" className="campo uppercase" required maxLength={30} /></Campo>
+        <Campo nombre="fecha_nacimiento" etiqueta="Fecha de nacimiento" error={e.fecha_nacimiento}><input id="fecha_nacimiento" name="fecha_nacimiento" type="date" className="campo" required value={nac} onChange={(ev) => setNac(ev.target.value)} /></Campo>
+        <Campo nombre="pais" etiqueta="País"><select id="pais" name="pais" className="campo" defaultValue="MX"><option value="MX">México</option><option value="US">Estados Unidos</option><option value="CA">Canadá</option><option value="CO">Colombia</option><option value="ES">España</option><option value="AR">Argentina</option></select></Campo>
+        <Campo nombre="ciudad" etiqueta="Ciudad"><input id="ciudad" name="ciudad" className="campo" /></Campo>
+      </fieldset>
+
+      <fieldset className="tarjeta grid gap-4 p-5 md:grid-cols-2">
+        <legend className="titulo px-1 text-sm text-marca">Datos deportivos</legend>
+        <Campo nombre="liga_id" etiqueta="Liga" error={e.liga_id}>
+          <select id="liga_id" name="liga_id" className="campo" required value={liga} onChange={(ev) => setLiga(Number(ev.target.value) || "")}>
+            <option value="">Elige…</option>{ligas.map((l) => <option key={l.id} value={l.id}>{l.nombre}</option>)}
+          </select>
+        </Campo>
+        <Campo nombre="categoria_id" etiqueta="Categoría">
+          <select id="categoria_id" name="categoria_id" className="campo"><option value="">Elige…</option>{categorias.filter((c) => c.liga_id === liga).map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}</select>
+        </Campo>
+        <div className="md:col-span-2">
+          <Campo nombre="equipo_id" etiqueta="Equipo" error={e.equipo_id}>
+            {!equipoOtro ? (
+              <select id="equipo_id" name="equipo_id" className="campo" onChange={(ev) => setEquipoOtro(ev.target.value === "otro")}>
+                <option value="">Elige…</option>{equipos.filter((q) => q.liga_id === liga).map((q) => <option key={q.id} value={q.id}>{q.nombre}</option>)}
+                <option value="otro">Mi equipo no está en la lista…</option>
+              </select>
+            ) : (
+              <input id="equipo_nuevo" name="equipo_nuevo" className="campo uppercase" placeholder="Escribe el nombre de tu equipo" required />
+            )}
+          </Campo>
+          {equipoOtro && <p className="mt-1 text-xs text-suave">El Administrador revisará y aprobará el equipo nuevo.</p>}
+        </div>
+        <Campo nombre="posicion_principal" etiqueta="Posición principal"><select id="posicion_principal" name="posicion_principal" className="campo" required><option value="">Elige…</option>{posiciones.map((p) => <option key={p.codigo} value={p.codigo}>{p.codigo.replace("OL_", "OL ")} · {p.nombre}</option>)}</select></Campo>
+        <Campo nombre="posicion_secundaria" etiqueta="Posición secundaria (opcional)" error={e.posicion_secundaria}><select id="posicion_secundaria" name="posicion_secundaria" className="campo"><option value="">Ninguna</option>{posiciones.map((p) => <option key={p.codigo} value={p.codigo}>{p.codigo.replace("OL_", "OL ")} · {p.nombre}</option>)}</select></Campo>
+      </fieldset>
+
+      <fieldset className="tarjeta grid gap-4 p-5 md:grid-cols-2">
+        <legend className="titulo px-1 text-sm text-marca">Correo y tutor</legend>
+        {menor && <div className="md:col-span-2"><Aviso>Como el atleta es menor de edad, la cuenta se registra con el correo de su padre, madre o tutor, quien acepta el Aviso de Privacidad.</Aviso></div>}
+        <Campo nombre="tipo_correo" etiqueta="¿De quién es el correo?" error={e.tipo_correo}>
+          <select id="tipo_correo" name="tipo_correo" className="campo" value={menor && tipoCorreo === "Atleta" ? "Madre" : tipoCorreo} onChange={(ev) => setTipoCorreo(ev.target.value)}>
+            {!menor && <option value="Atleta">Del atleta</option>}<option value="Padre">Del padre</option><option value="Madre">De la madre</option><option value="Tutor">Del tutor</option>
+          </select>
+        </Campo>
+        <Campo nombre="correo" etiqueta="Correo electrónico" error={e.correo}><input id="correo" name="correo" type="email" className="campo" required /></Campo>
+        {conTutor && (<>
+          <Campo nombre="tutor_nombre" etiqueta="Nombre del padre, madre o tutor" error={e.tutor_nombre}><input id="tutor_nombre" name="tutor_nombre" className="campo" required /></Campo>
+          <Campo nombre="tutor_relacion" etiqueta="Relación con el atleta" error={e.tutor_relacion}><select id="tutor_relacion" name="tutor_relacion" className="campo"><option>Madre</option><option>Padre</option><option>Tutor</option></select></Campo>
+          <Campo nombre="tutor_curp" etiqueta="CURP del tutor" error={e.tutor_curp}><input id="tutor_curp" name="tutor_curp" className="campo uppercase" maxLength={18} /></Campo>
+        </>)}
+        <Campo nombre="contrasena" etiqueta="Contraseña (10+ caracteres, letras y números)" error={e.contrasena}><input id="contrasena" name="contrasena" type="password" className="campo" autoComplete="new-password" required /></Campo>
+        <Campo nombre="confirma" etiqueta="Confirma la contraseña" error={e.confirma}><input id="confirma" name="confirma" type="password" className="campo" autoComplete="new-password" required /></Campo>
+      </fieldset>
+
+      <fieldset className="tarjeta flex flex-col gap-3 p-5 text-sm">
+        <legend className="titulo px-1 text-sm text-marca">Consentimientos</legend>
+        {[
+          ["acepta_terminos", "Acepto los Términos de Uso (obligatorio)", e.acepta_terminos],
+          ["acepta_aviso", `${conTutor ? "Como padre, madre o tutor, acepto" : "Acepto"} el Aviso de Privacidad y el tratamiento de datos (obligatorio)`, e.acepta_aviso],
+          ["acepta_imagen", "Autorizo el uso de la imagen del atleta en la plataforma (opcional)"],
+          ["acepta_coaches", "Autorizo compartir los resultados con Coaches aprobados (opcional)"],
+          ["acepta_comunicaciones", "Quiero recibir avisos de próximos Combines (opcional)"],
+        ].map(([n, t, err]) => (
+          <label key={n} className="flex items-start gap-3"><input type="checkbox" name={n} className="mt-1 h-5 w-5 accent-[#00c795]" /><span>{t}{err && <span className="block text-xs text-bajo">{err}</span>}</span></label>
+        ))}
+        <p className="text-xs text-suave">El perfil solo se publica cuando el padre, madre o tutor firma la hoja de consentimiento el día del Combine.</p>
+      </fieldset>
+
+      {estado?.error && <Aviso tipo="error">{estado.error}</Aviso>}
+      {Object.keys(e).length > 0 && <Aviso tipo="error">Revisa los campos marcados en rojo.</Aviso>}
+      <button className="btn btn-marca" disabled={pendiente}>{pendiente ? "Enviando…" : "Enviar Pre-registro"}</button>
+    </form>
+  );
+}

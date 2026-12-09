@@ -1,0 +1,43 @@
+import Link from "next/link";
+import { supabaseAdmin } from "@/lib/supabase/server";
+import { Avatar, Encabezado, Vacio } from "@/components/ui";
+import { fecha } from "@/lib/formato";
+
+export const metadata = { title: "Atletas" };
+
+export default async function Atletas({ searchParams }: PageProps<"/admin/atletas">) {
+  const sp = await searchParams;
+  const buscar = String(sp.q ?? "").trim();
+  const filtro = String(sp.filtro ?? "");
+  const sb = supabaseAdmin();
+  let q = sb.from("atletas").select("id, nombre_completo, numero_documento, posicion_principal, pais, foto_path, activo, consentimiento_path, creado_en, equipos(nombre), evaluaciones(estado)").order("creado_en", { ascending: false }).limit(200);
+  if (buscar) q = q.or(`nombre_completo.ilike.%${buscar.replace(/[%,()]/g, "")}%,numero_documento.ilike.%${buscar.replace(/[%,()]/g, "").toUpperCase()}%`);
+  const { data } = await q;
+  let lista = data ?? [];
+  if (filtro === "sin_combine") lista = lista.filter((a) => (a.evaluaciones ?? []).length === 0);
+  if (filtro === "completos") lista = lista.filter((a) => a.consentimiento_path && (a.evaluaciones as { estado: string }[]).some((e) => e.estado === "publicada"));
+  const chip = (f: string, t: string) => <Link href={`/admin/atletas?filtro=${f}${buscar ? `&q=${buscar}` : ""}`} className={`rounded-full border px-3 py-1 text-sm ${filtro === f ? "border-marca text-marca" : "border-borde text-suave"}`}>{t}</Link>;
+  return (
+    <>
+      <Encabezado titulo="Atletas" subtitulo="Pre-registros, Fichas Combine y hojas de consentimiento" />
+      <form className="mb-3 flex gap-2"><input name="q" defaultValue={buscar} placeholder="Buscar por nombre o documento" className="campo" /><input type="hidden" name="filtro" value={filtro} /><button className="btn btn-sec">Buscar</button></form>
+      <div className="mb-4 flex flex-wrap gap-2">{chip("", "Todos")}{chip("sin_combine", "Pre-registros sin Combine")}{chip("completos", "Perfiles completos")}</div>
+      {lista.length === 0 ? <Vacio icono="👥" titulo="No hay atletas con ese filtro" /> : (
+        <div className="flex flex-col gap-2">
+          {lista.map((a) => {
+            const evs = (a.evaluaciones ?? []) as { estado: string }[];
+            const completo = !!a.consentimiento_path && evs.some((e) => e.estado === "publicada");
+            return (
+              <Link key={a.id} href={`/admin/atletas/${a.id}`} className="tarjeta flex items-center gap-3 p-3 hover:border-marca">
+                <Avatar nombre={a.nombre_completo} foto={a.foto_path} pais={a.pais} tam={40} />
+                <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{a.nombre_completo}{!a.activo && <span className="ml-2 text-xs text-bajo">Desactivado</span>}</span>
+                  <span className="block truncate text-xs text-suave">{a.numero_documento} · {a.posicion_principal} · {(a.equipos as unknown as { nombre: string } | null)?.nombre ?? "Sin equipo"} · {fecha(a.creado_en)}</span></span>
+                <span className={`text-xs font-semibold ${completo ? "text-excelente" : "text-suave"}`}>{completo ? "Completo" : "Pre-registro"}</span>
+              </Link>
+            );
+          })}
+        </div>
+      )}
+    </>
+  );
+}
