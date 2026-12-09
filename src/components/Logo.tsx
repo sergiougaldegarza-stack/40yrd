@@ -4,7 +4,7 @@
 export function Logo({ grande = false, tam }: { grande?: boolean; tam?: "menu" | "movil" }) {
   if (!grande && !tam) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src="/marca/logo-40yrd-completo.png" alt="40 YRD · Combine Analytics México" className="h-10 w-auto" />;
+    return <img src="/marca/logo-40yrd-completo.png" alt="40 YRD · Combine Analytics México" className="h-7 w-auto" />;
   }
   const v = grande ? { img: "h-20", txt: "text-xs tracking-[0.25em]" } : tam === "menu" ? { img: "h-14", txt: "text-[10px] tracking-[0.2em]" } : { img: "h-9", txt: "text-[7px] tracking-[0.18em]" };
   return (

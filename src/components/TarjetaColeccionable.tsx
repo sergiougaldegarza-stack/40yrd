@@ -46,7 +46,7 @@ export function TarjetaColeccionable({ d }: { d: DatosTarjeta }) {
               <div className="titulo absolute inset-0 flex items-center justify-center text-[9rem] text-borde">{d.posicion.replace("OL_", "OL")}</div>
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-fondo via-fondo/30 to-transparent" />
-            <div className="absolute left-4 top-4"><Logo /><p className="text-[10px] uppercase tracking-widest text-suave">Combine {d.ciudad} {d.anio}</p></div>
+            <div className="absolute left-4 top-4"><Logo /></div>
             <div className="absolute right-4 top-14 rounded-xl border border-marca/60 bg-fondo/80 px-3 py-2 text-center">
               <p className="num titulo text-3xl text-marca">{d.puntuacion.toFixed(1)}</p>
               <Estrellas n={d.estrellas} tam="text-xs" />
