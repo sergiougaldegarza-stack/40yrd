@@ -10,7 +10,9 @@ const COLOR_GRUPO: Record<string, string> = {
   DE: "#f472b6", DT: "#ef4444", LB: "#22c55e", CB: "#2dd4bf", S: "#818cf8",
 };
 const colorGrupo = (g: string) => COLOR_GRUPO[g] ?? "#00c795";
-const NOMBRE_GRUPO: Record<string, string> = { OL: "OL (Tackle, Guard, Center)", CB: "CB y DB" };
+// DB usa las mismas marcas que CB (decisión de Checo); OL agrupa Tackle, Guard y Center.
+const ETIQUETA: Record<string, string> = { CB: "CB / DB" };
+const NOTA: Record<string, string> = { OL: "Tackle · Guard · Center", CB: "Mismas marcas" };
 
 export default async function Records() {
   const { data } = await supabasePublico().from("v_records_historicos").select("*").order("orden");
@@ -21,7 +23,7 @@ export default async function Records() {
       <div className="grid gap-4 md:grid-cols-2">
         {GRUPOS.map((g) => (
           <section key={g} className="tarjeta p-4">
-            <h2 className="titulo mb-3 flex items-center gap-2 border-b-2 pb-2 italic" style={{ fontWeight: 800, borderColor: colorGrupo(g) }}><span className="-skew-x-12 rounded px-2 text-fondo" style={{ background: colorGrupo(g) }}><span className="inline-block skew-x-12">{g}</span></span><span className="text-sm text-suave">{NOMBRE_GRUPO[g] ? NOMBRE_GRUPO[g].replace(/^\S+\s/, "") : ""}</span></h2>
+            <h2 className="titulo mb-3 flex items-center gap-2 border-b-2 pb-2 italic" style={{ fontWeight: 800, borderColor: colorGrupo(g) }}><span className="-skew-x-12 rounded px-2 text-fondo" style={{ background: colorGrupo(g) }}><span className="inline-block skew-x-12">{ETIQUETA[g] ?? g}</span></span>{NOTA[g] && <span className="text-xs not-italic text-suave">{NOTA[g]}</span>}</h2>
             <table className="w-full text-sm">
               <tbody>
                 {filas.filter((f) => f.grupo_posicion === g).map((f) => (
