@@ -12,7 +12,7 @@ export default async function Usuarios() {
   const { data } = await supabaseAdmin().from("usuarios").select("id, nombre, correo_contacto, rol, estado").neq("rol", "atleta").order("creado_en");
   return (
     <>
-      <Encabezado titulo="Usuarios" subtitulo="Administradores de Combine y otras cuentas" />
+      <Encabezado icono="usuarios" etiqueta="Solo Admin General" titulo="Usuarios" subtitulo="Administradores de Combine y otras cuentas" />
       <div className="mb-8 flex flex-col gap-2">
         {(data ?? []).map((x) => (
           <div key={x.id} className="tarjeta flex flex-wrap items-center justify-between gap-2 p-3">

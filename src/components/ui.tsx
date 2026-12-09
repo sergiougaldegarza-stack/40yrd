@@ -1,3 +1,4 @@
+import { PlacaIcono, type NombreIcono } from "./Icono";
 import { bandera, fotoUrl, iniciales } from "@/lib/formato";
 import type { Nivel } from "@/lib/scoring";
 
@@ -53,30 +54,59 @@ export function Avatar({ nombre, foto, pais, tam = 44 }: { nombre: string; foto?
   );
 }
 
-export function Medalla({ lugar }: { lugar: number }) {
-  if (lugar === 1) return <span title="Oro" className="text-2xl">🥇</span>;
-  if (lugar === 2) return <span title="Plata" className="text-2xl">🥈</span>;
-  if (lugar === 3) return <span title="Bronce" className="text-2xl">🥉</span>;
-  return <span className="num w-8 text-center font-semibold text-suave">{lugar}</span>;
+/** Número de lugar: placa inclinada; oro, plata y bronce para el podio. */
+export function Medalla({ lugar, tam = "md" }: { lugar: number; tam?: "md" | "lg" }) {
+  const podio = lugar === 1 ? "var(--color-oro)" : lugar === 2 ? "var(--color-plata)" : lugar === 3 ? "var(--color-bronce)" : null;
+  const caja = tam === "lg" ? "h-12 w-12 text-2xl" : "h-10 w-10 text-lg";
+  return (
+    <span
+      title={podio ? ["Oro", "Plata", "Bronce"][lugar - 1] : `Lugar ${lugar}`}
+      className={`num titulo inline-flex -skew-x-12 items-center justify-center rounded-md italic ${caja}`}
+      style={podio
+        ? { background: `linear-gradient(150deg, ${podio}, color-mix(in srgb, ${podio} 55%, #000))`, color: "#0f172a", fontWeight: 800, boxShadow: `0 4px 14px -4px ${podio}` }
+        : { background: "var(--color-fondo)", border: "1px solid var(--color-borde)", color: "var(--color-suave)", fontWeight: 800 }}
+    >
+      <span className="skew-x-12">{lugar}</span>
+    </span>
+  );
 }
 
-export function Encabezado({ titulo, subtitulo, children }: { titulo: string; subtitulo?: string; children?: React.ReactNode }) {
+/** Encabezado de sección tipo gráfico de transmisión: franja, título inclinado y placa de icono. */
+export function Encabezado({ titulo, subtitulo, icono, etiqueta, children }: { titulo: string; subtitulo?: string; icono?: NombreIcono; etiqueta?: string; children?: React.ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h1 className="titulo text-2xl md:text-3xl">{titulo}</h1>
-        {subtitulo && <p className="mt-1 text-suave">{subtitulo}</p>}
+    <div className="portada relative mb-6 overflow-hidden rounded-2xl border border-borde px-5 py-6 md:px-8 md:py-8">
+      <div className="relative flex flex-wrap items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-4">
+          {icono && <PlacaIcono nombre={icono} tam={52} />}
+          <div className="min-w-0">
+            {etiqueta && <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.2em] text-marca">{etiqueta}</p>}
+            <h1 className="titulo text-3xl italic leading-none md:text-5xl" style={{ fontWeight: 800 }}>{titulo}</h1>
+            {subtitulo && <p className="mt-2 max-w-2xl text-sm text-suave md:text-base">{subtitulo}</p>}
+          </div>
+        </div>
+        {children && <div className="flex flex-wrap gap-2">{children}</div>}
       </div>
-      {children && <div className="flex gap-2">{children}</div>}
     </div>
   );
 }
 
-export function Vacio({ icono = "🏈", titulo, texto, children }: { icono?: string; titulo: string; texto?: string; children?: React.ReactNode }) {
+/** Título de bloque dentro de una página. */
+export function Seccion({ titulo, icono, children }: { titulo: string; icono?: NombreIcono; children?: React.ReactNode }) {
   return (
-    <div className="tarjeta flex flex-col items-center gap-3 px-6 py-12 text-center">
-      <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-borde text-2xl">{icono}</span>
-      <h2 className="titulo text-lg">{titulo}</h2>
+    <div className="mb-3 flex items-center justify-between gap-3 border-b border-borde pb-2">
+      <h2 className="titulo flex items-center gap-2 text-sm italic" style={{ fontWeight: 800 }}>
+        {icono && <PlacaIcono nombre={icono} tam={26} />}{titulo}
+      </h2>
+      {children}
+    </div>
+  );
+}
+
+export function Vacio({ icono = "top25", titulo, texto, children }: { icono?: NombreIcono; titulo: string; texto?: string; children?: React.ReactNode }) {
+  return (
+    <div className="tarjeta flex flex-col items-center gap-3 px-6 py-14 text-center">
+      <PlacaIcono nombre={icono} tam={60} />
+      <h2 className="titulo mt-2 text-lg italic" style={{ fontWeight: 800 }}>{titulo}</h2>
       {texto && <p className="max-w-md text-suave">{texto}</p>}
       {children}
     </div>

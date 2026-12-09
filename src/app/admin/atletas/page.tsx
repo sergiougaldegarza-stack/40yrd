@@ -21,10 +21,10 @@ export default async function Atletas({ searchParams }: PageProps<"/admin/atleta
   const chip = (f: string, t: string) => <Link href={`/admin/atletas?filtro=${f}${buscar ? `&q=${buscar}` : ""}`} className={`rounded-full border px-3 py-1 text-sm ${filtro === f ? "border-marca text-marca" : "border-borde text-suave"}`}>{t}</Link>;
   return (
     <>
-      <Encabezado titulo="Atletas" subtitulo="Pre-registros, Fichas Combine y hojas de consentimiento" />
+      <Encabezado icono="atletas" etiqueta="Panel de administración" titulo="Atletas" subtitulo="Pre-registros, Fichas Combine y hojas de consentimiento" />
       <form className="mb-3 flex gap-2"><input name="q" defaultValue={buscar} placeholder="Buscar por nombre o documento" className="campo" /><input type="hidden" name="filtro" value={filtro} /><button className="btn btn-sec">Buscar</button></form>
       <div className="mb-4 flex flex-wrap gap-2">{chip("", "Todos")}{chip("sin_combine", "Pre-registros sin Combine")}{chip("completos", "Perfiles completos")}</div>
-      {lista.length === 0 ? <Vacio icono="👥" titulo="No hay atletas con ese filtro" /> : (
+      {lista.length === 0 ? <Vacio icono="atletas" titulo="No hay atletas con ese filtro" /> : (
         <div className="flex flex-col gap-2">
           {lista.map((a) => {
             const evs = (a.evaluaciones ?? []) as { estado: string }[];

@@ -11,11 +11,11 @@ export default async function Records() {
   const filas = data ?? [];
   return (
     <>
-      <Encabezado titulo="Récords Históricos" subtitulo="Mejores marcas oficiales del Combine NFL desde el año 2000, por posición. Son solo referencia: la puntuación usa el promedio NFL de cada posición." />
+      <Encabezado icono="records" etiqueta="Combine NFL · desde 2000" titulo="Récords Históricos" subtitulo="Mejores marcas oficiales del Combine NFL desde el año 2000, por posición. Son solo referencia: la puntuación usa el promedio NFL de cada posición." />
       <div className="grid gap-4 md:grid-cols-2">
         {GRUPOS.map((g) => (
           <section key={g} className="tarjeta p-4">
-            <h2 className="titulo mb-3 text-marca">{NOMBRE_GRUPO[g] ?? g}</h2>
+            <h2 className="titulo mb-3 flex items-center gap-2 border-b-2 border-marca pb-2 italic" style={{ fontWeight: 800 }}><span className="-skew-x-12 rounded bg-marca px-2 text-fondo"><span className="inline-block skew-x-12">{g}</span></span><span className="text-sm text-suave">{NOMBRE_GRUPO[g] ? NOMBRE_GRUPO[g].replace(/^\S+\s/, "") : "Posición"}</span></h2>
             <table className="w-full text-sm">
               <tbody>
                 {filas.filter((f) => f.grupo_posicion === g).map((f) => (

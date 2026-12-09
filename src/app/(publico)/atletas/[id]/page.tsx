@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { perfilPublico, porArea, recordsPersonales } from "@/lib/datos";
-import { Avatar, Estrellas, NivelPill } from "@/components/ui";
+import { Avatar, Estrellas, NivelPill, Seccion, Medalla } from "@/components/ui";
+import { PlacaIcono, type NombreIcono } from "@/components/Icono";
+const ICONO_AREA: Record<string, NombreIcono> = { Velocidad: "velocidad", Agilidad: "agilidad", Fuerza: "fuerza", Potencia: "potencia" };
 import { Radar } from "@/components/Radar";
 import { TarjetaColeccionable } from "@/components/TarjetaColeccionable";
 import { estandar, estatura, fecha, fotoUrl, resultado } from "@/lib/formato";
@@ -28,19 +30,32 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="flex flex-col items-center gap-2 text-center">
-        <Avatar nombre={a.nombre_completo} foto={a.foto_path} pais={a.pais} tam={96} />
-        <h1 className="titulo text-2xl">{a.nombre_completo}</h1>
-        <p className="text-suave">
-          <span className="chip mr-2">{[a.posicion_principal, a.posicion_secundaria].filter(Boolean).join(" / ").replaceAll("OL_", "OL ")}</span>
-          Nac. {a.anio_nacimiento} · {[a.equipo, a.categoria, a.liga].filter(Boolean).join(" · ")}
-        </p>
-        {ultima && (
-          <div className="mt-1 flex items-center gap-3">
-            <span className="num titulo text-4xl text-marca">{Number(ultima.puntuacion).toFixed(1)}</span>
-            <span className="text-left"><Estrellas n={ultima.estrellas} tam="text-xl" />{lugar && <span className="block text-xs text-suave">Lugar {lugar} general</span>}</span>
+      {/* Encabezado del jugador, estilo ficha de reclutamiento */}
+      <section className="portada relative overflow-hidden rounded-2xl border border-borde p-5 md:p-8">
+        <div className="relative flex flex-col items-center gap-5 text-center md:flex-row md:text-left">
+          <span className="rounded-full p-1 shadow-[0_0_30px_-6px_var(--color-marca)]" style={{ background: "linear-gradient(140deg, var(--color-marca), transparent)" }}>
+            <Avatar nombre={a.nombre_completo} foto={a.foto_path} pais={a.pais} tam={112} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.2em] text-marca">{[a.liga, a.categoria].filter(Boolean).join(" · ") || "Atleta"}</p>
+            <h1 className="titulo text-3xl italic leading-none md:text-5xl" style={{ fontWeight: 800 }}>{a.nombre_completo}</h1>
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-sm md:justify-start">
+              <span className="-skew-x-12 rounded bg-marca px-2.5 py-0.5 font-extrabold text-fondo"><span className="inline-block skew-x-12">{[a.posicion_principal, a.posicion_secundaria].filter(Boolean).join(" / ").replaceAll("OL_", "OL ")}</span></span>
+              <span className="font-semibold uppercase tracking-wide">{a.equipo ?? "Sin equipo"}</span>
+              <span className="text-suave">· Nac. {a.anio_nacimiento}</span>
+            </div>
           </div>
-        )}
+          {ultima && (
+            <div className="flex items-center gap-4 rounded-xl border border-marca/40 bg-fondo/70 px-5 py-3">
+              {lugar && <Medalla lugar={lugar} tam="lg" />}
+              <div className="text-center">
+                <p className="num puntos text-5xl leading-none text-marca">{Number(ultima.puntuacion).toFixed(1)}</p>
+                <Estrellas n={ultima.estrellas} tam="text-lg" />
+                {lugar && <p className="text-[11px] font-bold uppercase tracking-wider text-suave">Lugar {lugar} general</p>}
+              </div>
+            </div>
+          )}
+        </div>
       </section>
 
       {ultima && (
@@ -55,13 +70,13 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
         }} />
       )}
 
-      <section className="tarjeta grid grid-cols-5 gap-2 p-4 text-center">
-        {medidasLista.map((m) => <div key={m.etiqueta}><p className="text-xs text-suave">{m.etiqueta}</p><p className="num font-semibold">{m.valor}</p></div>)}
+      <section className="tarjeta grid grid-cols-5 divide-x divide-borde overflow-hidden text-center">
+        {medidasLista.map((m) => <div key={m.etiqueta} className="px-1 py-3"><p className="text-[10px] font-bold uppercase tracking-wider text-suave">{m.etiqueta}</p><p className="num puntos mt-0.5 text-lg md:text-xl">{m.valor}</p></div>)}
       </section>
 
       {ultima && (
         <section>
-          <h2 className="titulo mb-3 text-lg">Resultados · {ultima.combine} <span className="text-sm font-normal normal-case text-suave">({fecha(ultima.fecha)})</span></h2>
+          <Seccion titulo={`Resultados · ${ultima.combine}`} icono="pruebas"><span className="text-xs text-suave">{fecha(ultima.fecha)}</span></Seccion>
           <div className="grid gap-3 md:grid-cols-2">
             {pruebas.map((pz) => {
               const r = ultima.resultados.find((x) => x.prueba_codigo === pz.codigo);
@@ -75,17 +90,21 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
               }
               const esPR = pr[codigo]?.evaluacion_id === ultima.id && evaluaciones.length > 1;
               return (
-                <div key={codigo} className="tarjeta flex items-center justify-between gap-3 p-4">
-                  <div>
-                    <p className="font-semibold">{pz.nombre}</p>
-                    <p className="text-xs" style={{ color: colorArea[AREA_DE[codigo]] }}>{AREA_DE[codigo]}</p>
+                <div key={codigo} className="tarjeta relative flex items-center justify-between gap-3 overflow-hidden p-4">
+                  <span className="absolute inset-y-0 left-0 w-1" style={{ background: colorArea[AREA_DE[codigo]] }} />
+                  <div className="flex items-start gap-3">
+                    <PlacaIcono nombre={ICONO_AREA[AREA_DE[codigo]]} tam={38} />
+                    <div>
+                    <p className="font-bold">{pz.nombre}</p>
+                    <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: colorArea[AREA_DE[codigo]] }}>{AREA_DE[codigo]}</p>
                     <div className="mt-1 flex flex-wrap gap-1">
                       {esPR && <span className="rounded-full px-2 py-0.5 text-[11px] font-semibold text-pr" style={{ background: "rgb(167 139 250 / .12)" }}>Nuevo récord personal</span>}
                       {r.estandar_superado && <span className="rounded-full border border-excelente px-2 py-0.5 text-[11px] font-semibold text-excelente">Estándar superado</span>}
                     </div>
+                    </div>
                   </div>
                   <div className="text-right">
-                    <p className="num titulo text-2xl">
+                    <p className="num puntos text-2xl">
                       {r.nr ? <span className="text-nr">NR</span> : resultado(codigo, r.mejor, { carga: r.carga_mejor, reps: r.reps_mejor })}
                       {tendencia && <span className={`ml-1 text-base ${tendencia === "↑" ? "text-excelente" : tendencia === "↓" ? "text-bajo" : "text-suave"}`} title="Contra el Combine anterior">{tendencia}</span>}
                     </p>
@@ -102,12 +121,12 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
       {ultima && (
         <section className="grid gap-4 md:grid-cols-2">
           <div className="tarjeta p-4">
-            <h2 className="titulo mb-1 text-sm">Puntuación por área</h2>
+            <Seccion titulo="Puntuación por área" icono="puntuacion" />
             <p className="mb-2 text-xs text-suave">Informativa: no cambia la puntuación ni las estrellas.</p>
             <Radar valores={porArea(ultima.resultados)} />
           </div>
           <div className="tarjeta p-4">
-            <h2 className="titulo mb-3 text-sm">Récords personales</h2>
+            <Seccion titulo="Récords personales" icono="premio" />
             <ul className="flex flex-col gap-2 text-sm">
               {pruebas.map((pz) => {
                 const v = pr[pz.codigo as CodigoPrueba];
@@ -120,7 +139,7 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
 
       {evaluaciones.length > 1 && (
         <section className="tarjeta p-4">
-          <h2 className="titulo mb-3 text-sm">Historial de Combines</h2>
+          <Seccion titulo="Historial de Combines" icono="combines" />
           <ul className="flex flex-col gap-2 text-sm">
             {evaluaciones.map((e) => (
               <li key={e.id} className="flex items-center justify-between"><span>{e.combine} · {fecha(e.fecha)}</span><span className="num flex items-center gap-2">{Number(e.puntuacion).toFixed(1)} <Estrellas n={e.estrellas} tam="text-xs" /></span></li>

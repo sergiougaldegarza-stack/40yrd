@@ -19,11 +19,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={null}>
           <Navegacion />
         </Suspense>
-        <div className="md:pl-60">
-          <main className="mx-auto max-w-5xl px-4 pb-24 pt-6 md:px-8 md:pb-10 md:pt-10">
-            <Suspense fallback={<div className="h-40 animate-pulse rounded-xl bg-tarjeta" />}>{children}</Suspense>
-          </main>
-        </div>
+        <main className="mx-auto max-w-6xl px-4 pb-24 pt-6 md:px-8 md:pb-12 md:pt-8">
+          <Suspense fallback={<div className="h-40 animate-pulse rounded-xl bg-tarjeta" />}>{children}</Suspense>
+        </main>
       </body>
     </html>
   );

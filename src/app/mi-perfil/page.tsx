@@ -25,7 +25,7 @@ export default async function MiPerfil({ searchParams }: PageProps<"/mi-perfil">
   const yaTuvoCombine = (a.evaluaciones ?? []).length > 0;
   return (
     <>
-      <Encabezado titulo="Mi perfil" subtitulo={publico ? "Tu perfil es público" : "Tu perfil está en Pre-registro (no es público todavía)"}>
+      <Encabezado icono="perfil" etiqueta="Mi cuenta" titulo="Mi perfil" subtitulo={publico ? "Tu perfil es público" : "Tu perfil está en Pre-registro (no es público todavía)"}>
         {publico && <Link href={`/atletas/${a.id}`} className="btn btn-marca">Ver mi perfil público</Link>}
       </Encabezado>
       {sp.bienvenida && <div className="mb-4"><Aviso tipo="ok">¡Correo confirmado! Tu Pre-registro está activo.</Aviso></div>}

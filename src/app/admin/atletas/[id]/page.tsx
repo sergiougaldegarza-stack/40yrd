@@ -26,7 +26,7 @@ export default async function DetalleAtleta({ params }: PageProps<"/admin/atleta
   const nom = (x: unknown) => (x as { nombre: string } | null)?.nombre;
   return (
     <>
-      <Encabezado titulo={a.nombre_completo} subtitulo={a.activo ? "Cuenta activa" : "Cuenta desactivada"}>
+      <Encabezado icono="perfil" etiqueta="Atleta" titulo={a.nombre_completo} subtitulo={a.activo ? "Cuenta activa" : "Cuenta desactivada"}>
         {(evs ?? []).some((e) => e.estado === "publicada") && a.consentimiento_path && <Link href={`/atletas/${id}`} className="btn btn-sec">Ver perfil público</Link>}
       </Encabezado>
       <div className="grid gap-4 md:grid-cols-2">

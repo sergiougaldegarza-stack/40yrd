@@ -16,9 +16,9 @@ export default async function Combines() {
   const { data: admins } = await sb.from("usuarios").select("id, nombre").eq("rol", "admin_combine").eq("estado", "activo");
   return (
     <>
-      <Encabezado titulo="Combines" subtitulo="Inscritos, plantilla de captura, revisión y publicación" />
+      <Encabezado icono="combines" etiqueta="Panel de administración" titulo="Combines" subtitulo="Inscritos, plantilla de captura, revisión y publicación" />
       {(data ?? []).length === 0 ? (
-        <Vacio icono="🏟️" titulo="Aún no hay Combines" texto={u?.rol === "admin_general" ? "Crea el primero abajo." : "El Administrador General te asignará uno."} />
+        <Vacio icono="combines" titulo="Aún no hay Combines" texto={u?.rol === "admin_general" ? "Crea el primero abajo." : "El Administrador General te asignará uno."} />
       ) : (
         <div className="flex flex-col gap-2">
           {(data ?? []).map((c) => {

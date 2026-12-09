@@ -14,7 +14,7 @@ export default async function Registro() {
   ]);
   return (
     <div className="mx-auto max-w-2xl">
-      <Encabezado titulo="Pre-registro" subtitulo="Regístrate para participar en un Combine 40 YRD. Tus medidas y pruebas se toman el día del Combine." />
+      <Encabezado icono="registro" etiqueta="Únete al Combine" titulo="Pre-registro" subtitulo="Regístrate para participar en un Combine 40 YRD. Tus medidas y pruebas se toman el día del Combine." />
       <FormularioRegistro ligas={ligas.data ?? []} categorias={categorias.data ?? []} equipos={equipos.data ?? []} posiciones={posiciones.data ?? []} />
     </div>
   );

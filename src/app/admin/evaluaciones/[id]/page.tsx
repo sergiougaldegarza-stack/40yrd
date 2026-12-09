@@ -22,7 +22,7 @@ export default async function Evaluacion({ params }: PageProps<"/admin/evaluacio
   const res = (ev.resultados ?? []) as R[];
   return (
     <>
-      <Encabezado titulo={a.nombre_completo} subtitulo={`${c.nombre} · ${ev.posicion} · ${ev.estado === "borrador" ? "Borrador" : ev.estado === "enviada" ? "Enviada a publicación" : "Publicada"}`}>
+      <Encabezado icono="puntuacion" etiqueta="Evaluación" titulo={a.nombre_completo} subtitulo={`${c.nombre} · ${ev.posicion} · ${ev.estado === "borrador" ? "Borrador" : ev.estado === "enviada" ? "Enviada a publicación" : "Publicada"}`}>
         <Link href={`/admin/combines/${c.id}`} className="btn btn-sec">Volver</Link>
       </Encabezado>
       {(ev.alertas ?? []).length > 0 && <div className="mb-4"><Aviso tipo={ev.estado_captura === "REVISAR" ? "error" : "info"}><b>{ev.estado_captura}:</b> {(ev.alertas as string[]).join("; ")}</Aviso></div>}
