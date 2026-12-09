@@ -39,6 +39,7 @@ const menus: Record<Rol | "visitante", Item[]> = {
     { href: "/atletas", texto: "Atletas", icono: "atletas" },
     { href: "/admin/atletas", texto: "Pre-registros", icono: "registro" },
     { href: "/admin/combines", texto: "Combines", icono: "combines" },
+    { href: "/admin", texto: "Dashboard", icono: "dashboard" },
     { href: "/admin/usuarios", texto: "Usuarios", icono: "usuarios" },
   ],
 };
