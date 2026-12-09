@@ -52,10 +52,12 @@ export function TarjetaColeccionable({ d }: { d: DatosTarjeta }) {
               <Estrellas n={d.estrellas} tam="text-xs" />
             </div>
             <div className="absolute inset-x-0 bottom-0 p-5">
-              <span className="chip">{d.posicion.replace("OL_", "OL ")}</span>
-              <p className="titulo mt-2 text-lg leading-none text-suave" style={{ fontStretch: "condensed" }}>{nombre}</p>
+              <p className="titulo text-lg leading-none text-suave" style={{ fontStretch: "condensed" }}>{nombre}</p>
               <p className="titulo text-4xl leading-none">{apellido || nombre}</p>
-              <p className="mt-2 text-xs text-suave">{[d.equipo, `Combine ${d.ciudad} ${d.anio}`].filter(Boolean).join(" · ")}</p>
+              <p className="mt-3 flex items-baseline gap-2">
+                <span className="titulo text-2xl leading-none text-marca">{d.posicion.replace("OL_", "OL ")}</span>
+                {d.equipo && <span className="text-xs text-suave">{d.equipo}</span>}
+              </p>
             </div>
           </div>
           {/* Reverso */}
