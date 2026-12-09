@@ -1,3 +1,4 @@
+import { usuarioActual } from "@/lib/auth";
 import Link from "next/link";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { Avatar, Encabezado, Vacio } from "@/components/ui";
@@ -10,6 +11,7 @@ export default async function Atletas({ searchParams }: PageProps<"/admin/atleta
   const buscar = String(sp.q ?? "").trim();
   const filtro = String(sp.filtro ?? "");
   const sb = supabaseAdmin();
+  const general = (await usuarioActual())?.rol === "admin_general"; // el número de documento solo lo ve el Admin General
   let q = sb.from("atletas").select("id, nombre_completo, numero_documento, posicion_principal, pais, foto_path, activo, consentimiento_path, creado_en, equipos(nombre), evaluaciones(estado)").order("creado_en", { ascending: false }).limit(200);
   if (buscar) q = q.or(`nombre_completo.ilike.%${buscar.replace(/[%,()]/g, "")}%,numero_documento.ilike.%${buscar.replace(/[%,()]/g, "").toUpperCase()}%`);
   const { data } = await q;
@@ -31,7 +33,7 @@ export default async function Atletas({ searchParams }: PageProps<"/admin/atleta
               <Link key={a.id} href={`/admin/atletas/${a.id}`} className="tarjeta flex items-center gap-3 p-3 hover:border-marca">
                 <Avatar nombre={a.nombre_completo} foto={a.foto_path} pais={a.pais} tam={40} />
                 <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{a.nombre_completo}{!a.activo && <span className="ml-2 text-xs text-bajo">Desactivado</span>}</span>
-                  <span className="block truncate text-xs text-suave">{a.numero_documento} · {a.posicion_principal} · {(a.equipos as unknown as { nombre: string } | null)?.nombre ?? "Sin equipo"} · {fecha(a.creado_en)}</span></span>
+                  <span className="block truncate text-xs text-suave">{general ? `${a.numero_documento} · ` : ""}{a.posicion_principal} · {(a.equipos as unknown as { nombre: string } | null)?.nombre ?? "Sin equipo"} · {fecha(a.creado_en)}</span></span>
                 <span className={`text-xs font-semibold ${completo ? "text-excelente" : "text-suave"}`}>{completo ? "Completo" : "Pre-registro"}</span>
               </Link>
             );

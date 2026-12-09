@@ -33,7 +33,7 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
         <h1 className="titulo text-2xl">{a.nombre_completo}</h1>
         <p className="text-suave">
           <span className="chip mr-2">{[a.posicion_principal, a.posicion_secundaria].filter(Boolean).join(" / ").replaceAll("OL_", "OL ")}</span>
-          {a.edad} años · {[a.equipo, a.categoria, a.liga].filter(Boolean).join(" · ")}
+          Nac. {a.anio_nacimiento} · {[a.equipo, a.categoria, a.liga].filter(Boolean).join(" · ")}
         </p>
         {ultima && (
           <div className="mt-1 flex items-center gap-3">

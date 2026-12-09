@@ -4,7 +4,7 @@ import { AREA_DE, type Area, type CodigoPrueba, type Nivel } from "./scoring";
 
 export interface FilaRanking {
   lugar: number; atleta_id: string; nombre_completo: string; foto_path: string | null; pais: string;
-  edad: number; posicion: string; liga: string | null; categoria: string | null; equipo: string | null;
+  edad: number; anio_nacimiento: number; posicion: string; liga: string | null; categoria: string | null; equipo: string | null;
   puntuacion: number; estrellas: number; num_nr: number; fecha: string; combine: string;
 }
 

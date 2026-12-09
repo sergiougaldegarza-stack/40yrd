@@ -22,7 +22,7 @@ export default async function Top25() {
                   <span className="block truncate font-semibold">{f.nombre_completo}</span>
                   <span className="block truncate text-sm text-suave">
                     <span className="chip mr-1">{f.posicion.replace("OL_", "OL ")}</span>
-                    {[f.equipo, `${f.edad} años`, f.categoria, f.liga].filter(Boolean).join(" · ")}
+                    {[f.equipo, `Nac. ${f.anio_nacimiento}`, f.categoria, f.liga].filter(Boolean).join(" · ")}
                   </span>
                 </span>
                 <span className="text-right">
