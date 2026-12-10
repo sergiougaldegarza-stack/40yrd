@@ -73,7 +73,7 @@ function RadarDuo({ a, b }: { a: Lado; b: Lado }) {
   const pt = (i: number, v: number) => { const ang = -Math.PI / 2 + (i * 2 * Math.PI) / 4; return [c + Math.cos(ang) * R * (v / 100), c + Math.sin(ang) * R * (v / 100)]; };
   const poly = (f: (i: number) => number) => AREAS.map((_, i) => pt(i, f(i)).join(",")).join(" ");
   return (
-    <svg viewBox="0 0 240 240" className="mx-auto w-full max-w-72" role="img" aria-label="Puntuación por área de los dos atletas">
+    <svg viewBox="-30 0 300 240" className="mx-auto w-full max-w-80" role="img" aria-label="Puntuación por área de los dos atletas">
       {[25, 50, 75, 100].map((n) => <polygon key={n} points={poly(() => n)} fill="none" stroke="#334155" strokeWidth="1" />)}
       <polygon points={poly((i) => a.areas[AREAS[i]] ?? 0)} fill={`${COLOR_A}33`} stroke={COLOR_A} strokeWidth="2" />
       <polygon points={poly((i) => b.areas[AREAS[i]] ?? 0)} fill={`${COLOR_B}33`} stroke={COLOR_B} strokeWidth="2" />
@@ -163,7 +163,7 @@ export function Comparativo({ a, b, medidas, pruebas, total, aviso }: {
           <p className="mt-6 mb-1 text-center text-[11px] font-bold uppercase tracking-[0.25em] text-suave">Por área</p>
           <RadarDuo a={a} b={b} />
           <p className="flex justify-center gap-4 text-xs"><span style={{ color: COLOR_A }}>■ {a.nombre}</span><span style={{ color: COLOR_B }}>■ {b.nombre}</span></p>
-          <p className="mt-4 text-center text-[10px] text-suave">{[a.combine, b.combine].filter(Boolean).join(" · ")} · 40yrd.mx</p>
+          <p className="mt-4 text-center text-[10px] text-suave">{[...new Set([a.combine, b.combine].filter(Boolean))].join(" · ")} · 40yrd.mx</p>
         </div>
       </div>
       {aviso && <p className="mt-3 text-center text-xs text-suave">{aviso}</p>}
