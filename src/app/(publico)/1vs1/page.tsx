@@ -8,7 +8,7 @@ import { Encabezado, Vacio } from "@/components/ui";
 import { Selector } from "./Selector";
 import { Comparativo, type Lado, type Renglon } from "./Comparativo";
 
-export const metadata = { title: "1 vs 1" };
+export const metadata = { title: "1 V 1" };
 const uuid = /^[0-9a-f-]{36}$/;
 
 /** 1 vs 1 (Checo 2026-12-10): solo usuarios con sesión; cualquier atleta contra cualquiera. */
@@ -17,8 +17,8 @@ export default async function UnoVsUno({ searchParams }: PageProps<"/1vs1">) {
   if (!u || u.estado !== "activo") {
     return (
       <>
-        <Encabezado icono="vs" etiqueta="Exclusivo con cuenta" titulo="1 vs 1" subtitulo="Compara tus medidas y tus marcas del Combine contra cualquier atleta." />
-        <Vacio icono="vs" titulo="Entra a tu cuenta para usar 1 vs 1" texto="Es una función exclusiva para quienes tienen su perfil en 40 YRD.">
+        <Encabezado icono="vs" etiqueta="Exclusivo con cuenta" titulo="1 V 1" subtitulo="Compara tus medidas y tus marcas del Combine contra cualquier atleta." />
+        <Vacio icono="vs" titulo="Entra a tu cuenta para usar 1 V 1" texto="Es una función exclusiva para quienes tienen su perfil en 40 YRD.">
           <div className="mt-2 flex flex-wrap justify-center gap-2"><Link href="/entrar" className="btn">Entrar</Link><Link href="/registro" className="btn btn-sec">Pre-registro</Link></div>
         </Vacio>
       </>
@@ -29,7 +29,7 @@ export default async function UnoVsUno({ searchParams }: PageProps<"/1vs1">) {
   const { data: lista } = await supabasePublico().from("v_ranking").select("atleta_id, nombre_completo, posicion").order("nombre_completo");
   const atletas = (lista ?? []).map((x) => ({ id: x.atleta_id as string, nombre: x.nombre_completo as string, posicion: x.posicion as string }));
   if (atletas.length < 2) {
-    return (<><Encabezado icono="vs" titulo="1 vs 1" /><Vacio icono="vs" titulo="Aún no hay suficientes atletas con resultados" texto="Se necesitan al menos dos atletas con un Combine publicado." /></>);
+    return (<><Encabezado icono="vs" titulo="1 V 1" /><Vacio icono="vs" titulo="Aún no hay suficientes atletas con resultados" texto="Se necesitan al menos dos atletas con un Combine publicado." /></>);
   }
   const existe = (id: unknown) => typeof id === "string" && uuid.test(id) && atletas.some((x) => x.id === id);
   // Un atleta empieza comparándose a sí mismo.
@@ -88,7 +88,7 @@ export default async function UnoVsUno({ searchParams }: PageProps<"/1vs1">) {
 
   return (
     <>
-      <Encabezado icono="vs" etiqueta="Exclusivo con cuenta" titulo="1 vs 1" subtitulo="Compara medidas y marcas del Combine más reciente de dos atletas." />
+      <Encabezado icono="vs" etiqueta="Exclusivo con cuenta" titulo="1 V 1" subtitulo="Compara medidas y marcas del Combine más reciente de dos atletas." />
       <Selector a={a} b={b} atletas={atletas} />
       <Comparativo a={A} b={B} medidas={medidas} pruebas={pruebas} total={total} aviso={aviso} />
     </>

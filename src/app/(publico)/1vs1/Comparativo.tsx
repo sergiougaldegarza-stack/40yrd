@@ -115,7 +115,7 @@ export function Comparativo({ a, b, medidas, pruebas, total, aviso }: {
     const k = Math.min((pw - 2 * m) / width, (ph - 2 * m) / height);
     const w = width * k, h = height * k;
     pdf.addImage(url, "PNG", (pw - w) / 2, (ph - h) / 2, w, h);
-    pdf.setProperties({ title: `1 vs 1 · ${a.nombre} vs ${b.nombre} · 40 YRD` });
+    pdf.setProperties({ title: `1 V 1 · ${a.nombre} vs ${b.nombre} · 40 YRD` });
     pdf.save(`${archivo}.pdf`);
   }
 
