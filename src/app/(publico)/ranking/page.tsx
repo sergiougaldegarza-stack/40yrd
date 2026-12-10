@@ -5,7 +5,7 @@ import { PRUEBAS, PRUEBAS_TIEMPO, type CodigoPrueba } from "@/lib/scoring";
 import { Avatar, Encabezado, Medalla, Vacio } from "@/components/ui";
 import { FiltrosRanking } from "./FiltrosRanking";
 
-export const metadata = { title: "Ranking por prueba" };
+export const metadata = { title: "Ranking" };
 const COLOR_AREA: Record<string, string> = { Velocidad: "#38bdf8", Agilidad: "#a78bfa", Fuerza: "#fb923c", Potencia: "#f472b6" };
 const pos = (p: string) => p.replace("OL_", "OL ");
 
@@ -57,7 +57,7 @@ export default async function RankingPorPrueba({ searchParams }: PageProps<"/ran
 
   return (
     <>
-      <Encabezado icono="premio" etiqueta="Mejores marcas" titulo="Ranking por prueba" subtitulo={`Mejor marca personal publicada de cada atleta en ${info?.nombre ?? "la prueba"}. ${tiempo ? "Gana el menor tiempo." : "Gana la mayor marca."}`} />
+      <Encabezado icono="premio" etiqueta="Mejores marcas" titulo="Ranking" subtitulo={`Mejor marca personal publicada de cada atleta en ${info?.nombre ?? "la prueba"}. ${tiempo ? "Gana el menor tiempo." : "Gana la mayor marca."}`} />
       <FiltrosRanking v={v} total={filas.length} pruebas={pruebas ?? []} posiciones={posiciones ?? []} ligas={ligas ?? []} equipos={equipos ?? []} colores={COLOR_AREA} />
       {filas.length === 0 ? (
         <Vacio icono="premio" titulo="Sin marcas con estos filtros" texto="Prueba con otra prueba u otros filtros." />
