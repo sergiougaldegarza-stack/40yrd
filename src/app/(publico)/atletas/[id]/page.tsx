@@ -1,3 +1,5 @@
+import { EstrellasDrills } from "@/components/EstrellasDrills";
+import { drillsDePosicion } from "@/lib/drills";
 import { notFound } from "next/navigation";
 import { perfilPublico, porArea, recordsPersonales } from "@/lib/datos";
 import { Avatar, Estrellas, NivelPill, Seccion, Medalla } from "@/components/ui";
@@ -21,6 +23,7 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
   // Talent Card: holográfica si ESA evaluación entró al TOP 25 (queda para siempre); el reverso muestra su mejor logro.
   const mejorLogro = logros[0];
   const pr = recordsPersonales(evaluaciones);
+  const drillsPos = drillsDePosicion(a.posicion_principal);
   const nombrePrueba = Object.fromEntries(pruebas.map((x) => [x.codigo, x.nombre]));
   const medidasLista = [
     { etiqueta: "Estatura", valor: estatura(medidas?.estatura_pulg) },
@@ -118,25 +121,34 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
                 </div>
               );
             })}
-            {/* 8ª prueba, provisional (Checo 2026-12-10): lugar reservado para Position Drills; aún sin calificación y no cuenta en la puntuación. */}
-            <div className="tarjeta relative flex items-center justify-between gap-3 overflow-hidden p-4">
+            {/* 8ª prueba (Checo 2026-12-10): Position Drills tiene sus propias estrellas 1–5 (verde aqua), aparte de las del Combine; vacías mientras esté pendiente. */}
+            <details className="tarjeta group/pd relative self-start overflow-hidden p-4">
               <span className="absolute inset-y-0 left-0 w-1 bg-marca" />
-              <div className="flex items-start gap-3">
-                <PlacaIcono nombre="pruebas" tam={38} />
-                <div>
-                  <p className="font-bold">Position Drills</p>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-marca">Técnica</p>
-                  <div className="mt-1 flex flex-wrap gap-1">
-                    <span className="rounded-full border border-borde px-2 py-0.5 text-[11px] font-semibold text-suave">Provisional</span>
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 marker:hidden">
+                <div className="flex items-start gap-3">
+                  <PlacaIcono nombre="pruebas" tam={38} />
+                  <div>
+                    <p className="font-bold">Position Drills</p>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-marca">Técnica{drillsPos ? ` · ${drillsPos.grupo}` : ""}</p>
+                    <p className="mt-1 text-[11px] font-semibold text-marca"><span className="mr-1 inline-block transition-transform group-open/pd:rotate-90">›</span>Ver cada drill</p>
                   </div>
                 </div>
-              </div>
-              <div className="text-right">
-                <p className="num puntos text-2xl"><span className="text-suave">—</span><span className="text-base text-suave"> / 5</span></p>
-                <p className="text-xs text-suave">Lo califica un coach de posición</p>
-                <span className="inline-block rounded-full px-2 py-0.5 text-xs font-semibold text-suave" style={{ background: "rgb(148 163 184 / .12)" }}>Pendiente · no cuenta en la puntuación</span>
-              </div>
-            </div>
+                <div className="text-right">
+                  <EstrellasDrills valor={null} className="text-2xl" />
+                  <p className="text-xs text-suave">Lo califica un coach de posición</p>
+                  <span className="inline-block rounded-full px-2 py-0.5 text-xs font-semibold text-suave" style={{ background: "rgb(148 163 184 / .12)" }}>Pendiente · aparte de las estrellas del Combine</span>
+                </div>
+              </summary>
+              <ul className="mt-3 flex flex-col gap-2 border-t border-borde pt-3 text-sm">
+                {(drillsPos?.drills ?? []).map((d) => (
+                  <li key={d.nombre} className="flex items-center justify-between gap-3">
+                    <span title={d.desc}>{d.nombre}</span>
+                    <EstrellasDrills valor={null} className="shrink-0 text-sm" />
+                  </li>
+                ))}
+                {!drillsPos && <li className="text-xs text-suave">Sin drills definidos para esta posición.</li>}
+              </ul>
+            </details>
           </div>
         </section>
       )}

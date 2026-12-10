@@ -63,3 +63,19 @@ export const DRILLS_OFENSIVOS: GrupoDrills[] = [
     { nombre: "Drop and Flip Drill", desc: "Hace drops girando la cadera cuatro veces según indica el coach y luego sale en sprint campo arriba." },
   ] },
 ];
+
+/** Drills que le tocan a cada posición del catálogo (DL = DT/DE; DB = CB/S/DB; TE hace los de WR/TE y los propios). */
+export function drillsDePosicion(posicion: string | null | undefined): { grupo: string; drills: Drill[] } | null {
+  if (!posicion) return null;
+  const p = posicion.toUpperCase();
+  const g = (nombre: string) => [...DRILLS_DEFENSIVOS, ...DRILLS_OFENSIVOS].find((x) => x.posicion === nombre)?.drills ?? [];
+  if (["CB", "S", "DB"].includes(p)) return { grupo: "DB", drills: g("DB") };
+  if (p === "LB") return { grupo: "LB", drills: g("LB") };
+  if (["DT", "DE", "DL"].includes(p)) return { grupo: "DL", drills: g("DL") };
+  if (p === "QB") return { grupo: "QB", drills: g("QB") };
+  if (["RB", "FB"].includes(p)) return { grupo: "RB/FB", drills: g("RB/FB") };
+  if (p === "WR") return { grupo: "WR", drills: g("WR/TE") };
+  if (p === "TE") return { grupo: "TE", drills: [...g("WR/TE"), ...g("TE")] };
+  if (p.startsWith("OL")) return { grupo: "OL", drills: g("OL") };
+  return null;
+}
