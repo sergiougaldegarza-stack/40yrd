@@ -1,4 +1,5 @@
 import "server-only";
+import { SELECT_CONSENTIMIENTO, tieneConsentimiento } from "./consentimiento";
 import { supabaseAdmin } from "./supabase/server";
 import { alertasFila, calcularFila, estadoFila, estaturaDeFila, type FilaCaptura } from "./captura";
 import { type CodigoPrueba, type Intento, POSICIONES } from "./scoring";
@@ -24,7 +25,7 @@ export interface ResultadoCarga {
 export async function guardarFila(sb: Admin, combineId: string, f: FilaCaptura, usuarioId: string,
   estandares: Map<string, { id: number; valor: number }>, duplicados: Set<string>, confirmados: string[] = []): Promise<ResultadoCarga> {
   const base = { fila: f.fila, folio: f.folio, nombre: f.nombre, documento: f.numero_documento, guardada: false };
-  const { data: atleta } = await sb.from("atletas").select("id, consentimiento_path, liga_id, categoria_id, equipo_id, activo").eq("numero_documento", f.numero_documento).maybeSingle();
+  const { data: atleta } = await sb.from("atletas").select(`id, consentimiento_path, liga_id, categoria_id, equipo_id, activo, ${SELECT_CONSENTIMIENTO}`).eq("numero_documento", f.numero_documento).maybeSingle();
   if (!atleta) return { ...base, estado: "REVISAR", alertas: ["Atleta sin Pre-registro en la plataforma (revisa el documento)"] };
   if (!atleta.activo) return { ...base, estado: "REVISAR", alertas: ["El atleta está desactivado"] };
 
@@ -33,7 +34,7 @@ export async function guardarFila(sb: Admin, combineId: string, f: FilaCaptura, 
     return { ...base, estado: previa.estado === "publicada" ? "Publicada" : "Enviada", alertas: ["Ya se envió a publicación: no se modifica"] };
 
   // El consentimiento real es el que está cargado en la plataforma
-  f.consentimiento = atleta.consentimiento_path ? "Sí" : f.consentimiento === "Sí" ? "Sí (falta cargar la hoja)" : "No";
+  f.consentimiento = tieneConsentimiento(atleta) ? "Sí" : "No";
   const alertas = alertasFila(f, duplicados, new Set(confirmados));
   if (f.consentimiento !== "Sí" && !alertas.some((a) => a.includes("consentimiento"))) alertas.push("Aviso: sin consentimiento, no se publicará");
   const estado = estadoFila(alertas);
@@ -85,10 +86,10 @@ export async function guardarFila(sb: Admin, combineId: string, f: FilaCaptura, 
 /** Reconstruye la fila de captura desde lo guardado, para corregir en pantalla. */
 export async function filaDesdeEvaluacion(sb: Admin, evaluacionId: string): Promise<{ fila: FilaCaptura; combineId: string; confirmados: string[] } | null> {
   const { data: ev } = await sb.from("evaluaciones")
-    .select("*, atletas(numero_documento, tipo_documento, nombre_completo, consentimiento_path), fichas_combine(*), resultados(*)")
+    .select(`*, atletas(numero_documento, tipo_documento, nombre_completo, consentimiento_path, ${SELECT_CONSENTIMIENTO}), fichas_combine(*), resultados(*)`)
     .eq("id", evaluacionId).maybeSingle();
   if (!ev) return null;
-  const a = ev.atletas as { numero_documento: string; tipo_documento: string; nombre_completo: string; consentimiento_path: string | null };
+  const a = ev.atletas as { numero_documento: string; tipo_documento: string; nombre_completo: string; consentimiento_path: string | null; consentimientos: { tipo: string; revocado_en: string | null }[] | null };
   const fi = ev.fichas_combine as { estatura_pulg: number; peso_lb: number; brazo_pulg: number | null; mano_pulg: number | null; wingspan_pulg: number | null } | null;
   const res = (ev.resultados ?? []) as { prueba_codigo: string; intento1: string | null; intento2: string | null; bench_carga1: string | null; bench_reps1: string | null; bench_carga2: string | null; bench_reps2: string | null }[];
   const pi = (v: string | null): Intento => (v == null ? null : v === "F" || v === "NR" ? v : Number(v));
@@ -102,7 +103,7 @@ export async function filaDesdeEvaluacion(sb: Admin, evaluacionId: string): Prom
     confirmados: ev.confirmados ?? [],
     fila: {
       fila: 0, folio: ev.folio_atleta ? String(ev.folio_atleta) : null, tipo_documento: a.tipo_documento, numero_documento: a.numero_documento,
-      nombre: a.nombre_completo, posicion: ev.posicion, categoria: null, consentimiento: a.consentimiento_path ? "Sí" : "No", pago: "Pagado",
+      nombre: a.nombre_completo, posicion: ev.posicion, categoria: null, consentimiento: tieneConsentimiento(a) ? "Sí" : "No", pago: "Pagado",
       estatura_pies: pies, estatura_pulg: pulgTot != null ? Math.floor(pulgTot) : null, estatura_fracc: pulgTot != null ? Math.round((pulgTot - Math.floor(pulgTot)) * 1000) / 1000 : null,
       peso: fi ? Number(fi.peso_lb) : null, brazo: fi?.brazo_pulg != null ? Number(fi.brazo_pulg) : null, mano: fi?.mano_pulg != null ? Number(fi.mano_pulg) : null, wingspan: fi?.wingspan_pulg != null ? Number(fi.wingspan_pulg) : null,
       intentos: { "10Y_SPLIT": par("10Y_SPLIT"), "40Y_DASH": par("40Y_DASH"), "20Y_SHUTTLE": par("20Y_SHUTTLE"), "3CONE_DRILL": par("3CONE_DRILL"), VERTICAL_JUMP: par("VERTICAL_JUMP"), BROAD_JUMP: par("BROAD_JUMP") },

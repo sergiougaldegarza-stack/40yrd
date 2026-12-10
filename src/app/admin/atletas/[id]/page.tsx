@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { requiereRol } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/server";
+import { enLinea, tieneConsentimiento } from "@/lib/consentimiento";
 import { Avatar, Encabezado, Estrellas } from "@/components/ui";
 import { estatura, fecha } from "@/lib/formato";
 import { cambiarActivo } from "../../acciones";
@@ -16,7 +17,7 @@ export default async function DetalleAtleta({ params }: PageProps<"/admin/atleta
   const [{ data: fichas }, { data: evs }, { data: cons }] = await Promise.all([
     sb.from("fichas_combine").select("*, combines(nombre)").eq("atleta_id", id).order("creado_en", { ascending: false }),
     sb.from("evaluaciones").select("id, estado, puntuacion, estrellas, completa, combines(nombre, fecha)").eq("atleta_id", id),
-    sb.from("consentimientos").select("tipo, version, otorgado_por, relacion, otorgado_en").eq("atleta_id", id),
+    sb.from("consentimientos").select("tipo, version, otorgado_por, relacion, otorgado_en, revocado_en").eq("atleta_id", id),
   ]);
   let urlHoja: string | null = null;
   if (a.consentimiento_path) urlHoja = (await sb.storage.from("consentimientos").createSignedUrl(a.consentimiento_path, 300)).data?.signedUrl ?? null;
@@ -27,7 +28,7 @@ export default async function DetalleAtleta({ params }: PageProps<"/admin/atleta
   return (
     <>
       <Encabezado icono="perfil" etiqueta="Atleta" titulo={a.nombre_completo} subtitulo={a.activo ? "Cuenta activa" : "Cuenta desactivada"}>
-        {(evs ?? []).some((e) => e.estado === "publicada") && a.consentimiento_path && <Link href={`/atletas/${id}`} className="btn btn-sec">Ver perfil público</Link>}
+        {(evs ?? []).some((e) => e.estado === "publicada") && tieneConsentimiento({ consentimiento_path: a.consentimiento_path, consentimientos: cons }) && <Link href={`/atletas/${id}`} className="btn btn-sec">Ver perfil público</Link>}
       </Encabezado>
       <div className="grid gap-4 md:grid-cols-2">
         <section className="tarjeta p-5">
@@ -40,10 +41,12 @@ export default async function DetalleAtleta({ params }: PageProps<"/admin/atleta
           </dl>
         </section>
         <section className="tarjeta p-5">
-          <h2 className="titulo mb-2 text-sm">Hoja de consentimiento de publicación</h2>
+          <h2 className="titulo mb-2 text-sm">Consentimiento</h2>
+          <p className={`mb-3 text-sm ${enLinea({ consentimientos: cons }) ? "text-excelente" : "text-normal"}`}>{enLinea({ consentimientos: cons }) ? "Aceptado en línea en el Pre-registro." : "No hay consentimiento en línea. Sin consentimiento el perfil no se publica."}</p>
+          <h3 className="titulo mb-2 text-xs text-suave">Hoja física firmada (opcional, respaldo)</h3>
           {a.consentimiento_path ? (
             <p className="mb-3 text-sm text-excelente">Cargada el {fecha(a.consentimiento_cargado_en)}. {urlHoja && <a className="underline" href={urlHoja} target="_blank">Ver archivo</a>}</p>
-          ) : <p className="mb-3 text-sm text-normal">Falta cargarla. Sin ella el perfil y los resultados no se publican.</p>}
+          ) : <p className="mb-3 text-sm text-suave">Sin hoja física cargada.</p>}
           <FormConsentimiento atletaId={id} />
           <h3 className="titulo mb-2 mt-5 text-xs text-suave">Consentimientos del Pre-registro</h3>
           <ul className="text-xs text-suave">{(cons ?? []).map((c) => <li key={c.tipo}>{c.tipo.replaceAll("_", " ")} · {c.otorgado_por} ({c.relacion}) · {fecha(c.otorgado_en)}</li>)}</ul>

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { requiereRol } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { Aviso, Encabezado, Estrellas } from "@/components/ui";
+import { SELECT_CONSENTIMIENTO, enLinea, tieneConsentimiento } from "@/lib/consentimiento";
 import { fecha } from "@/lib/formato";
 import { cambiarPago, enviarAPublicacion, publicar } from "../../acciones";
 import { EnlaceEvaluacion, FormCarga, FormInscribir } from "./Formularios";
@@ -18,14 +19,14 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
   if (!c) notFound();
   if (u.rol === "admin_combine" && c.admin_combine_id !== u.id) notFound();
   const [{ data: ins }, { data: evs }] = await Promise.all([
-    sb.from("inscripciones").select("id, folio_atleta, estado_pago, atletas(nombre_completo, numero_documento, posicion_principal, consentimiento_path)").eq("combine_id", id).order("folio_atleta"),
-    sb.from("evaluaciones").select("id, estado, estado_captura, alertas, puntuacion, estrellas, completa, folio_atleta, atletas(nombre_completo, consentimiento_path)").eq("combine_id", id).order("folio_atleta"),
+    sb.from("inscripciones").select(`id, folio_atleta, estado_pago, atletas(nombre_completo, numero_documento, posicion_principal, consentimiento_path, ${SELECT_CONSENTIMIENTO})`).eq("combine_id", id).order("folio_atleta"),
+    sb.from("evaluaciones").select(`id, estado, estado_captura, alertas, puntuacion, estrellas, completa, folio_atleta, atletas(nombre_completo, consentimiento_path, ${SELECT_CONSENTIMIENTO})`).eq("combine_id", id).order("folio_atleta"),
   ]);
   const lista = evs ?? [];
   const enRevisar = lista.filter((e) => e.estado === "borrador" && e.estado_captura === "REVISAR").length;
   const borradores = lista.filter((e) => e.estado === "borrador").length;
   const enviadas = lista.filter((e) => e.estado === "enviada").length;
-  type At = { nombre_completo: string; numero_documento?: string; posicion_principal?: string; consentimiento_path: string | null };
+  type At = { nombre_completo: string; numero_documento?: string; posicion_principal?: string; consentimiento_path: string | null; consentimientos?: { tipo: string; revocado_en: string | null }[] | null };
 
   return (
     <>
@@ -48,7 +49,7 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
                   return (
                     <tr key={i.id} className="border-t border-borde">
                       <td className="num py-2">{i.folio_atleta}</td><td>{a.nombre_completo}</td><td>{a.posicion_principal}</td>
-                      <td className={a.consentimiento_path ? "text-excelente" : "text-normal"}>{a.consentimiento_path ? "Cargado" : "Falta"}</td>
+                      <td className={tieneConsentimiento(a) ? "text-excelente" : "text-normal"}>{enLinea(a) ? "En línea" : a.consentimiento_path ? "Hoja física" : "Falta"}</td>
                       <td>
                         <form action={cambiarPago} className="flex gap-1">
                           <input type="hidden" name="inscripcion_id" value={i.id} />
@@ -96,7 +97,7 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
                 return (
                   <tr key={e.id} className="border-t border-borde">
                     <td className="num py-2">{e.folio_atleta}</td>
-                    <td><EnlaceEvaluacion id={e.id}>{a.nombre_completo}</EnlaceEvaluacion>{!a.consentimiento_path && <span className="ml-2 text-xs text-normal">sin consentimiento</span>}</td>
+                    <td><EnlaceEvaluacion id={e.id}>{a.nombre_completo}</EnlaceEvaluacion>{!tieneConsentimiento(a) && <span className="ml-2 text-xs text-normal">sin consentimiento</span>}</td>
                     <td className={`text-xs font-semibold ${colorCaptura[e.estado_captura ?? ""] ?? ""}`} title={(e.alertas ?? []).join("; ")}>{e.estado_captura}</td>
                     <td>{nombreEstado[e.estado]}</td>
                     <td className="num text-right">{e.completa ? <>{Number(e.puntuacion).toFixed(1)} <Estrellas n={e.estrellas} tam="text-xs" /></> : "—"}</td>

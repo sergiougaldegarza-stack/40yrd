@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import ExcelJS from "exceljs";
 import { usuarioActual, esAdmin } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/server";
+import { SELECT_CONSENTIMIENTO, enLinea, tieneConsentimiento } from "@/lib/consentimiento";
 
 type Nombre = { nombre: string } | null;
 
@@ -18,13 +19,13 @@ export async function GET(req: Request) {
 
   const sb = supabaseAdmin();
   let q = sb.from("atletas")
-    .select("nombre_completo, tipo_documento, numero_documento, fecha_nacimiento, pais, ciudad, posicion_principal, posicion_secundaria, correo, tipo_correo, tutor_nombre, tutor_relacion, activo, consentimiento_path, creado_en, ligas(nombre), categorias(nombre), equipos(nombre), evaluaciones(estado)")
+    .select(`nombre_completo, tipo_documento, numero_documento, fecha_nacimiento, pais, ciudad, posicion_principal, posicion_secundaria, correo, tipo_correo, tutor_nombre, tutor_relacion, activo, consentimiento_path, creado_en, ligas(nombre), categorias(nombre), equipos(nombre), evaluaciones(estado), ${SELECT_CONSENTIMIENTO}`)
     .order("nombre_completo");
   if (buscar) q = q.or(`nombre_completo.ilike.%${buscar.replace(/[%,()]/g, "")}%,numero_documento.ilike.%${buscar.replace(/[%,()]/g, "").toUpperCase()}%`);
   const { data, error } = await q;
   if (error) return new NextResponse("No se pudo generar la lista", { status: 500 });
   let lista = data ?? [];
-  const completo = (a: (typeof lista)[number]) => !!a.consentimiento_path && ((a.evaluaciones ?? []) as { estado: string }[]).some((e) => e.estado === "publicada");
+  const completo = (a: (typeof lista)[number]) => tieneConsentimiento(a) && ((a.evaluaciones ?? []) as { estado: string }[]).some((e) => e.estado === "publicada");
   if (filtro === "sin_combine") lista = lista.filter((a) => (a.evaluaciones ?? []).length === 0);
   if (filtro === "completos") lista = lista.filter(completo);
 
@@ -46,7 +47,8 @@ export async function GET(req: Request) {
     { header: "De quién es el correo", key: "tipo_correo", width: 12 },
     { header: "Padre, madre o tutor", key: "tutor", width: 28 },
     { header: "Relación", key: "relacion", width: 10 },
-    { header: "Consentimiento firmado", key: "consentimiento", width: 12 },
+    { header: "Consentimiento aceptado", key: "consentimiento", width: 13 },
+    { header: "Hoja física (opcional)", key: "hoja", width: 11 },
     { header: "Estado", key: "estado", width: 12 },
     { header: "Pre-registro", key: "creado", width: 12 },
     { header: "Asistencia ✓", key: "asistencia", width: 11 },
@@ -61,7 +63,7 @@ export async function GET(req: Request) {
       liga: (a.ligas as unknown as Nombre)?.nombre ?? "", cat: (a.categorias as unknown as Nombre)?.nombre ?? "", equipo: (a.equipos as unknown as Nombre)?.nombre ?? "",
       ciudad: a.ciudad ?? "", pais: a.pais, correo: a.correo, tipo_correo: a.tipo_correo,
       tutor: a.tutor_nombre ?? "", relacion: a.tutor_relacion ?? "",
-      consentimiento: a.consentimiento_path ? "Sí" : "No",
+      consentimiento: enLinea(a) ? "Sí" : "No", hoja: a.consentimiento_path ? "Sí" : "No",
       estado: completo(a) ? "Completo" : "Pre-registro",
       creado: String(a.creado_en).slice(0, 10), asistencia: "", obs: "",
     });

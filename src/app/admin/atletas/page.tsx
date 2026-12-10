@@ -5,6 +5,7 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 import { Avatar, Encabezado, Seccion, Vacio } from "@/components/ui";
 import { aprobarEquipo } from "../acciones";
 import { fecha } from "@/lib/formato";
+import { SELECT_CONSENTIMIENTO, tieneConsentimiento } from "@/lib/consentimiento";
 
 export const metadata = { title: "Pre-registros" };
 
@@ -14,12 +15,12 @@ export default async function Atletas({ searchParams }: PageProps<"/admin/atleta
   const filtro = String(sp.filtro ?? "");
   const sb = supabaseAdmin();
   const general = (await usuarioActual())?.rol === "admin_general"; // el número de documento solo lo ve el Admin General
-  let q = sb.from("atletas").select("id, nombre_completo, numero_documento, posicion_principal, pais, foto_path, activo, consentimiento_path, creado_en, equipos(nombre), evaluaciones(estado)").order("creado_en", { ascending: false }).limit(200);
+  let q = sb.from("atletas").select(`id, nombre_completo, numero_documento, posicion_principal, pais, foto_path, activo, consentimiento_path, creado_en, equipos(nombre), evaluaciones(estado), ${SELECT_CONSENTIMIENTO}`).order("creado_en", { ascending: false }).limit(200);
   if (buscar) q = q.or(`nombre_completo.ilike.%${buscar.replace(/[%,()]/g, "")}%,numero_documento.ilike.%${buscar.replace(/[%,()]/g, "").toUpperCase()}%`);
   const [{ data }, { data: equipos }] = await Promise.all([q, sb.from("equipos").select("id, nombre, ligas(nombre)").eq("aprobado", false)]);
   let lista = data ?? [];
   if (filtro === "sin_combine") lista = lista.filter((a) => (a.evaluaciones ?? []).length === 0);
-  if (filtro === "completos") lista = lista.filter((a) => a.consentimiento_path && (a.evaluaciones as { estado: string }[]).some((e) => e.estado === "publicada"));
+  if (filtro === "completos") lista = lista.filter((a) => tieneConsentimiento(a) && (a.evaluaciones as { estado: string }[]).some((e) => e.estado === "publicada"));
   const chip = (f: string, t: string) => <Link href={`/admin/atletas?filtro=${f}${buscar ? `&q=${buscar}` : ""}`} className={`rounded-full border px-3 py-1 text-sm ${filtro === f ? "border-marca text-marca" : "border-borde text-suave"}`}>{t}</Link>;
   return (
     <>
@@ -47,7 +48,7 @@ export default async function Atletas({ searchParams }: PageProps<"/admin/atleta
         <div className="flex flex-col gap-2">
           {lista.map((a) => {
             const evs = (a.evaluaciones ?? []) as { estado: string }[];
-            const completo = !!a.consentimiento_path && evs.some((e) => e.estado === "publicada");
+            const completo = tieneConsentimiento(a) && evs.some((e) => e.estado === "publicada");
             return (
               <Link key={a.id} href={`/admin/atletas/${a.id}`} className="tarjeta flex items-center gap-3 p-3 hover:border-marca">
                 <Avatar nombre={a.nombre_completo} foto={a.foto_path} pais={a.pais} tam={40} />

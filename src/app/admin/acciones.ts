@@ -1,4 +1,5 @@
 "use server";
+import { SELECT_CONSENTIMIENTO, tieneConsentimiento } from "@/lib/consentimiento";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requiereRol } from "@/lib/auth";
@@ -136,7 +137,7 @@ export async function publicar(form: FormData) {
   const combineId = String(form.get("combine_id"));
   const ids = form.getAll("evaluacion_id").map(String);
   const sb = supabaseAdmin();
-  let q = sb.from("evaluaciones").select("id, atleta_id, atletas(correo, nombre_completo, consentimiento_path)").eq("combine_id", combineId).eq("estado", "enviada");
+  let q = sb.from("evaluaciones").select(`id, atleta_id, atletas(correo, nombre_completo, consentimiento_path, ${SELECT_CONSENTIMIENTO})`).eq("combine_id", combineId).eq("estado", "enviada");
   if (ids.length) q = q.in("id", ids);
   const { data: evs } = await q;
   if (evs?.length) {
@@ -145,8 +146,8 @@ export async function publicar(form: FormData) {
     const { data: nuevosTop } = await sb.rpc("registrar_top25");
     await auditar({ usuario_id: u.id, accion: "publicar", tabla: "combines", registro_id: combineId, despues: { evaluaciones: evs.length, nuevos_top25: nuevosTop ?? 0 } });
     for (const e of evs) {
-      const a = e.atletas as unknown as { correo: string; nombre_completo: string; consentimiento_path: string | null };
-      if (!a?.consentimiento_path) continue;
+      const a = e.atletas as unknown as { correo: string; nombre_completo: string; consentimiento_path: string | null; consentimientos: { tipo: string; revocado_en: string | null }[] | null };
+      if (!a || !tieneConsentimiento(a)) continue;
       await enviarCorreo(a.correo, "Resultados del Combine publicados",
         plantillaCorreo("¡Resultados publicados!", `Ya están publicados los resultados de <b>${a.nombre_completo}</b> en 40 YRD.`, { texto: "Ver perfil", url: `${urlSitio()}/atletas/${e.atleta_id}` }));
     }
