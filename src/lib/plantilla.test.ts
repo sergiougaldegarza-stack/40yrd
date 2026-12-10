@@ -39,7 +39,7 @@ describe("plantilla de captura", () => {
     Object.entries(v).forEach(([k, x], i) => est.set(`RB|${k}`, { id: i, valor: x }));
     const r = calcularFila(a, est);
     expect(r.completa).toBe(true);
-    expect(r.pruebas.find((p) => p.codigo === "BENCH_PRESS")!.porcentaje).toBeCloseTo(49.01, 1);
+    expect(r.pruebas.find((p) => p.codigo === "BENCH_PRESS")!.porcentaje).toBeCloseTo(41.11, 1);
     const alb = alertasFila(b, new Set());
     expect(alb).toContain("Confirmar 40Y");
     expect(alb.some((x) => x.startsWith("Faltan"))).toBe(true);

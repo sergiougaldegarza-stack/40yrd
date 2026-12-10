@@ -147,7 +147,10 @@ export function puntuarPrueba(cap: CapturaPrueba, estandar: number, pesoLb?: num
       // para premiar a quien levanta más y no a quien hace muchas repeticiones con poco peso.
       if (i.carga < div.cargaMin) continue;
       if (i.reps > 0 && i.carga >= CARGA_NFL) levanto225 = true;
-      const eq = (i.reps * i.carga) / div.cargaRef;
+      // Fórmula de Epley (Checo 2026-12-10): 1RM estimado = carga × (1 + reps ÷ 30), convertido a
+      // repeticiones equivalentes con la carga de referencia de la división. Con la carga exacta de la
+      // división da las mismas repeticiones; subir el peso se premia y bajarlo no.
+      const eq = Math.max(0, 30 * ((i.carga * (1 + i.reps / 30)) / div.cargaRef - 1));
       if (!mejor || eq > mejor.eq) mejor = { eq, carga: i.carga, reps: i.reps };
     }
     if (!mejor) return { ...base, ...extra, faltante: true, nivel: "Bajo" };

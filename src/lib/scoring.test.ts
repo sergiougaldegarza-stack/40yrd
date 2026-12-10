@@ -6,12 +6,18 @@ const fake = (codigo: CodigoPrueba, porcentaje: number, extra: Partial<Resultado
 });
 
 describe("Bench Press", () => {
-  it("ejemplo del maestro: RB de 176 lb levanta 155 lb 12 veces = 49.0%", () => {
+  it("ejemplo del maestro (Epley): RB de 176 lb levanta 155 lb 12 veces = 41.1%", () => {
     const r = puntuarPrueba({ codigo: "BENCH_PRESS", bench: [{ carga: 155, reps: 12 }, { carga: "F", reps: null }] }, 23, 176);
     expect(r.division).toBe("III");
     expect(r.cargaRef).toBe(165);
-    expect(r.mejor).toBeCloseTo(11.27, 2);
-    expect(r.porcentaje).toBeCloseTo(49.01, 1);
+    expect(r.mejor).toBeCloseTo(9.45, 2);
+    expect(r.porcentaje).toBeCloseTo(41.11, 1);
+  });
+  it("Epley: con la carga exacta de la división da las mismas repeticiones; subir el peso se premia", () => {
+    expect(puntuarPrueba({ codigo: "BENCH_PRESS", bench: [{ carga: 165, reps: 15 }] }, 23, 180).mejor).toBeCloseTo(15, 2);
+    expect(puntuarPrueba({ codigo: "BENCH_PRESS", bench: [{ carga: 225, reps: 2 }] }, 23, 180).mejor).toBeCloseTo(13.64, 2);
+    const i = (carga: number, reps: number) => puntuarPrueba({ codigo: "BENCH_PRESS", bench: [{ carga, reps }] }, 23, 230).mejor!;
+    expect(i(225, 8)).toBeGreaterThan(i(201, 10));
   });
   it("un intento con menos de la carga mínima de la división no cuenta", () => {
     // División I (más de 216 lb): carga mínima 201 lb.
