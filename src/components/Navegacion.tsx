@@ -10,6 +10,7 @@ type Item = { href: string; texto: string; icono: NombreIcono };
 const menus: Record<Rol | "visitante", Item[]> = {
   visitante: [
     { href: "/", texto: "TOP 25", icono: "top25" },
+    { href: "/ranking", texto: "Ranking", icono: "premio" },
     { href: "/atletas", texto: "Atletas", icono: "atletas" },
     { href: "/pruebas", texto: "Pruebas", icono: "pruebas" },
     { href: "/records", texto: "Récords", icono: "records" },
@@ -17,26 +18,34 @@ const menus: Record<Rol | "visitante", Item[]> = {
   ],
   atleta: [
     { href: "/", texto: "TOP 25", icono: "top25" },
+    { href: "/ranking", texto: "Ranking", icono: "premio" },
     { href: "/atletas", texto: "Atletas", icono: "atletas" },
+    { href: "/1vs1", texto: "1 vs 1", icono: "vs" },
     { href: "/mi-perfil", texto: "Mi perfil", icono: "perfil" },
     { href: "/pruebas", texto: "Pruebas", icono: "pruebas" },
     { href: "/records", texto: "Récords", icono: "records" },
   ],
   coach: [
     { href: "/", texto: "TOP 25", icono: "top25" },
+    { href: "/ranking", texto: "Ranking", icono: "premio" },
     { href: "/atletas", texto: "Atletas", icono: "atletas" },
+    { href: "/1vs1", texto: "1 vs 1", icono: "vs" },
     { href: "/pruebas", texto: "Pruebas", icono: "pruebas" },
     { href: "/records", texto: "Récords", icono: "records" },
   ],
   admin_combine: [
     { href: "/", texto: "TOP 25", icono: "top25" },
+    { href: "/ranking", texto: "Ranking", icono: "premio" },
     { href: "/atletas", texto: "Atletas", icono: "atletas" },
+    { href: "/1vs1", texto: "1 vs 1", icono: "vs" },
     { href: "/admin/atletas", texto: "Pre-registros", icono: "registro" },
     { href: "/admin/combines", texto: "Combines", icono: "combines" },
   ],
   admin_general: [
     { href: "/", texto: "TOP 25", icono: "top25" },
+    { href: "/ranking", texto: "Ranking", icono: "premio" },
     { href: "/atletas", texto: "Atletas", icono: "atletas" },
+    { href: "/1vs1", texto: "1 vs 1", icono: "vs" },
     { href: "/admin/atletas", texto: "Pre-registros", icono: "registro" },
     { href: "/admin/combines", texto: "Combines", icono: "combines" },
     { href: "/admin", texto: "Dashboard", icono: "dashboard" },
