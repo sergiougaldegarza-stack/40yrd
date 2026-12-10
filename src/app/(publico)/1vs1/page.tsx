@@ -87,7 +87,7 @@ export default async function UnoVsUno({ searchParams }: PageProps<"/1vs1">) {
 
   return (
     <>
-      <Encabezado icono="vs" etiqueta="Exclusivo con cuenta" titulo="1 vs 1" subtitulo="Compara medidas y marcas del Combine más reciente de dos atletas. Resaltado = gana ese renglón." />
+      <Encabezado icono="vs" etiqueta="Exclusivo con cuenta" titulo="1 vs 1" subtitulo="Compara medidas y marcas del Combine más reciente de dos atletas." />
       <Selector a={a} b={b} atletas={atletas} />
       <Comparativo a={A} b={B} medidas={medidas} pruebas={pruebas} total={total} aviso={aviso} />
     </>
