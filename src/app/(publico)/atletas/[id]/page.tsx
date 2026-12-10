@@ -118,6 +118,25 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
                 </div>
               );
             })}
+            {/* 8ª prueba, provisional (Checo 2026-12-10): lugar reservado para Position Drills; aún sin calificación y no cuenta en la puntuación. */}
+            <div className="tarjeta relative flex items-center justify-between gap-3 overflow-hidden p-4">
+              <span className="absolute inset-y-0 left-0 w-1 bg-marca" />
+              <div className="flex items-start gap-3">
+                <PlacaIcono nombre="pruebas" tam={38} />
+                <div>
+                  <p className="font-bold">Position Drills</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-marca">Técnica</p>
+                  <div className="mt-1 flex flex-wrap gap-1">
+                    <span className="rounded-full border border-borde px-2 py-0.5 text-[11px] font-semibold text-suave">Provisional</span>
+                  </div>
+                </div>
+              </div>
+              <div className="text-right">
+                <p className="num puntos text-2xl"><span className="text-suave">—</span><span className="text-base text-suave"> / 5</span></p>
+                <p className="text-xs text-suave">Lo califica un coach de posición</p>
+                <span className="inline-block rounded-full px-2 py-0.5 text-xs font-semibold text-suave" style={{ background: "rgb(148 163 184 / .12)" }}>Pendiente · no cuenta en la puntuación</span>
+              </div>
+            </div>
           </div>
         </section>
       )}
