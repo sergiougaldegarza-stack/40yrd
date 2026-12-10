@@ -15,16 +15,16 @@ export default async function Pruebas() {
       <Encabezado icono="pruebas" etiqueta="Combine 40 YRD" titulo="Pruebas" subtitulo="Las 7 pruebas medibles del Combine 40 YRD (2 intentos, cuenta el mejor intento válido) y Position Drills, la 8ª, que evalúa un coach." />
       <div className="grid gap-4 md:grid-cols-2">
         {(data ?? []).map((p) => (
-          <article key={p.codigo} className="tarjeta p-5 transition-colors hover:border-marca">
+          <article key={p.codigo} className="tarjeta p-5 transition-colors hover:border-[var(--area)]" style={{ borderTop: `3px solid ${colorArea[p.area]}`, ["--area" as string]: colorArea[p.area] }}>
             <div className="mb-2 flex items-center justify-between gap-3">
               <h2 className="titulo flex items-center gap-3 text-lg italic" style={{ fontWeight: 800 }}><PlacaIcono nombre={iconoArea[p.area] ?? "pruebas"} tam={36} />{p.nombre}</h2>
               <span className="rounded-full px-2 py-0.5 text-xs font-semibold" style={{ color: colorArea[p.area], background: `color-mix(in srgb, ${colorArea[p.area]} 15%, transparent)` }}>{p.area}</span>
             </div>
             <p className="mb-3 text-xs text-suave">{unidad[p.unidad]} · {p.intentos} intentos · {p.menor_es_mejor ? "gana el menor tiempo" : "gana la mayor marca"}</p>
             <dl className="flex flex-col gap-2 text-sm">
-              <div><dt className="font-semibold text-marca">Qué mide</dt><dd>{p.que_mide}</dd></div>
-              <div><dt className="font-semibold text-marca">Cómo se ejecuta</dt><dd>{p.como_se_ejecuta}</dd></div>
-              <div><dt className="font-semibold text-marca">Técnica recomendada</dt><dd>{p.tecnica}</dd></div>
+              <div><dt className="font-semibold" style={{ color: colorArea[p.area] }}>Qué mide</dt><dd>{p.que_mide}</dd></div>
+              <div><dt className="font-semibold" style={{ color: colorArea[p.area] }}>Cómo se ejecuta</dt><dd>{p.como_se_ejecuta}</dd></div>
+              <div><dt className="font-semibold" style={{ color: colorArea[p.area] }}>Técnica recomendada</dt><dd>{p.tecnica}</dd></div>
             </dl>
           </article>
         ))}
@@ -59,7 +59,7 @@ function PositionDrills() {
     </div>
   );
   return (
-    <article className="tarjeta p-5 transition-colors hover:border-marca md:col-span-2">
+    <article className="tarjeta p-5 transition-colors hover:border-marca md:col-span-2" style={{ borderTop: "3px solid var(--color-marca)" }}>
       <div className="mb-2 flex items-center justify-between gap-3">
         <h2 className="titulo flex items-center gap-3 text-lg italic" style={{ fontWeight: 800 }}><PlacaIcono nombre="pruebas" tam={36} />Position Drills</h2>
         <span className="rounded-full bg-marca/15 px-2 py-0.5 text-xs font-semibold text-marca">Técnica</span>
