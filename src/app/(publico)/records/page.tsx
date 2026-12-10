@@ -28,11 +28,15 @@ export default async function Records() {
               <tbody>
                 {filas.filter((f) => f.grupo_posicion === g).map((f) => (
                   <tr key={f.prueba_codigo} className="border-t border-borde first:border-0">
-                    <td className="py-2 pr-2">{f.prueba}</td>
-                    <td className="num py-2 pr-2 text-right font-semibold">
+                    <td className="py-2 pr-2">
+                      <span className="block">{f.prueba}</span>
+                      {/* En teléfono el atleta va debajo de la prueba para que nada se encime (Checo 2026-12-10). */}
+                      <span className="block text-xs text-suave sm:hidden">{f.record_atleta} <span className="num">({f.record_anio})</span></span>
+                    </td>
+                    <td className="num whitespace-nowrap py-2 pr-2 text-right align-top font-semibold sm:align-middle">
                       {f.prueba_codigo === "BENCH_PRESS" ? `${f.record_valor} reps` : resultado(f.prueba_codigo, Number(f.record_valor))}
                     </td>
-                    <td className="py-2 text-right text-suave">{f.record_atleta} <span className="num">({f.record_anio})</span></td>
+                    <td className="hidden py-2 text-right text-suave sm:table-cell">{f.record_atleta} <span className="num">({f.record_anio})</span></td>
                   </tr>
                 ))}
               </tbody>
