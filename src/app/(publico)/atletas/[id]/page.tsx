@@ -84,7 +84,7 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
       {ultima && (
         <section>
           <Seccion titulo={`Resultados · ${ultima.combine}`} icono="pruebas"><span className="text-xs text-suave">{fecha(ultima.fecha)}</span></Seccion>
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="grid items-start gap-3 md:grid-cols-2">
             {pruebas.map((pz) => {
               const r = ultima.resultados.find((x) => x.prueba_codigo === pz.codigo);
               if (!r) return null;

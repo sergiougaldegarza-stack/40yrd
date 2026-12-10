@@ -8,7 +8,7 @@ export function EstrellasDrills({ valor, className = "text-lg" }: { valor: numbe
   return (
     <span className={`tracking-wider ${className}`} aria-label={valor == null ? "Position Drills: pendiente" : `Position Drills: ${n} de 5 estrellas`}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <span key={i} className={i <= n ? "text-marca" : "text-marca/25"} style={i <= n ? { textShadow: "0 0 6px rgb(0 199 149 / .5)" } : undefined}>★</span>
+        <span key={i} className={i <= n ? "text-marca" : "text-marca/40"} style={i <= n ? { textShadow: "0 0 6px rgb(0 199 149 / .5)" } : undefined}>★</span>
       ))}
     </span>
   );
