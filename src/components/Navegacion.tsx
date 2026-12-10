@@ -68,7 +68,7 @@ export async function Navegacion() {
       {/* Computadora: barra lateral izquierda */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-borde bg-[#0b1222] md:flex">
         <div className="h-[3px] bg-gradient-to-r from-marca via-marca/60 to-transparent" />
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-5">
+        <div className="barra-fina flex min-h-0 flex-1 flex-col overflow-y-auto p-5">
           <Link href="/" className="mb-8 mt-1"><Logo tam="menu" /></Link>
           <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-suave/70">Secciones</p>
           <nav className="flex flex-col gap-1">

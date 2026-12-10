@@ -78,3 +78,11 @@ label.etq { display: block; font-size: .85rem; color: var(--color-suave); margin
 .tabla-rk tbody tr:hover { background: rgb(0 199 149 / .06); }
 .tabla-rk tbody tr:nth-child(-n+3) td:first-child { box-shadow: inset 3px 0 0 var(--color-marca); }
 .puntos { font-family: var(--font-titulo); font-weight: 800; font-style: italic; }
+
+/* Barra de desplazamiento discreta (menú lateral): delgada y oscura; se ilumina en turquesa tenue al pasar el mouse. */
+.barra-fina { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+.barra-fina:hover { scrollbar-color: color-mix(in srgb, var(--color-marca) 35%, transparent) transparent; }
+.barra-fina::-webkit-scrollbar { width: 6px; }
+.barra-fina::-webkit-scrollbar-track { background: transparent; }
+.barra-fina::-webkit-scrollbar-thumb { background: transparent; border-radius: 9999px; }
+.barra-fina:hover::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--color-marca) 35%, transparent); }
