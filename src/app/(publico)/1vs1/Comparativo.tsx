@@ -1,9 +1,9 @@
 "use client";
 import { useRef } from "react";
 import { toPng } from "html-to-image";
-import { Download } from "lucide-react";
+import { Download, Trophy } from "lucide-react";
 import { Logo } from "@/components/Logo";
-import { Estrellas } from "@/components/ui";
+import { Estrellas, Medalla } from "@/components/ui";
 
 export const COLOR_A = "#00c795";
 export const COLOR_B = "#f5c542";
@@ -12,7 +12,7 @@ const COLOR_AREA: Record<string, string> = { Velocidad: "#38bdf8", Agilidad: "#a
 
 export interface Lado {
   id: string; nombre: string; foto: string | null; posicion: string; equipo: string | null; liga: string | null;
-  anio: number; puntuacion: number | null; estrellas: number | null; combine: string | null;
+  anio: number; lugar?: number; puntuacion: number | null; estrellas: number | null; combine: string | null;
   areas: Record<string, number | null>;
 }
 export interface Renglon {
@@ -38,7 +38,11 @@ function Encabezado({ l, color, lado }: { l: Lado; color: string; lado: "a" | "b
     <div className={`flex flex-col gap-2 ${lado === "a" ? "items-start text-left" : "items-end text-right"}`}>
       <Foto l={l} color={color} />
       <span className="-skew-x-12 rounded px-2 py-0.5 text-xs font-extrabold text-fondo" style={{ background: color }}><span className="inline-block skew-x-12">{l.posicion.replace("OL_", "OL ")}</span></span>
-      <p className="titulo text-lg italic leading-none md:text-2xl" style={{ fontWeight: 800 }}>{l.nombre}</p>
+      <div className={`flex items-center gap-2 ${lado === "b" ? "flex-row-reverse" : ""}`}>
+        {l.lugar && l.lugar <= 25 && <span title={`Lugar ${l.lugar} del TOP 25`}><Medalla lugar={l.lugar} /></span>}
+        <p className="titulo text-lg italic leading-none md:text-2xl" style={{ fontWeight: 800 }}>{l.nombre}</p>
+      </div>
+      {l.lugar && l.lugar <= 25 && <p className="-mt-1 text-[10px] font-bold uppercase tracking-widest text-suave">Lugar {l.lugar} · TOP 25</p>}
       <p className="text-xs uppercase text-suave">{[l.equipo, l.liga, `Nac. ${l.anio}`].filter(Boolean).join(" · ")}</p>
     </div>
   );
@@ -106,8 +110,13 @@ export function Comparativo({ a, b, medidas, pruebas, total, aviso }: {
             <Encabezado l={a} color={COLOR_A} lado="a" />
             <div className="flex flex-col items-center pt-6 md:pt-10">
               <span className="titulo text-4xl italic md:text-6xl" style={{ fontWeight: 800 }}>VS</span>
-              <span className="num puntos mt-2 text-2xl md:text-4xl"><span style={{ color: COLOR_A }}>{ganaA}</span><span className="mx-1 text-suave">–</span><span style={{ color: COLOR_B }}>{ganaB}</span></span>
-              <span className="text-[10px] uppercase tracking-widest text-suave">de {todas.length}</span>
+              <span className="mt-3 flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-suave"><Trophy size={12} className="text-[var(--color-oro)]" aria-hidden />Pruebas ganadas</span>
+              <span className="mt-1.5 flex gap-1" role="img" aria-label={`${a.nombre} gana ${ganaA}, ${b.nombre} gana ${ganaB}, de ${todas.length}`}>
+                {todas.map((r) => (
+                  <span key={r.etiqueta} title={r.etiqueta} className="h-4 w-2 -skew-x-12 rounded-sm md:h-5 md:w-2.5"
+                    style={{ background: r.gana === "a" ? COLOR_A : r.gana === "b" ? COLOR_B : "var(--color-borde)" }} />
+                ))}
+              </span>
             </div>
             <Encabezado l={b} color={COLOR_B} lado="b" />
           </div>

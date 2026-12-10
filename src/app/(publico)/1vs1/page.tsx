@@ -48,7 +48,7 @@ export default async function UnoVsUno({ searchParams }: PageProps<"/1vs1">) {
 
   const lado = (p: NonNullable<typeof pa>, ev: typeof ua): Lado => ({
     id: p.atleta.id, nombre: p.atleta.nombre_completo, foto: fotoUrl(p.atleta.foto_path), posicion: p.atleta.posicion_principal,
-    equipo: p.atleta.equipo, liga: p.atleta.liga, anio: p.atleta.anio_nacimiento,
+    equipo: p.atleta.equipo, liga: p.atleta.liga, anio: p.atleta.anio_nacimiento, lugar: p.lugar,
     puntuacion: ev ? Number(ev.puntuacion) : null, estrellas: ev?.estrellas ?? null,
     combine: ev ? `Combine ${ev.ciudad} ${new Date(ev.fecha).getFullYear()}` : null,
     areas: porArea(ev?.resultados ?? []),
