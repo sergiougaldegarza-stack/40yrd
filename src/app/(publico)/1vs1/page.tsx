@@ -79,7 +79,8 @@ export default async function UnoVsUno({ searchParams }: PageProps<"/1vs1">) {
   const A = lado(pa, ua), B = lado(pb, ub);
   const total: Renglon = {
     etiqueta: "Puntuación", a: A.puntuacion?.toFixed(1) ?? "—", b: B.puntuacion?.toFixed(1) ?? "—",
-    gana: A.puntuacion == null || B.puntuacion == null ? null : A.puntuacion === B.puntuacion ? "empate" : A.puntuacion > B.puntuacion ? "a" : "b",
+    // La puntuación no se marca como ganada: no cuenta en "Pruebas ganadas" (Checo 2026-12-10).
+    gana: null,
   };
   const aviso = A.posicion !== B.posicion
     ? `Posiciones distintas (${A.posicion.replace("OL_", "OL ")} vs ${B.posicion.replace("OL_", "OL ")}): las marcas se comparan directo; la puntuación de cada uno se calcula contra el estándar de su posición.`
