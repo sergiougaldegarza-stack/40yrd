@@ -52,7 +52,7 @@ function Encabezado({ l, color, lado }: { l: Lado; color: string; lado: "a" | "b
           </span>
         );
       })()}
-      <p className="text-xs uppercase text-suave">{[l.equipo, l.liga, `Nac. ${l.anio}`].filter(Boolean).join(" · ")}</p>
+      <p className="text-xs font-bold uppercase text-texto">{[l.equipo, l.liga, `Nac. ${l.anio}`].filter(Boolean).join(" · ")}</p>
     </div>
   );
 }
