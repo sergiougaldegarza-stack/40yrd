@@ -1,7 +1,7 @@
 "use client";
 import { useRef } from "react";
 import { toPng } from "html-to-image";
-import { Download, Trophy } from "lucide-react";
+import { Download, FileDown, Trophy } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { Estrellas, Medalla } from "@/components/ui";
 
@@ -92,14 +92,33 @@ export function Comparativo({ a, b, medidas, pruebas, total, aviso }: {
   const ganaA = todas.filter((r) => r.gana === "a").length;
   const ganaB = todas.filter((r) => r.gana === "b").length;
 
+  const archivo = `40yrd-1vs1-${a.nombre}-vs-${b.nombre}`.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "-");
+  const imagen = () => toPng(caja.current!, { pixelRatio: 2, cacheBust: true, backgroundColor: "#0f172a" });
+
   async function descargar() {
     if (!caja.current) return;
-    const url = await toPng(caja.current, { pixelRatio: 2, cacheBust: true, backgroundColor: "#0f172a" });
     const enlace = document.createElement("a");
-    enlace.href = url;
-    enlace.download = `40yrd-1vs1-${a.nombre}-vs-${b.nombre}.png`.toLowerCase().replace(/\s+/g, "-");
+    enlace.href = await imagen();
+    enlace.download = `${archivo}.png`;
     enlace.click();
   }
+
+  /** PDF tamaño carta con la tabla comparativa centrada (Checo 2026-12-10). */
+  async function descargarPdf() {
+    if (!caja.current) return;
+    const [{ jsPDF }, url] = await Promise.all([import("jspdf"), imagen()]);
+    const { width, height } = caja.current.getBoundingClientRect();
+    const pdf = new jsPDF({ orientation: "portrait", unit: "pt", format: "letter" });
+    const pw = pdf.internal.pageSize.getWidth(), ph = pdf.internal.pageSize.getHeight(), m = 24;
+    pdf.setFillColor(15, 23, 42);
+    pdf.rect(0, 0, pw, ph, "F");
+    const k = Math.min((pw - 2 * m) / width, (ph - 2 * m) / height);
+    const w = width * k, h = height * k;
+    pdf.addImage(url, "PNG", (pw - w) / 2, (ph - h) / 2, w, h);
+    pdf.setProperties({ title: `1 vs 1 · ${a.nombre} vs ${b.nombre} · 40 YRD` });
+    pdf.save(`${archivo}.pdf`);
+  }
+
 
   const fila = (r: Renglon) => (
     <div key={r.etiqueta} className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 border-t border-borde/60 py-2 md:gap-4">
@@ -148,7 +167,10 @@ export function Comparativo({ a, b, medidas, pruebas, total, aviso }: {
         </div>
       </div>
       {aviso && <p className="mt-3 text-center text-xs text-suave">{aviso}</p>}
-      <div className="mt-3 flex justify-center"><button type="button" onClick={descargar} className="btn btn-sec"><Download size={16} aria-hidden />Descargar imagen</button></div>
+      <div className="mt-3 flex flex-wrap justify-center gap-2">
+        <button type="button" onClick={descargar} className="btn btn-sec"><Download size={16} aria-hidden />Descargar imagen</button>
+        <button type="button" onClick={descargarPdf} className="btn btn-sec"><FileDown size={16} aria-hidden />Descargar PDF</button>
+      </div>
     </>
   );
 }
