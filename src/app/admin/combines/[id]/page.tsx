@@ -4,8 +4,9 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 import { Aviso, Encabezado, Estrellas } from "@/components/ui";
 import { SELECT_CONSENTIMIENTO, enLinea, tieneConsentimiento } from "@/lib/consentimiento";
 import { fecha } from "@/lib/formato";
-import { cambiarPago, enviarAPublicacion, publicar } from "../../acciones";
-import { EnlaceEvaluacion, FormCarga, FormInscribir } from "./Formularios";
+import { cambiarPago, enviarAPublicacion, enviarDrills, publicar, publicarDrills } from "../../acciones";
+import { EstrellasDrills } from "@/components/EstrellasDrills";
+import { EnlaceEvaluacion, FormCarga, FormDrills, FormInscribir } from "./Formularios";
 
 const nombreEstado: Record<string, string> = { borrador: "Borrador", enviada: "Enviada", publicada: "Publicada" };
 const colorCaptura: Record<string, string> = { LISTO: "text-excelente", "LISTO CON AVISOS": "text-normal", REVISAR: "text-bajo" };
@@ -18,10 +19,14 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
   const { data: c } = await sb.from("combines").select("*").eq("id", id).maybeSingle();
   if (!c) notFound();
   if (u.rol === "admin_combine" && c.admin_combine_id !== u.id) notFound();
-  const [{ data: ins }, { data: evs }] = await Promise.all([
+  const [{ data: ins }, { data: evs }, { data: drs }] = await Promise.all([
     sb.from("inscripciones").select(`id, folio_atleta, estado_pago, atletas(nombre_completo, numero_documento, posicion_principal, consentimiento_path, ${SELECT_CONSENTIMIENTO})`).eq("combine_id", id).order("folio_atleta"),
     sb.from("evaluaciones").select(`id, estado, estado_captura, alertas, puntuacion, estrellas, completa, folio_atleta, atletas(nombre_completo, consentimiento_path, ${SELECT_CONSENTIMIENTO})`).eq("combine_id", id).order("folio_atleta"),
+    sb.from("drills_evaluaciones").select("id, folio_atleta, grupo, drills_total, drills_marcados, promedio, estrellas, estado, atletas(nombre_completo)").eq("combine_id", id).order("folio_atleta"),
   ]);
+  const drills = drs ?? [];
+  const drillsBorrador = drills.filter((d) => d.estado === "borrador").length;
+  const drillsEnviados = drills.filter((d) => d.estado === "enviada").length;
   const lista = evs ?? [];
   const enRevisar = lista.filter((e) => e.estado === "borrador" && e.estado_captura === "REVISAR").length;
   const borradores = lista.filter((e) => e.estado === "borrador").length;
@@ -33,6 +38,8 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
       <Encabezado icono="combines" etiqueta="Combine" titulo={c.nombre} subtitulo={`${c.folio} · ${c.ciudad} · ${c.sede} · ${fecha(c.fecha)}`} />
       {sp.aviso === "revisar" && <div className="mb-4"><Aviso tipo="error">No se puede enviar: hay atletas en REVISAR. Corrígelos primero.</Aviso></div>}
       {sp.aviso === "enviadas" && <div className="mb-4"><Aviso tipo="ok">{sp.n === "1" ? "1 evaluación enviada" : `${sp.n} evaluaciones enviadas`} a publicación.</Aviso></div>}
+      {sp.aviso === "drills_enviados" && <div className="mb-4"><Aviso tipo="ok">Position Drills: {sp.n === "1" ? "1 atleta enviado" : `${sp.n} atletas enviados`} a publicación.</Aviso></div>}
+      {sp.aviso === "drills_publicados" && <div className="mb-4"><Aviso tipo="ok">Position Drills: {sp.n === "1" ? "1 atleta publicado" : `${sp.n} atletas publicados`}.</Aviso></div>}
       {sp.aviso === "publicadas" && <div className="mb-4"><Aviso tipo="ok">{sp.n === "1" ? "1 evaluación publicada" : `${sp.n} evaluaciones publicadas`}.</Aviso></div>}
 
       <section className="tarjeta mb-6 p-5">
@@ -107,6 +114,44 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
             </tbody>
           </table>
         </div>
+      </section>
+
+      <section className="tarjeta mt-6 p-5" style={{ borderTop: "3px solid var(--color-marca)" }}>
+        <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="titulo text-sm">4 · Position Drills ({drills.length})</h2>
+          <div className="flex gap-2">
+            {drillsBorrador > 0 && (
+              <form action={enviarDrills}><input type="hidden" name="combine_id" value={id} />
+                <button className="btn btn-sec">Enviar a publicación ({drillsBorrador})</button></form>
+            )}
+            {u.rol === "admin_general" && drillsEnviados > 0 && (
+              <form action={publicarDrills}><input type="hidden" name="combine_id" value={id} />
+                <button className="btn btn-marca">Publicar enviados ({drillsEnviados})</button></form>
+            )}
+          </div>
+        </div>
+        <p className="mb-3 text-xs text-suave">Descarga el formato con los inscritos (cada uno sale en la hoja de su posición), entrégalo a los coaches de posición y cárgalo lleno. Si hay errores no se guarda nada y se indica la hoja y el renglón. Es aparte de la puntuación del Combine: no cuenta en estrellas generales ni rankings.</p>
+        <a href={`/admin/combines/${id}/drills`} className="btn btn-sec mb-4">⬇ Descargar formato de Position Drills</a>
+        <FormDrills combineId={id} />
+        {drills.length > 0 && (
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="text-left text-suave"><tr><th className="py-2">Folio</th><th>Atleta</th><th>Hoja</th><th>Drills</th><th>Estado</th><th className="text-right">Promedio</th></tr></thead>
+              <tbody>
+                {drills.map((d) => (
+                  <tr key={d.id} className="border-t border-borde">
+                    <td className="num py-2">{d.folio_atleta}</td>
+                    <td>{(d.atletas as unknown as { nombre_completo: string }).nombre_completo}</td>
+                    <td>{d.grupo}</td>
+                    <td className={d.drills_marcados < d.drills_total ? "text-normal" : "text-excelente"}>{d.drills_marcados} de {d.drills_total}</td>
+                    <td>{nombreEstado[d.estado]}</td>
+                    <td className="num text-right">{d.promedio != null ? <>{Number(d.promedio).toFixed(1)} <EstrellasDrills valor={d.estrellas} className="text-xs" /></> : "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
     </>
   );

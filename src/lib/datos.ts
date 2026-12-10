@@ -24,16 +24,23 @@ export interface EvaluacionPublica {
   resultados: ResultadoPublico[];
 }
 
+/** Position Drills publicados (el Combine más reciente). */
+export interface DrillsPublicos {
+  combine: string; fecha: string; grupo: string; calificaciones: { drill: string; nivel: number | null }[];
+  drills_total: number; drills_marcados: number; promedio: number; estrellas: number;
+}
+
 export async function perfilPublico(id: string) {
   const sb = supabasePublico();
   const { data: atleta } = await sb.from("v_atletas_publicos").select("*").eq("id", id).maybeSingle();
   if (!atleta) return null;
-  const [{ data: evs }, { data: medidas }, { data: pruebas }, { data: rk }, { data: logros }] = await Promise.all([
+  const [{ data: evs }, { data: medidas }, { data: pruebas }, { data: rk }, { data: logros }, { data: drills }] = await Promise.all([
     sb.from("v_evaluaciones_publicas").select("*").eq("atleta_id", id).order("fecha", { ascending: false }),
     sb.from("v_medidas_publicas").select("*").eq("atleta_id", id).maybeSingle(),
     sb.from("pruebas").select("codigo, nombre, area, orden").order("orden"),
     sb.from("v_ranking").select("lugar").eq("atleta_id", id).maybeSingle(),
     sb.from("v_logros_top25").select("evaluacion_id, lugar, ciudad, fecha").eq("atleta_id", id).order("lugar").order("fecha"),
+    sb.from("v_drills_publicos").select("combine, fecha, grupo, calificaciones, drills_total, drills_marcados, promedio, estrellas").eq("atleta_id", id).order("fecha", { ascending: false }).limit(1),
   ]);
   const ids = (evs ?? []).map((e) => e.id);
   const { data: res } = ids.length
@@ -46,6 +53,7 @@ export async function perfilPublico(id: string) {
   return {
     atleta, evaluaciones, medidas, pruebas: pruebas ?? [], lugar: rk?.lugar as number | undefined,
     logros: (logros ?? []) as { evaluacion_id: string; lugar: number; ciudad: string; fecha: string }[],
+    drills: (drills?.[0] ?? null) as DrillsPublicos | null,
   };
 }
 

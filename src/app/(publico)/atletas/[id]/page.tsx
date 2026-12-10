@@ -17,7 +17,7 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const p = await perfilPublico(id);
   if (!p) notFound();
-  const { atleta: a, evaluaciones, medidas, pruebas, lugar, logros } = p;
+  const { atleta: a, evaluaciones, medidas, pruebas, lugar, logros, drills } = p;
   const ultima = evaluaciones[0];
   const anterior = evaluaciones[1];
   // Talent Card: holográfica si ESA evaluación entró al TOP 25 (queda para siempre); el reverso muestra su mejor logro.
@@ -129,24 +129,34 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
                   <PlacaIcono nombre="pruebas" tam={38} />
                   <div>
                     <p className="font-bold">Position Drills</p>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-marca">Técnica{drillsPos ? ` · ${drillsPos.grupo}` : ""}</p>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-marca">Técnica · {drills ? drills.grupo.replace("-", "/") : drillsPos?.grupo ?? ""}</p>
                     <p className="mt-1 text-[11px] font-semibold text-marca"><span className="mr-1 inline-block transition-transform group-open/pd:rotate-90">›</span>Ver cada drill</p>
                   </div>
                 </div>
                 <div className="text-right">
-                  <EstrellasDrills valor={null} className="text-2xl" />
-                  <p className="text-xs text-suave">Lo califica un coach de posición</p>
-                  <span className="inline-block rounded-full px-2 py-0.5 text-xs font-semibold text-suave" style={{ background: "rgb(148 163 184 / .12)" }}>Pendiente · aparte de las estrellas del Combine</span>
+                  <EstrellasDrills valor={drills?.estrellas ?? null} className="text-2xl" />
+                  {drills ? (
+                    <>
+                      <p className="num text-sm font-bold">{Number(drills.promedio).toFixed(1)} <span className="text-xs font-normal text-suave">/ 5 · {drills.drills_marcados} de {drills.drills_total} drills</span></p>
+                      <span className="inline-block rounded-full px-2 py-0.5 text-xs font-semibold text-suave" style={{ background: "rgb(148 163 184 / .12)" }}>Aparte de las estrellas del Combine</span>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-xs text-suave">Lo califica un coach de posición</p>
+                      <span className="inline-block rounded-full px-2 py-0.5 text-xs font-semibold text-suave" style={{ background: "rgb(148 163 184 / .12)" }}>Pendiente · aparte de las estrellas del Combine</span>
+                    </>
+                  )}
                 </div>
               </summary>
               <ul className="mt-3 flex flex-col gap-2 border-t border-borde pt-3 text-sm">
-                {(drillsPos?.drills ?? []).map((d) => (
+                {(drills ? drills.calificaciones.map((c) => ({ nombre: c.drill, nivel: c.nivel, desc: drillsPos?.drills.find((d) => d.nombre === c.drill)?.desc }))
+                         : (drillsPos?.drills ?? []).map((d) => ({ nombre: d.nombre, nivel: null as number | null, desc: d.desc }))).map((d) => (
                   <li key={d.nombre} className="flex items-center justify-between gap-3">
                     <span title={d.desc}>{d.nombre}</span>
-                    <EstrellasDrills valor={null} className="shrink-0 text-sm" />
+                    {drills && d.nivel == null ? <span className="text-xs text-suave">No realizado</span> : <EstrellasDrills valor={d.nivel} className="shrink-0 text-sm" />}
                   </li>
                 ))}
-                {!drillsPos && <li className="text-xs text-suave">Sin drills definidos para esta posición.</li>}
+                {!drills && !drillsPos && <li className="text-xs text-suave">Sin drills definidos para esta posición.</li>}
               </ul>
             </details>
           </div>

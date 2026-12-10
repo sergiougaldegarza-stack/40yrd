@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requiereRol } from "@/lib/auth";
 import { auditar } from "@/lib/auditoria";
 import { leerPlantilla } from "@/lib/plantilla";
+import { hojaDePosicion, leerFormatoDrills, resumenDrills } from "@/lib/positionDrills";
 import { filaDesdeEvaluacion, guardarFila, mapaEstandares, type ResultadoCarga } from "@/lib/evaluaciones";
 import { parseIntento } from "@/lib/scoring";
 import { supabaseAdmin } from "@/lib/supabase/server";
@@ -225,4 +226,78 @@ export async function cambiarEstadoUsuario(form: FormData) {
   await sb.from("cambios_estado_cuenta").insert({ usuario_id: id, estado_anterior: antes?.estado, estado_nuevo: estado, motivo, responsable_id: u.id });
   await auditar({ usuario_id: u.id, accion: "cambio_estado_cuenta", tabla: "usuarios", registro_id: id, antes, despues: { estado }, motivo: motivo ?? undefined });
   revalidatePath("/admin/usuarios");
+}
+
+// ------------------------------------------------------------ Position Drills (Checo 2026-12-10)
+export type EstadoDrills = { error?: string; ok?: string; errores?: { hoja: string; fila: number; mensaje: string }[] } | undefined;
+const normNombre = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+
+/** Carga el formato lleno. Si hay cualquier error no se guarda nada y se indica hoja y renglón. Reemplaza Borradores. */
+export async function cargarDrills(_: EstadoDrills, form: FormData): Promise<EstadoDrills> {
+  const u = await requiereRol("admin_general", "admin_combine");
+  const combineId = String(form.get("combine_id"));
+  const archivo = form.get("archivo");
+  if (!(archivo instanceof File) || archivo.size === 0) return { error: "Elige el formato de Position Drills (.xlsx)." };
+  if (archivo.size > 5 * 1024 * 1024) return { error: "El archivo pesa más de 5 MB." };
+  let leido;
+  try {
+    leido = await leerFormatoDrills(await archivo.arrayBuffer());
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "No se pudo leer el archivo." };
+  }
+  const sb = supabaseAdmin();
+  const { data: combine } = await sb.from("combines").select("folio, admin_combine_id").eq("id", combineId).single();
+  if (!combine || (u.rol === "admin_combine" && combine.admin_combine_id !== u.id)) return { error: "No tienes acceso a este Combine." };
+  if (leido.folioCombine && leido.folioCombine.toUpperCase() !== combine.folio)
+    return { error: `El formato es del Combine ${leido.folioCombine}, no de ${combine.folio}.` };
+  const errores = [...leido.errores];
+  const { data: ins } = await sb.from("inscripciones").select("folio_atleta, atleta_id, atletas(nombre_completo, posicion_principal)").eq("combine_id", combineId);
+  const porFolio = new Map((ins ?? []).map((i) => [i.folio_atleta as number, i]));
+  const { data: previas } = await sb.from("drills_evaluaciones").select("atleta_id, estado").eq("combine_id", combineId);
+  const estadoPrevio = new Map((previas ?? []).map((p) => [p.atleta_id as string, p.estado as string]));
+  const guardar: Record<string, unknown>[] = [];
+  for (const f of leido.filas) {
+    const i = porFolio.get(f.folio);
+    const a = i?.atletas as unknown as { nombre_completo: string; posicion_principal: string } | undefined;
+    if (!i || !a) { errores.push({ hoja: f.hoja, fila: f.fila, mensaje: `Folio ${f.folio} (${f.nombre}) no está inscrito en este Combine.` }); continue; }
+    if (normNombre(a.nombre_completo) !== normNombre(f.nombre)) { errores.push({ hoja: f.hoja, fila: f.fila, mensaje: `El folio ${f.folio} es de ${a.nombre_completo}, no de ${f.nombre}.` }); continue; }
+    if (hojaDePosicion(a.posicion_principal) !== f.hoja) { errores.push({ hoja: f.hoja, fila: f.fila, mensaje: `${a.nombre_completo} es ${a.posicion_principal}: va en la hoja ${hojaDePosicion(a.posicion_principal)}.` }); continue; }
+    const previo = estadoPrevio.get(i.atleta_id);
+    if (previo && previo !== "borrador") { errores.push({ hoja: f.hoja, fila: f.fila, mensaje: `${a.nombre_completo} ya está ${previo === "enviada" ? "Enviada a publicación" : "Publicada"}: no se reemplaza.` }); continue; }
+    const r = resumenDrills(f.calificaciones);
+    guardar.push({
+      combine_id: combineId, atleta_id: i.atleta_id, folio_atleta: f.folio, grupo: f.hoja, calificaciones: f.calificaciones,
+      drills_total: f.calificaciones.length, drills_marcados: r.marcados, promedio: r.promedio, estrellas: r.estrellas,
+      coach: f.coach, observaciones: f.observaciones, estado: "borrador", cargada_por: u.id, cargada_en: new Date().toISOString(),
+    });
+  }
+  if (errores.length) return { error: `No se guardó nada: ${errores.length === 1 ? "hay 1 error" : `hay ${errores.length} errores`}. Corrígelos en el formato y vuelve a cargarlo.`, errores };
+  if (!guardar.length) return { error: "El formato no tiene calificaciones marcadas." };
+  const { error } = await sb.from("drills_evaluaciones").upsert(guardar, { onConflict: "combine_id,atleta_id" });
+  if (error) return { error: "No se pudo guardar: " + error.message };
+  await auditar({ usuario_id: u.id, accion: "carga_drills", tabla: "combines", registro_id: combineId, despues: { atletas: guardar.length, archivo: archivo.name } });
+  revalidatePath(`/admin/combines/${combineId}`);
+  return { ok: `${guardar.length} ${guardar.length === 1 ? "atleta guardado" : "atletas guardados"} en Borrador.` };
+}
+
+export async function enviarDrills(form: FormData) {
+  const u = await requiereRol("admin_general", "admin_combine");
+  const combineId = String(form.get("combine_id"));
+  const sb = supabaseAdmin();
+  const { data } = await sb.from("drills_evaluaciones").update({ estado: "enviada", enviada_por: u.id, enviada_en: new Date().toISOString() })
+    .eq("combine_id", combineId).eq("estado", "borrador").select("id");
+  await auditar({ usuario_id: u.id, accion: "enviar_drills", tabla: "combines", registro_id: combineId, despues: { atletas: data?.length ?? 0 } });
+  revalidatePath(`/admin/combines/${combineId}`);
+  redirect(`/admin/combines/${combineId}?aviso=drills_enviados&n=${data?.length ?? 0}`);
+}
+
+export async function publicarDrills(form: FormData) {
+  const u = await requiereRol("admin_general");
+  const combineId = String(form.get("combine_id"));
+  const sb = supabaseAdmin();
+  const { data } = await sb.from("drills_evaluaciones").update({ estado: "publicada", publicada_por: u.id, publicada_en: new Date().toISOString() })
+    .eq("combine_id", combineId).eq("estado", "enviada").select("atleta_id");
+  await auditar({ usuario_id: u.id, accion: "publicar_drills", tabla: "combines", registro_id: combineId, despues: { atletas: data?.length ?? 0 } });
+  revalidatePath("/", "layout");
+  redirect(`/admin/combines/${combineId}?aviso=drills_publicados&n=${data?.length ?? 0}`);
 }

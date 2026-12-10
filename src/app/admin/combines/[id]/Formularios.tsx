@@ -1,7 +1,7 @@
 "use client";
 import { useActionState } from "react";
 import Link from "next/link";
-import { cargarPlantilla, inscribir } from "../../acciones";
+import { cargarDrills, cargarPlantilla, inscribir } from "../../acciones";
 import { Aviso } from "@/components/ui";
 
 const colorEstado: Record<string, string> = { LISTO: "text-excelente", "LISTO CON AVISOS": "text-normal", REVISAR: "text-bajo" };
@@ -41,6 +41,35 @@ export function FormCarga({ combineId }: { combineId: string }) {
                   <td className="num py-2">{f.fila}</td><td className="num">{f.folio}</td><td>{f.nombre}</td>
                   <td className={`font-semibold ${colorEstado[f.estado] ?? "text-suave"}`}>{f.estado}</td>
                   <td className="text-xs text-suave">{f.alertas.join("; ") || "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function FormDrills({ combineId }: { combineId: string }) {
+  const [estado, accion, pendiente] = useActionState(cargarDrills, undefined);
+  return (
+    <div className="flex flex-col gap-3">
+      <form action={accion} className="flex flex-wrap items-end gap-2">
+        <input type="hidden" name="combine_id" value={combineId} />
+        <div className="flex-1"><label className="etq" htmlFor="archivo_drills">Formato de Position Drills lleno (.xlsx)</label><input id="archivo_drills" name="archivo" type="file" accept=".xlsx" className="campo py-2" required /></div>
+        <button className="btn btn-marca" disabled={pendiente}>{pendiente ? "Revisando…" : "Cargar Position Drills"}</button>
+      </form>
+      {estado?.error && <Aviso tipo="error">{estado.error}</Aviso>}
+      {estado?.ok && <Aviso tipo="ok">{estado.ok}</Aviso>}
+      {estado?.errores && estado.errores.length > 0 && (
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="text-left text-suave"><tr><th className="py-2">Hoja</th><th>Renglón</th><th>Error</th></tr></thead>
+            <tbody>
+              {estado.errores.map((e, k) => (
+                <tr key={k} className="border-t border-borde align-top">
+                  <td className="py-2 font-semibold">{e.hoja}</td><td className="num">{e.fila}</td><td className="text-bajo">{e.mensaje}</td>
                 </tr>
               ))}
             </tbody>
