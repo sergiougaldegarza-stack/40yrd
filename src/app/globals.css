@@ -80,15 +80,15 @@ label.etq { display: block; font-size: .85rem; color: var(--color-suave); margin
 .puntos { font-family: var(--font-titulo); font-weight: 800; font-style: italic; }
 
 /* Barra de desplazamiento discreta (menú lateral): delgada y oscura; se ilumina en turquesa tenue al pasar el mouse. */
-.barra-fina { scrollbar-width: thin; scrollbar-color: #1e293b #0b1222; }
+.barra-fina { scrollbar-width: thin; scrollbar-color: transparent transparent; }
 .barra-fina:hover { scrollbar-color: color-mix(in srgb, var(--color-marca) 35%, transparent) transparent; }
 .barra-fina::-webkit-scrollbar { width: 6px; }
-.barra-fina::-webkit-scrollbar-track { background: #0b1222; }
-.barra-fina::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+.barra-fina::-webkit-scrollbar-track { background: transparent; }
+.barra-fina::-webkit-scrollbar-thumb { background: transparent; border-radius: 9999px; }
 .barra-fina:hover::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--color-marca) 35%, transparent); }
 
 /* Barra de la página: delgada, sobre fondo oscuro, con el control en turquesa tenue (más visible al tomarla). */
-html { color-scheme: dark; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--color-marca) 28%, transparent) #0b1222; }
+html { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--color-marca) 28%, transparent) #0b1222; }
 html::-webkit-scrollbar { width: 8px; }
 html::-webkit-scrollbar-track { background: #0b1222; }
 html::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--color-marca) 28%, transparent); border-radius: 9999px; }
