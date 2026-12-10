@@ -58,8 +58,8 @@ export default async function UnoVsUno({ searchParams }: PageProps<"/1vs1">) {
   const medidas: Renglon[] = [
     { etiqueta: "Estatura", a: estatura(ma?.estatura_pulg), b: estatura(mb?.estatura_pulg), gana: null },
     { etiqueta: "Peso", a: ma ? `${Math.round(ma.peso_lb)} lb` : "—", b: mb ? `${Math.round(mb.peso_lb)} lb` : "—", gana: null },
-    { etiqueta: "Brazo", a: pulg(ma?.brazo_pulg), b: pulg(mb?.brazo_pulg), gana: null },
-    { etiqueta: "Mano", a: pulg(ma?.mano_pulg), b: pulg(mb?.mano_pulg), gana: null },
+    { etiqueta: "Largo de brazo", a: pulg(ma?.brazo_pulg), b: pulg(mb?.brazo_pulg), gana: null },
+    { etiqueta: "Tamaño de mano", a: pulg(ma?.mano_pulg), b: pulg(mb?.mano_pulg), gana: null },
     { etiqueta: "Wingspan", a: pulg(ma?.wingspan_pulg), b: pulg(mb?.wingspan_pulg), gana: null },
   ];
   const nombre = new Map((pa.pruebas as { codigo: string; nombre: string }[]).map((p) => [p.codigo, p.nombre]));

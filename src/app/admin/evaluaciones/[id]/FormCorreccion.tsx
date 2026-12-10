@@ -20,7 +20,7 @@ export function FormCorreccion({ id, fila: f, confirmados, evaluador, posiciones
         <div><label className="etq" htmlFor="posicion">Posición</label><select id="posicion" name="posicion" defaultValue={f.posicion ?? ""} className="campo">{posiciones.map((p) => <option key={p}>{p}</option>)}</select></div>
         {inp("estatura_pies", f.estatura_pies, "Estatura: pies")}{inp("estatura_pulg", f.estatura_pulg, "pulgadas")}
         <div><label className="etq" htmlFor="estatura_fracc">fracción</label><select id="estatura_fracc" name="estatura_fracc" defaultValue={s(f.estatura_fracc ?? 0)} className="campo">{[["0", "—"], ["0.125", "1/8"], ["0.25", "1/4"], ["0.375", "3/8"], ["0.5", "1/2"], ["0.625", "5/8"], ["0.75", "3/4"], ["0.875", "7/8"]].map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></div>
-        {inp("peso", f.peso, "Peso (lb)")}{inp("brazo", f.brazo, "Brazo (pulg)")}{inp("mano", f.mano, "Mano (pulg)")}{inp("wingspan", f.wingspan, "Wingspan (pulg)")}
+        {inp("peso", f.peso, "Peso (lb)")}{inp("brazo", f.brazo, "Largo de brazo (pulg)")}{inp("mano", f.mano, "Tamaño de mano (pulg)")}{inp("wingspan", f.wingspan, "Wingspan (pulg)")}
       </div>
       <div className="grid gap-3 md:grid-cols-2">
         {PR.map(([c, t]) => (

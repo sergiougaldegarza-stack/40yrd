@@ -25,8 +25,8 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
   const medidasLista = [
     { etiqueta: "Estatura", valor: estatura(medidas?.estatura_pulg) },
     { etiqueta: "Peso", valor: medidas ? `${Math.round(medidas.peso_lb)} lb` : "—" },
-    { etiqueta: "Brazo", valor: medidas?.brazo_pulg ? `${medidas.brazo_pulg}"` : "—" },
-    { etiqueta: "Mano", valor: medidas?.mano_pulg ? `${medidas.mano_pulg}"` : "—" },
+    { etiqueta: "Largo de brazo", corta: "Brazo", valor: medidas?.brazo_pulg ? `${medidas.brazo_pulg}"` : "—" },
+    { etiqueta: "Tamaño de mano", corta: "Mano", valor: medidas?.mano_pulg ? `${medidas.mano_pulg}"` : "—" },
     { etiqueta: "Wingspan", valor: medidas?.wingspan_pulg ? `${medidas.wingspan_pulg}"` : "—" },
   ];
 
@@ -66,7 +66,7 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
           categoria: a.categoria, combine: ultima.combine, ciudad: ultima.ciudad, anio: new Date(ultima.fecha).getFullYear(),
           puntuacion: Number(ultima.puntuacion), estrellas: ultima.estrellas, lugar, ruta: `/atletas/${id}`,
           holo: !!ultima && logros.some((l) => l.evaluacion_id === ultima.id),
-          logro: mejorLogro ? { lugar: mejorLogro.lugar, combine: `Combine ${mejorLogro.ciudad} ${new Date(mejorLogro.fecha).getFullYear()}` } : undefined, medidas: medidasLista,
+          logro: mejorLogro ? { lugar: mejorLogro.lugar, combine: `Combine ${mejorLogro.ciudad} ${new Date(mejorLogro.fecha).getFullYear()}` } : undefined, medidas: medidasLista.map((m) => ({ etiqueta: m.corta ?? m.etiqueta, valor: m.valor })),
           pruebas: ultima.resultados.sort((x, y) => (pruebas.findIndex((q) => q.codigo === x.prueba_codigo) - pruebas.findIndex((q) => q.codigo === y.prueba_codigo))).map((r) => ({
             nombre: nombrePrueba[r.prueba_codigo], valor: r.nr ? "NR" : resultado(r.prueba_codigo, r.mejor, { carga: r.carga_mejor, reps: r.reps_mejor }),
             porcentaje: r.porcentaje, nivel: r.nivel,
