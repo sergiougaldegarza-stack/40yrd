@@ -1,5 +1,6 @@
 import { usuarioActual } from "@/lib/auth";
 import Link from "next/link";
+import { FileSpreadsheet } from "lucide-react";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { Avatar, Encabezado, Seccion, Vacio } from "@/components/ui";
 import { aprobarEquipo } from "../acciones";
@@ -35,7 +36,13 @@ export default async function Atletas({ searchParams }: PageProps<"/admin/atleta
         </section>
       )}
       <form className="mb-3 flex gap-2"><input name="q" defaultValue={buscar} placeholder="Buscar por nombre o documento" className="campo" /><input type="hidden" name="filtro" value={filtro} /><button className="btn btn-sec">Buscar</button></form>
-      <div className="mb-4 flex flex-wrap gap-2">{chip("", "Todos")}{chip("sin_combine", "Pre-registros sin Combine")}{chip("completos", "Perfiles completos")}</div>
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        {chip("", "Todos")}{chip("sin_combine", "Pre-registros sin Combine")}{chip("completos", "Perfiles completos")}
+        {/* Lista en Excel para recibir a los atletas el día del Combine; respeta búsqueda y filtro (Checo 2026-12-10). */}
+        <a href={`/admin/atletas/excel?${new URLSearchParams({ filtro, q: buscar })}`} className="btn btn-sec ml-auto min-h-9 text-sm" download>
+          <FileSpreadsheet size={16} aria-hidden /> Descargar Excel
+        </a>
+      </div>
       {lista.length === 0 ? <Vacio icono="atletas" titulo="No hay atletas con ese filtro" /> : (
         <div className="flex flex-col gap-2">
           {lista.map((a) => {
