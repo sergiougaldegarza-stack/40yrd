@@ -36,19 +36,27 @@ export default async function RankingPorPrueba({ searchParams }: PageProps<"/ran
     : { data: [] as { evaluacion_id: string; mejor: number; carga_mejor: number | null; reps_mejor: number | null; nivel: string | null }[] };
 
   const tiempo = PRUEBAS_TIEMPO.includes(prueba);
+  type Res = NonNullable<typeof res>[number];
+  // Bench Press (Checo 2026-12-10): primero quienes levantaron 225 lb (estándar NFL), por repeticiones;
+  // después el resto por repeticiones equivalentes de su división.
+  const con225 = (r: Res) => prueba === "BENCH_PRESS" && Number(r.carga_mejor) >= 225;
+  const compara = (x: Res, y: Res) => {
+    if (con225(x) !== con225(y)) return con225(x) ? -1 : 1;
+    if (con225(x)) return Number(y.reps_mejor) - Number(x.reps_mejor);
+    return tiempo ? Number(x.mejor) - Number(y.mejor) : Number(y.mejor) - Number(x.mejor);
+  };
   const evPorId = new Map((evs ?? []).map((e) => [e.id, e]));
   const mejor = new Map<string, { r: NonNullable<typeof res>[number]; ev: NonNullable<typeof evs>[number] }>();
   for (const r of res ?? []) {
     const ev = evPorId.get(r.evaluacion_id);
     if (!ev) continue;
     const act = mejor.get(ev.atleta_id);
-    const m = Number(r.mejor);
-    if (!act || (tiempo ? m < Number(act.r.mejor) : m > Number(act.r.mejor))) mejor.set(ev.atleta_id, { r, ev });
+    if (!act || compara(r, act.r) < 0) mejor.set(ev.atleta_id, { r, ev });
   }
   const filas = ats
     .filter((a) => mejor.has(a.id))
     .map((a) => ({ a, ...mejor.get(a.id)! }))
-    .sort((x, y) => (tiempo ? Number(x.r.mejor) - Number(y.r.mejor) : Number(y.r.mejor) - Number(x.r.mejor)) || x.ev.fecha.localeCompare(y.ev.fecha))
+    .sort((x, y) => compara(x.r, y.r) || x.ev.fecha.localeCompare(y.ev.fecha))
     .slice(0, 100);
 
   const info = (pruebas ?? []).find((p) => p.codigo === prueba);
@@ -57,7 +65,7 @@ export default async function RankingPorPrueba({ searchParams }: PageProps<"/ran
 
   return (
     <>
-      <Encabezado icono="premio" etiqueta="Mejores marcas" titulo="Ranking" subtitulo={`Mejor marca personal publicada de cada atleta en ${info?.nombre ?? "la prueba"}. ${tiempo ? "Gana el menor tiempo." : "Gana la mayor marca."}`} />
+      <Encabezado icono="premio" etiqueta="Mejores marcas" titulo="Ranking" subtitulo={`Mejor marca personal publicada de cada atleta en ${info?.nombre ?? "la prueba"}. ${prueba === "BENCH_PRESS" ? "Primero quienes levantaron 225 lb (estándar NFL); después, repeticiones según su división de peso." : tiempo ? "Gana el menor tiempo." : "Gana la mayor marca."}`} />
       <FiltrosRanking v={v} total={filas.length} pruebas={pruebas ?? []} posiciones={posiciones ?? []} ligas={ligas ?? []} equipos={equipos ?? []} colores={COLOR_AREA} />
       {filas.length === 0 ? (
         <Vacio icono="premio" titulo="Sin marcas con estos filtros" texto="Prueba con otra prueba u otros filtros." />
@@ -73,7 +81,10 @@ export default async function RankingPorPrueba({ searchParams }: PageProps<"/ran
                   <span className="block truncate text-xs text-suave"><span className="chip mr-1">{pos(f.a.posicion_principal)}</span>{[f.a.equipo, f.a.liga, `Nac. ${f.a.anio_nacimiento}`].filter(Boolean).join(" · ")}</span>
                 </span>
                 <span className="hidden text-right text-xs text-suave md:block">Combine {f.ev.ciudad}<br />{fecha(f.ev.fecha)}</span>
-                <span className="num puntos min-w-24 text-right text-xl md:text-2xl" style={{ color }}>{marca(f)}</span>
+                <span className="flex flex-col items-end">
+                  <span className="num puntos min-w-24 text-right text-xl md:text-2xl" style={{ color }}>{marca(f)}</span>
+                  {con225(f.r) && <span className="mt-0.5 rounded px-1.5 text-[10px] font-extrabold tracking-wider text-fondo" style={{ background: "var(--color-oro)" }}>225 LB · NFL</span>}
+                </span>
               </Link>
             </li>
           ))}
