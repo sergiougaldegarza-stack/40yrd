@@ -143,6 +143,9 @@ export function puntuarPrueba(cap: CapturaPrueba, estandar: number, pesoLb?: num
     let levanto225 = false;
     for (const i of intentos) {
       if (typeof i.carga !== "number" || typeof i.reps !== "number" || !div) continue;
+      // Carga mínima de la división (Checo 2026-12-10): con menos peso el intento no cuenta,
+      // para premiar a quien levanta más y no a quien hace muchas repeticiones con poco peso.
+      if (i.carga < div.cargaMin) continue;
       if (i.reps > 0 && i.carga >= CARGA_NFL) levanto225 = true;
       const eq = (i.reps * i.carga) / div.cargaRef;
       if (!mejor || eq > mejor.eq) mejor = { eq, carga: i.carga, reps: i.reps };

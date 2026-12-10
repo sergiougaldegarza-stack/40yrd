@@ -13,6 +13,14 @@ describe("Bench Press", () => {
     expect(r.mejor).toBeCloseTo(11.27, 2);
     expect(r.porcentaje).toBeCloseTo(49.01, 1);
   });
+  it("un intento con menos de la carga mínima de la división no cuenta", () => {
+    // División I (más de 216 lb): carga mínima 201 lb.
+    const ligero = puntuarPrueba({ codigo: "BENCH_PRESS", bench: [{ carga: 100, reps: 30 }, { carga: 225, reps: 8 }] }, 23, 230);
+    expect(ligero.cargaMejor).toBe(225);
+    expect(ligero.repsMejor).toBe(8);
+    const soloLigero = puntuarPrueba({ codigo: "BENCH_PRESS", bench: [{ carga: 100, reps: 30 }] }, 23, 230);
+    expect(soloLigero.porcentaje).toBe(0);
+  });
   it("peso justo en el límite va a la división más ligera", () => {
     expect(divisionPorPeso(216).division).toBe("II");
     expect(divisionPorPeso(216.01).division).toBe("I");
