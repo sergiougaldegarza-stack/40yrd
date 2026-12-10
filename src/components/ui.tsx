@@ -1,5 +1,5 @@
 import { PlacaIcono, type NombreIcono } from "./Icono";
-import { fotoUrl, iniciales } from "@/lib/formato";
+import { bandera, fotoUrl, iniciales } from "@/lib/formato";
 import type { Nivel } from "@/lib/scoring";
 
 export function Estrellas({ n, tam = "text-base" }: { n: number | null | undefined; tam?: string }) {
@@ -46,11 +46,9 @@ export function Avatar({ nombre, foto, pais, tam = 44 }: { nombre: string; foto?
         </span>
       )}
       {pais && (
-        // Bandera en SVG (Windows no dibuja los emojis de bandera y mostraba "MX").
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={`/banderas/${pais.toLowerCase()}.svg`} alt={pais.toUpperCase()} title={pais.toUpperCase()}
-          className="absolute -bottom-0.5 -right-0.5 rounded-[2px] shadow ring-1 ring-black/40"
-          style={{ width: Math.max(16, tam / 3), height: Math.max(16, tam / 3) * 2 / 3 }} />
+        <span className="absolute -bottom-0.5 -right-0.5 leading-none" style={{ fontSize: Math.max(12, tam / 3.5) }}>
+          {bandera(pais)}
+        </span>
       )}
     </span>
   );
