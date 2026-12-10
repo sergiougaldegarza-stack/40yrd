@@ -37,12 +37,10 @@ export default async function RankingPorPrueba({ searchParams }: PageProps<"/ran
 
   const tiempo = PRUEBAS_TIEMPO.includes(prueba);
   type Res = NonNullable<typeof res>[number];
-  // Bench Press (Checo 2026-12-10): primero quienes levantaron 225 lb (estándar NFL), por repeticiones;
-  // después el resto por repeticiones equivalentes de su división.
+  // Bench Press (Checo 2026-12-10): ordenado por peso levantado (mayor carga arriba) y, a igual carga, por repeticiones.
   const con225 = (r: Res) => prueba === "BENCH_PRESS" && Number(r.carga_mejor) >= 225;
   const compara = (x: Res, y: Res) => {
-    if (con225(x) !== con225(y)) return con225(x) ? -1 : 1;
-    if (con225(x)) return Number(y.reps_mejor) - Number(x.reps_mejor);
+    if (prueba === "BENCH_PRESS") return Number(y.carga_mejor) - Number(x.carga_mejor) || Number(y.reps_mejor) - Number(x.reps_mejor);
     return tiempo ? Number(x.mejor) - Number(y.mejor) : Number(y.mejor) - Number(x.mejor);
   };
   const evPorId = new Map((evs ?? []).map((e) => [e.id, e]));
@@ -65,7 +63,7 @@ export default async function RankingPorPrueba({ searchParams }: PageProps<"/ran
 
   return (
     <>
-      <Encabezado icono="premio" etiqueta="Mejores marcas" titulo="Ranking" subtitulo={`Mejor marca personal publicada de cada atleta en ${info?.nombre ?? "la prueba"}. ${prueba === "BENCH_PRESS" ? "Primero quienes levantaron 225 lb (estándar NFL); después, repeticiones según su división de peso." : tiempo ? "Gana el menor tiempo." : "Gana la mayor marca."}`} />
+      <Encabezado icono="premio" etiqueta="Mejores marcas" titulo="Ranking" subtitulo={`Mejor marca personal publicada de cada atleta en ${info?.nombre ?? "la prueba"}. ${prueba === "BENCH_PRESS" ? "Ordenado por peso levantado; a igual peso, por repeticiones. 225 lb = estándar NFL." : tiempo ? "Gana el menor tiempo." : "Gana la mayor marca."}`} />
       <FiltrosRanking v={v} total={filas.length} pruebas={pruebas ?? []} posiciones={posiciones ?? []} ligas={ligas ?? []} equipos={equipos ?? []} colores={COLOR_AREA} />
       {filas.length === 0 ? (
         <Vacio icono="premio" titulo="Sin marcas con estos filtros" texto="Prueba con otra prueba u otros filtros." />
