@@ -68,17 +68,25 @@ function Valor({ texto, gana, color, lado }: { texto: string; gana: boolean; col
   );
 }
 
-function RadarDuo({ a, b }: { a: Lado; b: Lado }) {
-  const c = 120, R = 82;
-  const pt = (i: number, v: number) => { const ang = -Math.PI / 2 + (i * 2 * Math.PI) / 4; return [c + Math.cos(ang) * R * (v / 100), c + Math.sin(ang) * R * (v / 100)]; };
-  const poly = (f: (i: number) => number) => AREAS.map((_, i) => pt(i, f(i)).join(",")).join(" ");
+/** Por área en barras enfrentadas (Checo 2026-12-10: reemplaza al radar, que dejaba espacio vacío). */
+function BarrasArea({ a, b }: { a: Lado; b: Lado }) {
+  const num = (v: number | null | undefined) => (v == null ? null : Math.round(v));
   return (
-    <svg viewBox="-30 0 300 240" className="mx-auto w-full max-w-80" role="img" aria-label="Puntuación por área de los dos atletas">
-      {[25, 50, 75, 100].map((n) => <polygon key={n} points={poly(() => n)} fill="none" stroke="#334155" strokeWidth="1" />)}
-      <polygon points={poly((i) => a.areas[AREAS[i]] ?? 0)} fill={`${COLOR_A}33`} stroke={COLOR_A} strokeWidth="2" />
-      <polygon points={poly((i) => b.areas[AREAS[i]] ?? 0)} fill={`${COLOR_B}33`} stroke={COLOR_B} strokeWidth="2" />
-      {AREAS.map((ar, i) => { const [x, y] = pt(i, 127); return <text key={ar} x={x} y={y} textAnchor="middle" dominantBaseline="middle" fontSize="11" fontWeight="700" fill={COLOR_AREA[ar]}>{ar}</text>; })}
-    </svg>
+    <div className="flex flex-col gap-2">
+      {AREAS.map((ar) => {
+        const va = num(a.areas[ar]), vb = num(b.areas[ar]);
+        const ganaA = va != null && (vb == null || va > vb), ganaB = vb != null && (va == null || vb > va);
+        return (
+          <div key={ar} className="grid grid-cols-[2.25rem_1fr_5.5rem_1fr_2.25rem] items-center gap-2 md:grid-cols-[2.75rem_1fr_7rem_1fr_2.75rem] md:gap-3">
+            <span className="num puntos text-center text-base italic md:text-lg" style={{ color: ganaA ? COLOR_A : "var(--color-suave)" }}>{va ?? "—"}</span>
+            <span className="flex h-3 justify-end overflow-hidden rounded-full bg-borde/60"><i className="block h-full rounded-full" style={{ width: `${va ?? 0}%`, background: COLOR_A }} /></span>
+            <span className="text-center text-xs font-bold md:text-sm" style={{ color: COLOR_AREA[ar] }}>{ar}</span>
+            <span className="flex h-3 overflow-hidden rounded-full bg-borde/60"><i className="block h-full rounded-full" style={{ width: `${vb ?? 0}%`, background: COLOR_B }} /></span>
+            <span className="num puntos text-center text-base italic md:text-lg" style={{ color: ganaB ? COLOR_B : "var(--color-suave)" }}>{vb ?? "—"}</span>
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
@@ -161,9 +169,13 @@ export function Comparativo({ a, b, medidas, pruebas, total, aviso }: {
           </div>
 
           <p className="mt-6 mb-1 text-center text-[11px] font-bold uppercase tracking-[0.25em] text-suave">Por área</p>
-          <RadarDuo a={a} b={b} />
-          <p className="flex justify-center gap-4 text-xs"><span style={{ color: COLOR_A }}>■ {a.nombre}</span><span style={{ color: COLOR_B }}>■ {b.nombre}</span></p>
-          <p className="mt-4 text-center text-[10px] text-suave">{[...new Set([a.combine, b.combine].filter(Boolean))].join(" · ")} · 40yrd.mx</p>
+          {/* Leyenda: nombre completo y Combine de donde salen los resultados de cada atleta (Checo 2026-12-10). */}
+          <div className="mb-3 grid grid-cols-2 gap-4 text-xs">
+            <p className="flex flex-col" style={{ color: COLOR_A }}><span className="font-semibold">■ {a.nombre}</span><span className="text-[10px] text-suave">{a.combine ?? "—"}</span></p>
+            <p className="flex flex-col items-end text-right" style={{ color: COLOR_B }}><span className="font-semibold">{b.nombre} ■</span><span className="text-[10px] text-suave">{b.combine ?? "—"}</span></p>
+          </div>
+          <BarrasArea a={a} b={b} />
+          <p className="mt-5 text-center text-[10px] text-suave">40yrd.mx</p>
         </div>
       </div>
       {aviso && <p className="mt-3 text-center text-xs text-suave">{aviso}</p>}
