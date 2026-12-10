@@ -78,7 +78,8 @@ export function Comparativo({ a, b, medidas, pruebas, total, aviso }: {
   a: Lado; b: Lado; medidas: Renglon[]; pruebas: Renglon[]; total: Renglon; aviso: string | null;
 }) {
   const caja = useRef<HTMLDivElement>(null);
-  const todas = [...pruebas, total];
+  // Solo las 7 pruebas del Combine; la puntuación total tiene su propio renglón (Checo 2026-12-10).
+  const todas = pruebas;
   const ganaA = todas.filter((r) => r.gana === "a").length;
   const ganaB = todas.filter((r) => r.gana === "b").length;
 
