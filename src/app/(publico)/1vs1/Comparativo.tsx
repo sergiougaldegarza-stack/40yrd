@@ -42,7 +42,16 @@ function Encabezado({ l, color, lado }: { l: Lado; color: string; lado: "a" | "b
         {l.lugar && l.lugar <= 25 && <span title={`Lugar ${l.lugar} del TOP 25`}><Medalla lugar={l.lugar} /></span>}
         <p className="titulo text-lg italic leading-none md:text-2xl" style={{ fontWeight: 800 }}>{l.nombre}</p>
       </div>
-      {l.lugar && l.lugar <= 25 && <p className="-mt-1 text-[10px] font-bold uppercase tracking-widest text-suave">Lugar {l.lugar} · TOP 25</p>}
+      {l.lugar && l.lugar <= 25 && (() => {
+        // Pastilla del color de la medalla (oro, plata, bronce; turquesa del 4 al 25), sin competir con el nombre.
+        const c = l.lugar === 1 ? "var(--color-oro)" : l.lugar === 2 ? "var(--color-plata)" : l.lugar === 3 ? "var(--color-bronce)" : "var(--color-marca)";
+        return (
+          <span className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-widest"
+            style={{ color: c, borderColor: c, background: `color-mix(in srgb, ${c} 15%, transparent)` }}>
+            <Trophy size={11} aria-hidden />Lugar {l.lugar} · TOP 25
+          </span>
+        );
+      })()}
       <p className="text-xs uppercase text-suave">{[l.equipo, l.liga, `Nac. ${l.anio}`].filter(Boolean).join(" · ")}</p>
     </div>
   );
