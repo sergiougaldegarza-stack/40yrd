@@ -86,3 +86,10 @@ label.etq { display: block; font-size: .85rem; color: var(--color-suave); margin
 .barra-fina::-webkit-scrollbar-track { background: transparent; }
 .barra-fina::-webkit-scrollbar-thumb { background: transparent; border-radius: 9999px; }
 .barra-fina:hover::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--color-marca) 35%, transparent); }
+
+/* Barra de la página: delgada, sobre fondo oscuro, con el control en turquesa tenue (más visible al tomarla). */
+html { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--color-marca) 28%, transparent) #0b1222; }
+html::-webkit-scrollbar { width: 8px; }
+html::-webkit-scrollbar-track { background: #0b1222; }
+html::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--color-marca) 28%, transparent); border-radius: 9999px; }
+html::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--color-marca) 55%, transparent); }
