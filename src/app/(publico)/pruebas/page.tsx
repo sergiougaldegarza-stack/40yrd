@@ -59,11 +59,11 @@ function PositionDrills() {
   return (
     <details className="tarjeta group p-5 transition-colors hover:border-marca" style={{ borderTop: "3px solid var(--color-marca)" }}>
       <Resumen titulo="Position Drills" icono="pruebas" chip="Técnica" color="var(--color-marca)"
-        detalle="8ª prueba · escala de 1 a 5 · la evalúa un coach de posición · no cuenta en la puntuación ni en los rankings" />
+        detalle="8ª prueba · escala de 1 a 5 · la califica un coach de posición" />
       <dl className="mt-4 mb-4 flex flex-col gap-2 border-t border-borde pt-4 text-sm">
         <div><dt className="font-semibold text-marca">Qué mide</dt><dd>La técnica propia de la posición: juego de pies, manos, explosividad, control corporal y lectura de la jugada.</dd></div>
         <div><dt className="font-semibold text-marca">Cómo se ejecuta</dt><dd>Cada atleta realiza los drills de su posición mientras un coach de posición observa y califica. Toca un drill para ver cómo se ejecuta. DL aplica a DT y DE; FB se evalúa con RB.</dd></div>
-        <div><dt className="font-semibold text-marca">Calificación</dt><dd>Escala de 1 a 5, evaluada por un coach de posición. Se mostrará como nota aparte del puntaje del Combine.</dd></div>
+        <div><dt className="font-semibold text-marca">Calificación</dt><dd>Escala de 1 a 5, evaluada por un coach de posición. Se mostrará como nota aparte: por ahora no cuenta en la puntuación ni en los rankings.</dd></div>
       </dl>
       <div className="flex flex-col gap-5">
         {lado("Defensive Drills", DRILLS_DEFENSIVOS)}
