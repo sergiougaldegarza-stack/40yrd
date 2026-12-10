@@ -13,7 +13,7 @@ export default async function Pruebas() {
   const { data } = await supabasePublico().from("pruebas").select("*").eq("activa", true).order("orden");
   return (
     <>
-      <Encabezado icono="pruebas" etiqueta="Combine 40 YRD" titulo="Pruebas" subtitulo="Las 7 pruebas medibles del Combine 40 YRD (2 intentos, cuenta el mejor intento válido) y Position Drills, la 8ª, que evalúa un coach." />
+      <Encabezado icono="pruebas" etiqueta="Combine 40 YRD" titulo="Pruebas" subtitulo="El 40 YRD Combine mide 7 pruebas con 2 intentos, cuenta la mejor válida. Los Position Drills se evalúan por un Coach." />
       <div className="grid items-start gap-4 md:grid-cols-2">
         {(data ?? []).map((p) => (
           <details key={p.codigo} className="tarjeta group p-5 transition-colors hover:border-[var(--area)]" style={{ borderTop: `3px solid ${colorArea[p.area]}`, ["--area" as string]: colorArea[p.area] }}>
