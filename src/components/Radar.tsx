@@ -12,7 +12,7 @@ export function Radar({ valores }: { valores: Record<Area, number | null> }) {
   };
   const poly = (v: (i: number) => number) => AREAS.map((_, i) => punto(i, v(i)).join(",")).join(" ");
   return (
-    <svg viewBox="0 0 220 220" className="mx-auto w-full max-w-64" role="img" aria-label="Puntuación por área">
+    <svg viewBox="-45 0 310 220" className="mx-auto w-full max-w-80" role="img" aria-label="Puntuación por área">
       {[25, 50, 75].map((n) => <polygon key={n} points={poly(() => n)} fill="none" stroke="#334155" strokeWidth="1" />)}
       <polygon points={poly(() => 100)} fill="none" stroke="#94a3b8" strokeDasharray="4 3" strokeWidth="1.2" />
       <polygon points={poly((i) => valores[AREAS[i]] ?? 0)} fill="rgb(0 199 149 / .25)" stroke="#00c795" strokeWidth="2" />
