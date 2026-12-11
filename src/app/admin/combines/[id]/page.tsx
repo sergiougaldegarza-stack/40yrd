@@ -4,7 +4,7 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 import { Aviso, Encabezado, Estrellas } from "@/components/ui";
 import { SELECT_CONSENTIMIENTO, enLinea, tieneConsentimiento } from "@/lib/consentimiento";
 import { fecha } from "@/lib/formato";
-import { cambiarPago, enviarAPublicacion, enviarDrills, publicar, publicarDrills } from "../../acciones";
+import { cambiarPago, enviarAPublicacion, reenviarConfirmacion, enviarDrills, publicar, publicarDrills } from "../../acciones";
 import { EstrellasDrills } from "@/components/EstrellasDrills";
 import { EnlaceEvaluacion, FormCarga, FormDrills, FormInscribir } from "./Formularios";
 
@@ -20,7 +20,7 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
   if (!c) notFound();
   if (u.rol === "admin_combine" && c.admin_combine_id !== u.id) notFound();
   const [{ data: ins }, { data: evs }, { data: drs }] = await Promise.all([
-    sb.from("inscripciones").select(`id, folio_atleta, estado_pago, atletas(nombre_completo, numero_documento, posicion_principal, consentimiento_path, ${SELECT_CONSENTIMIENTO})`).eq("combine_id", id).order("folio_atleta"),
+    sb.from("inscripciones").select(`id, folio_atleta, estado_pago, confirmacion_enviada_en, atletas(nombre_completo, numero_documento, posicion_principal, consentimiento_path, ${SELECT_CONSENTIMIENTO})`).eq("combine_id", id).order("folio_atleta"),
     sb.from("evaluaciones").select(`id, estado, estado_captura, alertas, puntuacion, estrellas, completa, folio_atleta, atletas(nombre_completo, consentimiento_path, ${SELECT_CONSENTIMIENTO})`).eq("combine_id", id).order("folio_atleta"),
     sb.from("drills_evaluaciones").select("id, folio_atleta, grupo, drills_total, drills_marcados, promedio, estrellas, estado, atletas(nombre_completo)").eq("combine_id", id).order("folio_atleta"),
   ]);
@@ -49,7 +49,7 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
         {(ins ?? []).length > 0 && (
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="text-left text-suave"><tr><th className="py-2">Folio</th><th>Atleta</th><th>Posición</th><th>Consentimiento</th><th>Pago</th></tr></thead>
+              <thead className="text-left text-suave"><tr><th className="py-2">Folio</th><th>Atleta</th><th>Posición</th><th>Consentimiento</th><th>Pago</th><th>Confirmación</th></tr></thead>
               <tbody>
                 {(ins ?? []).map((i) => {
                   const a = i.atletas as unknown as At;
@@ -63,6 +63,15 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
                           <select name="pago" defaultValue={i.estado_pago} className="campo min-h-9 py-1 text-xs">{["Pendiente", "Por validar", "Pagado", "Reembolsado", "Perdido"].map((p) => <option key={p}>{p}</option>)}</select>
                           <button className="text-xs text-marca">Guardar</button>
                         </form>
+                      </td>
+                      <td>
+                        {i.estado_pago === "Pagado" ? (
+                          <form action={reenviarConfirmacion} className="flex items-center gap-2 text-xs">
+                            <input type="hidden" name="inscripcion_id" value={i.id} />
+                            <span className={i.confirmacion_enviada_en ? "text-excelente" : "text-normal"}>{i.confirmacion_enviada_en ? `✉ Enviada ${fecha(i.confirmacion_enviada_en)}` : "Sin enviar"}</span>
+                            <button className="text-marca">{i.confirmacion_enviada_en ? "Reenviar confirmación" : "Enviar confirmación"}</button>
+                          </form>
+                        ) : <span className="text-xs text-suave">Al marcar Pagado</span>}
                       </td>
                     </tr>
                   );

@@ -5,18 +5,19 @@ import "server-only";
  * Usa Resend si existe RESEND_API_KEY; si no, lo escribe en el registro del
  * servidor (útil mientras se configura el dominio).
  */
-export async function enviarCorreo(para: string, asunto: string, html: string) {
+export async function enviarCorreo(para: string | string[], asunto: string, html: string): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
   if (!key) {
     console.log(`[correo sin enviar] Para: ${para} · ${asunto}\n${html}`);
-    return;
+    return false;
   }
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: process.env.CORREO_REMITENTE ?? "40 YRD <onboarding@resend.dev>", to: [para], subject: asunto, html }),
+    body: JSON.stringify({ from: process.env.CORREO_REMITENTE ?? "40 YRD <onboarding@resend.dev>", to: Array.isArray(para) ? para : [para], subject: asunto, html }),
   });
   if (!r.ok) console.error("No se pudo enviar el correo", r.status, await r.text());
+  return r.ok;
 }
 
 export function plantillaCorreo(titulo: string, texto: string, boton?: { texto: string; url: string }) {

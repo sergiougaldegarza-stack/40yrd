@@ -1,38 +1,46 @@
-import { Dumbbell } from "lucide-react";
-
 /**
- * Club 225 (Checo 2026-12-11): distintivo permanente de quien levantó 225 lb en el Bench Press
- * de un Combine publicado. Va aparte de las estrellas, que dependen solo de la puntuación overall.
+ * Insignia 225 (Checo 2026-12-11): distintivo permanente de quien levantó 225 lb en el Bench Press
+ * de un Combine publicado. Solo el icono (sin texto), para no saturar la app: va en el encabezado del
+ * perfil y junto al nombre en TOP 25 y Atletas. Va aparte de las estrellas (solo puntuación overall).
+ * Colores sólidos (sin gradientes con id) para que funcione aunque haya varias en la misma página.
  */
-const NARANJA = "radial-gradient(circle at 35% 30%, #ffedd5, #f97316 50%, #7c2d12)";
+const ORO = "#f5c542";
+const ORO_OSCURO = "#b7791f";
+const ORO_CLARO = "#fde68a";
 
-/** Sello redondo naranja (color de Fuerza) con "225". */
-export function SelloClub225({ tam = 40, className = "" }: { tam?: number; className?: string }) {
+export function SelloClub225({ tam = 22, className = "" }: { tam?: number; className?: string }) {
+  const grande = tam >= 40;
   return (
-    <span
-      className={`inline-flex shrink-0 flex-col items-center justify-center rounded-full font-black italic leading-none ${className}`}
-      style={{ width: tam, height: tam, background: NARANJA, color: "#1c0a02", boxShadow: tam >= 28 ? "0 6px 18px -4px rgb(249 115 22 / .7), inset 0 -3px 6px rgb(0 0 0 / .3)" : "0 2px 6px -2px rgb(249 115 22 / .6)" }}
-      title="Club 225: levantó 225 lb en el Bench Press"
-      aria-label="Club 225"
+    <svg
+      width={tam}
+      height={tam}
+      viewBox="0 0 100 100"
+      className={`inline-block shrink-0 ${className}`}
+      style={grande ? { filter: "drop-shadow(0 6px 14px rgb(245 197 66 / .45))" } : undefined}
+      role="img"
+      aria-label="Insignia 225: levantó 225 lb en el Bench Press"
     >
-      <span style={{ fontSize: Math.max(8, Math.round(tam * 0.32)) }}>225</span>
-      {tam >= 36 && <span className="not-italic" style={{ fontSize: Math.round(tam * 0.13), letterSpacing: ".12em" }}>CLUB</span>}
-    </span>
-  );
-}
-
-/** Pastilla "Club 225". */
-export function PastillaClub225() {
-  return (
-    <span
-      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full py-0.5 pl-0.5 pr-2.5 text-[11px] font-black uppercase tracking-wider text-white"
-      style={{ background: "linear-gradient(135deg, #fdba74, #f97316 45%, #9a3412)", boxShadow: "0 2px 10px -2px rgb(249 115 22 / .6)" }}
-      title="Club 225: levantó 225 lb en el Bench Press"
-    >
-      <span className="inline-flex h-[18px] w-[18px] items-center justify-center rounded-full bg-fondo">
-        <Dumbbell size={12} strokeWidth={2.4} color="#fb923c" aria-hidden />
-      </span>
-      Club 225
-    </span>
+      <title>Levantó 225 lb en el Bench Press</title>
+      {grande ? (
+        <>
+          <path d="M50 4 L90 18 V50 C90 74 72 90 50 97 C28 90 10 74 10 50 V18 Z" fill="#0f172a" stroke={ORO} strokeWidth="5" />
+          <rect x="16" y="47" width="68" height="5" rx="2" fill={ORO} />
+          <rect x="22" y="33" width="7" height="33" rx="2" fill={ORO} />
+          <rect x="30" y="36" width="6" height="27" rx="2" fill={ORO_OSCURO} />
+          <rect x="64" y="36" width="6" height="27" rx="2" fill={ORO_OSCURO} />
+          <rect x="71" y="33" width="7" height="33" rx="2" fill={ORO} />
+          <rect x="23" y="35" width="2" height="12" rx="1" fill={ORO_CLARO} />
+          <rect x="72" y="35" width="2" height="12" rx="1" fill={ORO_CLARO} />
+          <text x="50" y="84" textAnchor="middle" fontFamily="Inter, Arial, sans-serif" fontWeight="900" fontStyle="italic" fontSize="15" fill={ORO}>225</text>
+        </>
+      ) : (
+        <>
+          <path d="M50 5 L90 19 V50 C90 74 72 90 50 96 C28 90 10 74 10 50 V19 Z" fill="#0f172a" stroke={ORO} strokeWidth="8" />
+          <rect x="18" y="46" width="64" height="8" rx="3" fill={ORO} />
+          <rect x="24" y="30" width="11" height="40" rx="3" fill={ORO} />
+          <rect x="65" y="30" width="11" height="40" rx="3" fill={ORO} />
+        </>
+      )}
+    </svg>
   );
 }

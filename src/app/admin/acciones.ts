@@ -10,6 +10,7 @@ import { filaDesdeEvaluacion, guardarFila, mapaEstandares, type ResultadoCarga }
 import { parseIntento } from "@/lib/scoring";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { enviarCorreo, plantillaCorreo, urlSitio } from "@/lib/correo";
+import { enviarConfirmacionInscripcion } from "@/lib/correoConfirmacion";
 
 export type EstadoAccion = { error?: string; ok?: string; filas?: ResultadoCarga[] } | undefined;
 
@@ -38,11 +39,13 @@ export async function inscribir(_: EstadoAccion, form: FormData): Promise<Estado
   const { data: a } = await sb.from("atletas").select("id, nombre_completo").eq("numero_documento", doc).maybeSingle();
   if (!a) return { error: "No hay ningún atleta con ese documento. Primero debe hacer su Pre-registro." };
   const { data: max } = await sb.from("inscripciones").select("folio_atleta").eq("combine_id", combineId).order("folio_atleta", { ascending: false }).limit(1).maybeSingle();
-  const { error } = await sb.from("inscripciones").insert({ combine_id: combineId, atleta_id: a.id, folio_atleta: (max?.folio_atleta ?? 0) + 1, estado_pago: pago });
+  const { data: nueva, error } = await sb.from("inscripciones").insert({ combine_id: combineId, atleta_id: a.id, folio_atleta: (max?.folio_atleta ?? 0) + 1, estado_pago: pago }).select("id").single();
   if (error) return { error: error.code === "23505" ? "Ese atleta ya está inscrito." : "No se pudo inscribir." };
   await auditar({ usuario_id: u.id, accion: "inscribir", tabla: "inscripciones", registro_id: `${combineId}/${a.id}` });
+  // Pago ya confirmado: sale el correo de confirmación.
+  const envio = pago === "Pagado" ? await enviarConfirmacionInscripcion(nueva.id) : null;
   revalidatePath(`/admin/combines/${combineId}`);
-  return { ok: `${a.nombre_completo} inscrito.` };
+  return { ok: `${a.nombre_completo} inscrito.${envio === "enviado" ? " Se le envió el correo de confirmación." : envio === "error" ? " No se pudo enviar el correo de confirmación." : ""}` };
 }
 
 export async function cambiarPago(form: FormData) {
@@ -52,6 +55,17 @@ export async function cambiarPago(form: FormData) {
   const sb = supabaseAdmin();
   const { data } = await sb.from("inscripciones").update({ estado_pago: pago }).eq("id", id).select("combine_id").single();
   await auditar({ usuario_id: u.id, accion: "cambiar_pago", tabla: "inscripciones", registro_id: id, despues: { pago } });
+  // Al quedar "Pagado" sale el correo de confirmación (una sola vez).
+  if (pago === "Pagado") await enviarConfirmacionInscripcion(id);
+  if (data) revalidatePath(`/admin/combines/${data.combine_id}`);
+}
+
+export async function reenviarConfirmacion(form: FormData) {
+  const u = await requiereRol("admin_general", "admin_combine");
+  const id = String(form.get("inscripcion_id"));
+  const r = await enviarConfirmacionInscripcion(id, true);
+  await auditar({ usuario_id: u.id, accion: "reenviar_confirmacion", tabla: "inscripciones", registro_id: id, despues: { resultado: r } });
+  const { data } = await supabaseAdmin().from("inscripciones").select("combine_id").eq("id", id).single();
   if (data) revalidatePath(`/admin/combines/${data.combine_id}`);
 }
 

@@ -8,7 +8,7 @@ const ICONO_AREA: Record<string, NombreIcono> = { Velocidad: "velocidad", Agilid
 import { Radar } from "@/components/Radar";
 import { TalentCard } from "@/components/TalentCard";
 import { PastillaCasco, SelloCasco } from "@/components/CascoDorado";
-import { PastillaClub225, SelloClub225 } from "@/components/Club225";
+import { SelloClub225 } from "@/components/Club225";
 import { Evolucion, type SerieEvolucion } from "@/components/Evolucion";
 import { estandar, estatura, fecha, fotoUrl, resultado } from "@/lib/formato";
 import { AREA_DE, PRUEBAS_TIEMPO, type CodigoPrueba } from "@/lib/scoring";
@@ -69,19 +69,14 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
           </span>
           <div className="min-w-0 flex-1">
             <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.2em] text-marca">{[a.liga, a.categoria].filter(Boolean).join(" · ") || "Atleta"}</p>
-            <h1 className="titulo text-3xl italic leading-none [overflow-wrap:anywhere] sm:text-4xl xl:text-5xl" style={{ fontWeight: 800 }}>{a.nombre_completo}</h1>
+            <div className="flex items-center justify-center gap-3 lg:justify-start"><h1 className="min-w-0 titulo text-3xl italic leading-none [overflow-wrap:anywhere] sm:text-4xl xl:text-5xl" style={{ fontWeight: 800 }}>{a.nombre_completo}</h1>{club225 && <SelloClub225 tam={56} />}</div>
             <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-sm lg:justify-start">
               <span className="-skew-x-12 rounded bg-marca px-2.5 py-0.5 font-extrabold text-fondo"><span className="inline-block skew-x-12">{[a.posicion_principal, a.posicion_secundaria].filter(Boolean).join(" / ").replaceAll("OL_", "OL ")}</span></span>
               <span className="font-semibold uppercase tracking-wide">{a.equipo ?? "Sin equipo"}</span>
               <span className="text-suave">· Nac. {a.anio_nacimiento}</span>
             </div>
-            {(cascos > 0 || club225) && (
+            {cascos > 0 && (
               <div className="mt-3 flex flex-wrap items-center justify-center gap-2 lg:justify-start">
-                {club225 && (
-                  <p className="inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-sm font-bold" style={{ borderColor: "rgb(249 115 22 / .55)", background: "rgb(15 23 42 / .7)" }}>
-                    <SelloClub225 tam={24} />Club 225
-                  </p>
-                )}
                 {cascos > 0 && (
                   <p className="inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-sm font-bold" style={{ borderColor: "rgb(245 197 66 / .5)", background: "rgb(15 23 42 / .7)" }}>
                     <SelloCasco tam={24} />{cascos} {cascos === 1 ? "Casco Dorado" : "Cascos Dorados"} en {ultima.combine}
@@ -148,7 +143,6 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
                     <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: colorArea[AREA_DE[codigo]] }}>{AREA_DE[codigo]}</p>
                     <div className="mt-1 flex flex-wrap gap-1">
                       {esPR && <PastillaCasco />}
-                      {codigo === "BENCH_PRESS" && club225 && <PastillaClub225 />}
                       {r.estandar_superado && <span className="rounded-full border border-excelente px-2 py-0.5 text-[11px] font-semibold text-excelente">Estándar superado</span>}
                     </div>
                     </div>
