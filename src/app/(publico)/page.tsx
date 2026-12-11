@@ -14,7 +14,7 @@ export default async function Top25() {
         icono="top25"
         etiqueta={`Ranking nacional · ${new Date().getFullYear()}`}
         titulo="TOP 25"
-        subtitulo="Los mejores atletas de football americano en México, por estrellas de su mejor Combine."
+        subtitulo="Los mejores atletas de football americano en México, por la puntuación de su mejor Combine."
       />
       {filas.length === 0 ? (
         <Vacio icono="top25" titulo="Aún no hay atletas con evaluaciones publicadas" texto="El ranking aparecerá después del primer Combine.">
