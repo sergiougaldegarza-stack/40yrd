@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export interface PuntoEvolucion { fecha: string; etiquetaFecha: string; combine: string; valor: number; texto: string; casco: boolean }
 export interface SerieEvolucion {
@@ -7,12 +7,22 @@ export interface SerieEvolucion {
   estandar: number | null; estandarTexto: string | null; puntos: PuntoEvolucion[];
 }
 
-const W = 640, H = 230, M = { l: 16, r: 16, t: 34, b: 42 };
+const H = 230, M = { l: 16, r: 16, t: 34, b: 42 };
 
 /** Gráfica de evolución por prueba (Checo 2026-12-11): una marca por Combine; más arriba = mejor. */
 export function Evolucion({ series }: { series: SerieEvolucion[] }) {
   const [sel, setSel] = useState(series[0]?.codigo);
   const [hover, setHover] = useState<number | null>(null);
+  // El ancho del dibujo sigue al de la tarjeta para que los textos no se encojan en celular.
+  const caja = useRef<HTMLDivElement>(null);
+  const [W, setW] = useState(640);
+  useEffect(() => {
+    const el = caja.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setW(Math.max(280, Math.round(e.contentRect.width))));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const s = series.find((x) => x.codigo === sel) ?? series[0];
   if (!s) return null;
 
@@ -21,7 +31,7 @@ export function Evolucion({ series }: { series: SerieEvolucion[] }) {
   const pad = (max - min || Math.abs(max) * 0.1 || 1) * 0.18;
   min -= pad; max += pad;
   const n = s.puntos.length;
-  const x = (i: number) => (n === 1 ? (M.l + W - M.r) / 2 : M.l + 40 + (i * (W - M.l - M.r - 80)) / (n - 1));
+  const x = (i: number) => (n === 1 ? (M.l + W - M.r) / 2 : M.l + 44 + (i * (W - M.l - M.r - 88)) / (n - 1));
   // En pruebas de tiempo, menos es mejor: se invierte el eje para que "arriba" siempre sea mejor.
   const y = (v: number) => {
     const f = (v - min) / (max - min);
@@ -41,7 +51,7 @@ export function Evolucion({ series }: { series: SerieEvolucion[] }) {
           </button>
         ))}
       </div>
-      <div className="relative">
+      <div className="relative" ref={caja}>
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`Evolución de ${s.nombre}`} onMouseLeave={() => setHover(null)}>
           {s.estandar != null && (
             <g>
@@ -67,7 +77,7 @@ export function Evolucion({ series }: { series: SerieEvolucion[] }) {
               <text x={x(i)} y={y(p.valor) - 16} textAnchor="middle" fontSize="13" fontWeight="800" fontStyle="italic" fill="#f8fafc">{p.texto}</text>
               <text x={x(i)} y={H - M.b + 18} textAnchor="middle" fontSize="11" fill="#94a3b8">{p.etiquetaFecha}</text>
               {/* Zona de hover más grande que la marca */}
-              <rect x={x(i) - 30} y={M.t - 20} width="60" height={H - M.t - M.b + 30} fill="transparent" onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)} tabIndex={0} aria-label={`${p.combine}: ${p.texto}`} />
+              <rect x={x(i) - 30} y={M.t - 20} width="60" height={H - M.t - M.b + 30} fill="transparent" onMouseEnter={() => setHover(i)} onClick={() => setHover(i)} onFocus={() => setHover(i)} tabIndex={0} aria-label={`${p.combine}: ${p.texto}`} />
             </g>
           ))}
           <defs>
