@@ -21,8 +21,8 @@ export default async function Top25() {
           <Link href="/registro" className="btn btn-marca">Hacer mi Pre-registro</Link>
         </Vacio>
       ) : (
-        // Estilo "transmisión deportiva" (dirección A, Checo 2026-12-11), solo en esta sección.
         <section className="relative overflow-hidden rounded-2xl border p-3 md:p-5" style={{ borderColor: "rgb(0 199 149 / .3)", background: "linear-gradient(120deg, #0f172a 40%, #06352f 100%)" }}>
+          {/* Estilo "transmisión deportiva" (dirección A, Checo 2026-12-11), solo en el TOP 25. */}
           <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "repeating-linear-gradient(115deg, transparent 0 22px, rgb(0 199 149 / .06) 22px 30px)" }} />
           <div className="relative mb-4 flex items-center justify-between gap-3">
             <h2 className="flex items-center gap-2 text-xl font-black italic uppercase md:text-2xl">
