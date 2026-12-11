@@ -6,6 +6,7 @@ export interface FilaRanking {
   lugar: number; atleta_id: string; nombre_completo: string; foto_path: string | null; pais: string;
   edad: number; anio_nacimiento: number; posicion: string; liga: string | null; categoria: string | null; equipo: string | null;
   puntuacion: number; estrellas: number; num_nr: number; fecha: string; combine: string;
+  club_225?: boolean;
 }
 
 export async function ranking(limite = 25) {
@@ -20,7 +21,7 @@ export interface ResultadoPublico {
 }
 export interface EvaluacionPublica {
   id: string; combine: string; ciudad: string; fecha: string; posicion: string;
-  puntuacion: number; estrellas: number; num_nr: number; completa: boolean;
+  puntuacion: number; estrellas: number; num_nr: number; completa: boolean; levanto_225?: boolean;
   resultados: ResultadoPublico[];
 }
 

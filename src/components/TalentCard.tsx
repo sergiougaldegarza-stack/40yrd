@@ -1,4 +1,5 @@
 "use client";
+import { SelloClub225 } from "./Club225";
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { toPng } from "html-to-image";
@@ -9,7 +10,7 @@ import type { Nivel } from "@/lib/scoring";
 export interface DatosTarjeta {
   nombre: string; foto: string | null; posicion: string; equipo: string | null; liga: string | null;
   categoria: string | null; combine: string; ciudad: string; anio: number; puntuacion: number; estrellas: number;
-  lugar?: number; ruta?: string; holo?: boolean; logro?: { lugar: number; combine: string }; medidas: { etiqueta: string; valor: string }[];
+  lugar?: number; ruta?: string; holo?: boolean; club225?: boolean; logro?: { lugar: number; combine: string }; medidas: { etiqueta: string; valor: string }[];
   pruebas: { nombre: string; valor: string; porcentaje: number | null; nivel: Nivel | null }[];
 }
 
@@ -98,7 +99,7 @@ export function TalentCard({ d }: { d: DatosTarjeta }) {
             </div>
             <div className="absolute inset-x-0 bottom-0 p-5">
               <p className="titulo text-lg leading-none text-suave" style={{ fontStretch: "condensed" }}>{nombre}</p>
-              <p className="titulo text-4xl leading-none">{apellido || nombre}</p>
+              <p className="titulo flex items-center gap-2 text-4xl leading-none">{apellido || nombre}{d.club225 && <SelloClub225 tam={30} />}</p>
               <p className="mt-3 flex items-baseline gap-2">
                 <span className="titulo text-2xl leading-none text-marca">{d.posicion.replace("OL_", "OL ")}</span>
                 {d.equipo && <span className={`titulo min-w-0 truncate leading-none text-texto/90 ${tamEquipo(d.equipo)}`}>{d.equipo}</span>}

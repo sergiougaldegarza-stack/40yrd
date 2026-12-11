@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SelloClub225 } from "@/components/Club225";
 import { ChevronRight } from "lucide-react";
 import { ranking } from "@/lib/datos";
 import { Avatar, Encabezado, Estrellas, Medalla, Vacio } from "@/components/ui";
@@ -37,7 +38,7 @@ export default async function Top25() {
                   <Medalla lugar={f.lugar} />
                   <Avatar nombre={f.nombre_completo} foto={f.foto_path} pais={f.pais} tam={48} />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-bold group-hover:text-marca md:text-lg">{f.nombre_completo}</span>
+                    <span className="flex items-center gap-2 font-bold group-hover:text-marca md:text-lg"><span className="truncate">{f.nombre_completo}</span>{f.club_225 && <SelloClub225 tam={22} />}</span>
                     <span className="block truncate text-xs text-suave md:text-sm">
                       {[pos(f.posicion), f.equipo, `Nac. ${f.anio_nacimiento}`, f.categoria, f.liga].filter(Boolean).join(" · ")}
                     </span>

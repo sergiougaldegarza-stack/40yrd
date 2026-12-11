@@ -8,6 +8,7 @@ const ICONO_AREA: Record<string, NombreIcono> = { Velocidad: "velocidad", Agilid
 import { Radar } from "@/components/Radar";
 import { TalentCard } from "@/components/TalentCard";
 import { PastillaCasco, SelloCasco } from "@/components/CascoDorado";
+import { PastillaClub225, SelloClub225 } from "@/components/Club225";
 import { Evolucion, type SerieEvolucion } from "@/components/Evolucion";
 import { estandar, estatura, fecha, fotoUrl, resultado } from "@/lib/formato";
 import { AREA_DE, PRUEBAS_TIEMPO, type CodigoPrueba } from "@/lib/scoring";
@@ -29,6 +30,7 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
   // Casco Dorado (Checo 2026-12-11): la prueba superó en el último Combine el récord personal anterior.
   const prPrevio = recordsPersonales(evaluaciones.slice(1));
   const esCasco = (c: CodigoPrueba) => evaluaciones.length > 1 && pr[c]?.evaluacion_id === ultima?.id && !!prPrevio[c];
+  const club225 = evaluaciones.some((e) => e.levanto_225);
   const cascos = pruebas.filter((pz) => esCasco(pz.codigo as CodigoPrueba)).length;
   // Evolución por prueba: una marca por Combine, del más antiguo al más reciente.
   const cronologico = [...evaluaciones].reverse();
@@ -73,10 +75,19 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
               <span className="font-semibold uppercase tracking-wide">{a.equipo ?? "Sin equipo"}</span>
               <span className="text-suave">· Nac. {a.anio_nacimiento}</span>
             </div>
-            {cascos > 0 && (
-              <p className="mt-3 inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-sm font-bold" style={{ borderColor: "rgb(245 197 66 / .5)", background: "rgb(15 23 42 / .7)" }}>
-                <SelloCasco tam={24} />{cascos} {cascos === 1 ? "Casco Dorado" : "Cascos Dorados"} en {ultima.combine}
-              </p>
+            {(cascos > 0 || club225) && (
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-2 lg:justify-start">
+                {club225 && (
+                  <p className="inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-sm font-bold" style={{ borderColor: "rgb(249 115 22 / .55)", background: "rgb(15 23 42 / .7)" }}>
+                    <SelloClub225 tam={24} />Club 225
+                  </p>
+                )}
+                {cascos > 0 && (
+                  <p className="inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-sm font-bold" style={{ borderColor: "rgb(245 197 66 / .5)", background: "rgb(15 23 42 / .7)" }}>
+                    <SelloCasco tam={24} />{cascos} {cascos === 1 ? "Casco Dorado" : "Cascos Dorados"} en {ultima.combine}
+                  </p>
+                )}
+              </div>
             )}
           </div>
           {ultima && (
@@ -97,7 +108,7 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
           nombre: a.nombre_completo, foto: fotoUrl(a.foto_path), posicion: a.posicion_principal, equipo: a.equipo, liga: a.liga,
           categoria: a.categoria, combine: ultima.combine, ciudad: ultima.ciudad, anio: new Date(ultima.fecha).getFullYear(),
           puntuacion: Number(ultima.puntuacion), estrellas: ultima.estrellas, lugar, ruta: `/atletas/${id}`,
-          holo: !!ultima && logros.some((l) => l.evaluacion_id === ultima.id),
+          holo: !!ultima && logros.some((l) => l.evaluacion_id === ultima.id), club225,
           logro: mejorLogro ? { lugar: mejorLogro.lugar, combine: `Combine ${mejorLogro.ciudad} ${new Date(mejorLogro.fecha).getFullYear()}` } : undefined, medidas: medidasLista.map((m) => ({ etiqueta: m.corta ?? m.etiqueta, valor: m.valor })),
           pruebas: ultima.resultados.sort((x, y) => (pruebas.findIndex((q) => q.codigo === x.prueba_codigo) - pruebas.findIndex((q) => q.codigo === y.prueba_codigo))).map((r) => ({
             nombre: nombrePrueba[r.prueba_codigo], valor: r.nr ? "SD" : resultado(r.prueba_codigo, r.mejor, { carga: r.carga_mejor, reps: r.reps_mejor }),
@@ -137,6 +148,7 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
                     <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: colorArea[AREA_DE[codigo]] }}>{AREA_DE[codigo]}</p>
                     <div className="mt-1 flex flex-wrap gap-1">
                       {esPR && <PastillaCasco />}
+                      {codigo === "BENCH_PRESS" && club225 && <PastillaClub225 />}
                       {r.estandar_superado && <span className="rounded-full border border-excelente px-2 py-0.5 text-[11px] font-semibold text-excelente">Estándar superado</span>}
                     </div>
                     </div>

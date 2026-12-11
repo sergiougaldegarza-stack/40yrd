@@ -78,9 +78,9 @@ describe("puntuación acumulada y estrellas", () => {
     expect(r.puntuacion).toBe(95);
     expect(r.estrellas).toBe(4);
   });
-  it("5 estrellas solo con 225 lb", () => {
+  it("las estrellas no dependen de las 225 lb (Club 225 es aparte)", () => {
     const ps = codigos.slice(0, 6).map((c) => fake(c, 95));
-    expect(resumirEvaluacion([...ps, fake("BENCH_PRESS", 90, { levanto225: false })]).estrellas).toBe(4);
+    expect(resumirEvaluacion([...ps, fake("BENCH_PRESS", 90, { levanto225: false })]).estrellas).toBe(5);
     expect(resumirEvaluacion([...ps, fake("BENCH_PRESS", 90, { levanto225: true })]).estrellas).toBe(5);
   });
 });

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SelloClub225 } from "@/components/Club225";
 import { Eye, Trophy } from "lucide-react";
 import { supabasePublico } from "@/lib/supabase/server";
 import { usuarioActual, esAdmin } from "@/lib/auth";
@@ -62,7 +63,7 @@ export default async function Atletas({ searchParams }: PageProps<"/atletas">) {
                     <td>
                       <Link href={`/atletas/${a.atleta_id}`} className="flex items-center gap-3">
                         <Avatar nombre={a.nombre_completo} foto={a.foto_path} pais={a.pais} tam={42} />
-                        <span className="min-w-0"><span className="block font-bold leading-tight group-hover:text-marca">{a.nombre_completo}</span><span className="block text-xs text-suave">Nac. {a.anio_nacimiento}</span></span>
+                        <span className="min-w-0"><span className="flex items-center gap-1.5 font-bold leading-tight group-hover:text-marca">{a.nombre_completo}{a.club_225 && <SelloClub225 tam={20} />}</span><span className="block text-xs text-suave">Nac. {a.anio_nacimiento}</span></span>
                       </Link>
                     </td>
                     <td className="text-sm">{a.liga ?? "—"}</td>
@@ -83,7 +84,7 @@ export default async function Atletas({ searchParams }: PageProps<"/atletas">) {
               <li key={a.atleta_id}>
                 <Link href={`/atletas/${a.atleta_id}`} className="tarjeta flex items-center gap-3 p-3 hover:border-marca">
                   <Avatar nombre={a.nombre_completo} foto={a.foto_path} pais={a.pais} />
-                  <span className="min-w-0 flex-1"><span className="block truncate font-bold">{a.nombre_completo}</span>
+                  <span className="min-w-0 flex-1"><span className="flex items-center gap-1.5 font-bold"><span className="truncate">{a.nombre_completo}</span>{a.club_225 && <SelloClub225 tam={18} />}</span>
                     <span className="block truncate text-xs text-suave"><span className="chip mr-1">{pos(a.posicion)}</span>{[a.equipo, a.categoria, a.liga].filter(Boolean).join(" · ")}</span></span>
                   <span className="num puntos inline-flex items-center gap-1 text-lg text-marca"><Trophy size={14} aria-hidden />{Number(a.puntuacion).toFixed(1)}</span>
                 </Link>

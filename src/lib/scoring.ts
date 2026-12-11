@@ -205,7 +205,8 @@ export function estrellasDe(puntuacion: number): 1 | 2 | 3 | 4 | 5 {
 /**
  * Puntuación acumulada (Módulo 2, sección 8):
  * promedio de 7 pruebas, NR = 0; si no hizo el Bench se divide entre 6.
- * 5 estrellas solo si levantó 225 lb en el Bench.
+ * Estrellas solo por la puntuación overall (Checo 2026-12-11); levantar 225 lb es el distintivo
+ * "Club 225", aparte. Quien no hace el Bench tiene máximo 4 estrellas.
  */
 export function resumirEvaluacion(pruebas: ResultadoPrueba[]): ResumenEvaluacion {
   const bench = pruebas.find((p) => p.codigo === "BENCH_PRESS");
@@ -216,7 +217,7 @@ export function resumirEvaluacion(pruebas: ResultadoPrueba[]): ResumenEvaluacion
   const suma = cuentan.reduce((s, p) => s + (p.nr ? 0 : p.porcentaje), 0);
   const puntuacion = r2(suma / divisor);
   let estrellas = estrellasDe(puntuacion);
-  if (estrellas === 5 && !levanto225) estrellas = 4;
+  if (estrellas === 5 && !benchHecho) estrellas = 4;
 
   const porArea = {} as Record<Area, number | null>;
   for (const area of ["Velocidad", "Agilidad", "Fuerza", "Potencia"] as Area[]) {
