@@ -31,7 +31,6 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
   // Casco Dorado (Checo 2026-12-11): la prueba superó en el último Combine el récord personal anterior.
   const prPrevio = recordsPersonales(evaluaciones.slice(1));
   const esCasco = (c: CodigoPrueba) => evaluaciones.length > 1 && pr[c]?.evaluacion_id === ultima?.id && !!prPrevio[c];
-  const club225 = evaluaciones.some((e) => e.levanto_225);
   const cascos = pruebas.filter((pz) => esCasco(pz.codigo as CodigoPrueba)).length;
   // Evolución por prueba: una marca por Combine, del más antiguo al más reciente.
   const cronologico = [...evaluaciones].reverse();
@@ -105,7 +104,7 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
           nombre: a.nombre_completo, foto: fotoUrl(a.foto_path), posicion: a.posicion_principal, equipo: a.equipo, liga: a.liga,
           categoria: a.categoria, combine: ultima.combine, ciudad: ultima.ciudad, anio: new Date(ultima.fecha).getFullYear(),
           puntuacion: Number(ultima.puntuacion), estrellas: ultima.estrellas, lugar, ruta: `/atletas/${id}`,
-          holo: !!ultima && logros.some((l) => l.evaluacion_id === ultima.id), club225,
+          holo: !!ultima && logros.some((l) => l.evaluacion_id === ultima.id), insignias,
           logro: mejorLogro ? { lugar: mejorLogro.lugar, combine: `Combine ${mejorLogro.ciudad} ${new Date(mejorLogro.fecha).getFullYear()}` } : undefined, medidas: medidasLista.map((m) => ({ etiqueta: m.corta ?? m.etiqueta, valor: m.valor })),
           pruebas: ultima.resultados.sort((x, y) => (pruebas.findIndex((q) => q.codigo === x.prueba_codigo) - pruebas.findIndex((q) => q.codigo === y.prueba_codigo))).map((r) => ({
             nombre: nombrePrueba[r.prueba_codigo], valor: r.nr ? "SD" : resultado(r.prueba_codigo, r.mejor, { carga: r.carga_mejor, reps: r.reps_mejor }),

@@ -4,12 +4,13 @@ import QRCode from "qrcode";
 import { toPng } from "html-to-image";
 import { Logo } from "./Logo";
 import { Estrellas, NivelPill } from "./ui";
+import { GoldStandard, InsigniaPrueba, ORDEN_INSIGNIAS, type Insignia } from "./Insignias";
 import type { Nivel } from "@/lib/scoring";
 
 export interface DatosTarjeta {
   nombre: string; foto: string | null; posicion: string; equipo: string | null; liga: string | null;
   categoria: string | null; combine: string; ciudad: string; anio: number; puntuacion: number; estrellas: number;
-  lugar?: number; ruta?: string; holo?: boolean; club225?: boolean; logro?: { lugar: number; combine: string }; medidas: { etiqueta: string; valor: string }[];
+  lugar?: number; ruta?: string; holo?: boolean; insignias?: Insignia[]; logro?: { lugar: number; combine: string }; medidas: { etiqueta: string; valor: string }[];
   pruebas: { nombre: string; valor: string; porcentaje: number | null; nivel: Nivel | null }[];
 }
 
@@ -126,7 +127,19 @@ export function TalentCard({ d }: { d: DatosTarjeta }) {
             </div>
             <div className="absolute inset-x-5 bottom-4 flex items-end justify-between gap-3 border-t border-borde pt-3">
               <div className="min-w-0">
-                <Logo />
+                {/* Insignias del atleta en lugar del logo (Checo 2026-12-11): doradas las que tiene, apagadas las que faltan. */}
+                {(d.insignias?.length ?? 0) > 0 && (() => {
+                  const por = new Map(d.insignias!.map((i) => [i.prueba_codigo, i]));
+                  const n = ORDEN_INSIGNIAS.filter((c) => por.has(c)).length;
+                  return (
+                    <div className="flex items-center gap-[3px]">
+                      {ORDEN_INSIGNIAS.map((c) => <InsigniaPrueba key={c} codigo={c} ganada={por.get(c)} tam={21} />)}
+                      {n === 5
+                        ? <><span className="mx-1 h-5 w-px" style={{ background: "rgb(245 197 66 / .4)" }} /><GoldStandard tam={26} /></>
+                        : <span className="ml-1 text-[10px] text-suave">{n}/5</span>}
+                    </div>
+                  );
+                })()}
                 <p className="titulo mt-1.5 text-sm uppercase leading-tight text-marca">Combine {d.ciudad} {d.anio}</p>
                 {d.logro && (
                   <p className="mt-1 flex items-center gap-1.5 text-[10px] font-semibold uppercase">
