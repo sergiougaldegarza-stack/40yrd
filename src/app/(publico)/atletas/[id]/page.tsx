@@ -7,9 +7,12 @@ import { PlacaIcono, type NombreIcono } from "@/components/Icono";
 const ICONO_AREA: Record<string, NombreIcono> = { Velocidad: "velocidad", Agilidad: "agilidad", Fuerza: "fuerza", Potencia: "potencia" };
 import { Radar } from "@/components/Radar";
 import { TalentCard } from "@/components/TalentCard";
+import { PastillaCasco, SelloCasco } from "@/components/CascoDorado";
+import { Evolucion, type SerieEvolucion } from "@/components/Evolucion";
 import { estandar, estatura, fecha, fotoUrl, resultado } from "@/lib/formato";
 import { AREA_DE, PRUEBAS_TIEMPO, type CodigoPrueba } from "@/lib/scoring";
 
+const colorHex: Record<string, string> = { Velocidad: "#38bdf8", Agilidad: "#a78bfa", Fuerza: "#fb923c", Potencia: "#f472b6" };
 const colorArea: Record<string, string> = { Velocidad: "var(--color-velocidad)", Agilidad: "var(--color-agilidad)", Fuerza: "var(--color-fuerza)", Potencia: "var(--color-potencia)" };
 
 export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]">) {
@@ -23,6 +26,27 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
   // Talent Card: holográfica si ESA evaluación entró al TOP 25 (queda para siempre); el reverso muestra su mejor logro.
   const mejorLogro = logros[0];
   const pr = recordsPersonales(evaluaciones);
+  // Casco Dorado (Checo 2026-12-11): la prueba superó en el último Combine el récord personal anterior.
+  const prPrevio = recordsPersonales(evaluaciones.slice(1));
+  const esCasco = (c: CodigoPrueba) => evaluaciones.length > 1 && pr[c]?.evaluacion_id === ultima?.id && !!prPrevio[c];
+  const cascos = pruebas.filter((pz) => esCasco(pz.codigo as CodigoPrueba)).length;
+  // Evolución por prueba: una marca por Combine, del más antiguo al más reciente.
+  const cronologico = [...evaluaciones].reverse();
+  const series: SerieEvolucion[] = pruebas.map((pz) => {
+    const c = pz.codigo as CodigoPrueba;
+    const tiempo = PRUEBAS_TIEMPO.includes(c);
+    let mejor: number | null = null;
+    const puntos = cronologico.flatMap((e) => {
+      const r = e.resultados.find((x) => x.prueba_codigo === c);
+      if (!r || r.nr || r.mejor == null) return [];
+      const v = Number(r.mejor);
+      const casco = mejor != null && (tiempo ? v < mejor : v > mejor);
+      if (mejor == null || (tiempo ? v < mejor : v > mejor)) mejor = v;
+      return [{ fecha: e.fecha, etiquetaFecha: fecha(e.fecha), combine: e.combine, valor: v, casco, texto: resultado(c, v, { carga: r.carga_mejor, reps: r.reps_mejor }) }];
+    });
+    const est = ultima?.resultados.find((x) => x.prueba_codigo === c)?.estandar_valor ?? null;
+    return { codigo: c, nombre: pz.nombre, color: colorHex[AREA_DE[c]], tiempo, estandar: c === "BENCH_PRESS" ? null : est, estandarTexto: est != null ? estandar(c, est) : null, puntos };
+  }).filter((z) => z.puntos.length > 0);
   const drillsPos = drillsDePosicion(a.posicion_principal);
   const nombrePrueba = Object.fromEntries(pruebas.map((x) => [x.codigo, x.nombre]));
   const medidasLista = [
@@ -49,6 +73,11 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
               <span className="font-semibold uppercase tracking-wide">{a.equipo ?? "Sin equipo"}</span>
               <span className="text-suave">· Nac. {a.anio_nacimiento}</span>
             </div>
+            {cascos > 0 && (
+              <p className="mt-3 inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-sm font-bold" style={{ borderColor: "rgb(245 197 66 / .5)", background: "rgb(15 23 42 / .7)" }}>
+                <SelloCasco tam={24} />{cascos} {cascos === 1 ? "Casco Dorado" : "Cascos Dorados"} en {ultima.combine}
+              </p>
+            )}
           </div>
           {ultima && (
             <div className="flex shrink-0 items-center gap-4 rounded-xl border border-marca/40 bg-fondo/70 px-5 py-3">
@@ -95,9 +124,11 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
                 const mejoro = PRUEBAS_TIEMPO.includes(codigo) ? r.mejor < prev.mejor : r.mejor > prev.mejor;
                 tendencia = r.mejor === prev.mejor ? "=" : mejoro ? "↑" : "↓";
               }
-              const esPR = pr[codigo]?.evaluacion_id === ultima.id && evaluaciones.length > 1;
+              const esPR = esCasco(codigo);
+              const antes = prPrevio[codigo];
               return (
-                <div key={codigo} className="tarjeta relative flex items-center justify-between gap-3 overflow-hidden p-4">
+                <div key={codigo} className="tarjeta relative flex items-center justify-between gap-3 overflow-hidden p-4"
+                  style={esPR ? { borderColor: "rgb(245 197 66 / .55)", boxShadow: "0 0 0 1px rgb(245 197 66 / .25), 0 10px 30px -12px rgb(245 197 66 / .55)" } : undefined}>
                   <span className="absolute inset-y-0 left-0 w-1" style={{ background: colorArea[AREA_DE[codigo]] }} />
                   <div className="flex items-start gap-3">
                     <PlacaIcono nombre={ICONO_AREA[AREA_DE[codigo]]} tam={38} />
@@ -105,17 +136,19 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
                     <p className="font-bold">{pz.nombre}</p>
                     <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: colorArea[AREA_DE[codigo]] }}>{AREA_DE[codigo]}</p>
                     <div className="mt-1 flex flex-wrap gap-1">
-                      {esPR && <span className="rounded-full px-2 py-0.5 text-[11px] font-semibold text-pr" style={{ background: "rgb(167 139 250 / .12)" }}>Nuevo récord personal</span>}
+                      {esPR && <PastillaCasco />}
                       {r.estandar_superado && <span className="rounded-full border border-excelente px-2 py-0.5 text-[11px] font-semibold text-excelente">Estándar superado</span>}
                     </div>
                     </div>
                   </div>
-                  <div className="text-right">
+                  <div className={`text-right ${esPR ? "pr-11" : ""}`}>
+                    {esPR && <SelloCasco tam={36} className="absolute right-3 top-3" />}
                     <p className="num puntos text-2xl">
                       {r.nr ? <span className="text-nr">NR</span> : resultado(codigo, r.mejor, { carga: r.carga_mejor, reps: r.reps_mejor })}
                       {tendencia && <span className={`ml-1 text-base ${tendencia === "↑" ? "text-excelente" : tendencia === "↓" ? "text-bajo" : "text-suave"}`} title="Contra el Combine anterior">{tendencia}</span>}
                     </p>
                     <p className="num text-xs text-suave">Estándar {estandar(codigo, r.estandar_valor)}</p>
+                    {esPR && antes && <p className="num text-xs" style={{ color: "#f5c542" }}>Antes {resultado(codigo, antes.valor, { carga: antes.carga, reps: antes.reps })}</p>}
                     <NivelPill nivel={r.nivel} porcentaje={r.porcentaje} />
                   </div>
                 </div>
@@ -175,10 +208,17 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
             <ul className="flex flex-col gap-2 text-sm">
               {pruebas.map((pz) => {
                 const v = pr[pz.codigo as CodigoPrueba];
-                return <li key={pz.codigo} className="flex justify-between"><span>{pz.nombre}</span><span className="num text-suave">{v ? `${resultado(pz.codigo, v.valor, { carga: v.carga, reps: v.reps })} · ${fecha(v.fecha)}` : "—"}</span></li>;
+                return <li key={pz.codigo} className="flex items-center justify-between gap-2"><span className="flex items-center gap-2">{esCasco(pz.codigo as CodigoPrueba) ? <SelloCasco tam={20} /> : <span className="inline-block w-5" />}{pz.nombre}</span><span className="num text-suave">{v ? `${resultado(pz.codigo, v.valor, { carga: v.carga, reps: v.reps })} · ${fecha(v.fecha)}` : "—"}</span></li>;
               })}
             </ul>
           </div>
+        </section>
+      )}
+
+      {evaluaciones.length > 1 && series.length > 0 && (
+        <section className="tarjeta p-4">
+          <Seccion titulo="Evolución por prueba" icono="pruebas" />
+          <Evolucion series={series} />
         </section>
       )}
 
