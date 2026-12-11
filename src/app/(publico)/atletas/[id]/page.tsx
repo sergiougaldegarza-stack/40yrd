@@ -141,9 +141,9 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
                     </div>
                     </div>
                   </div>
-                  <div className={`text-right ${esPR ? "pr-11" : ""}`}>
-                    {esPR && <SelloCasco tam={36} className="absolute right-3 top-3" />}
-                    <p className="num puntos text-2xl">
+                  <div className="text-right">
+                    <p className="num puntos flex items-center justify-end gap-2 whitespace-nowrap text-2xl">
+                      {esPR && <SelloCasco tam={28} />}
                       {r.nr ? <span className="text-nr">NR</span> : resultado(codigo, r.mejor, { carga: r.carga_mejor, reps: r.reps_mejor })}
                       {tendencia && <span className={`ml-1 text-base ${tendencia === "↑" ? "text-excelente" : tendencia === "↓" ? "text-bajo" : "text-suave"}`} title="Contra el Combine anterior">{tendencia}</span>}
                     </p>
