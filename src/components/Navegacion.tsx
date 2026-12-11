@@ -4,6 +4,7 @@ import { Logo } from "./Logo";
 import { salir } from "@/app/entrar/acciones";
 import { LogOut } from "lucide-react";
 import { EnlaceNav } from "./EnlaceNav";
+import { MenuMovil } from "./MenuMovil";
 import { Icono, type NombreIcono } from "./Icono";
 
 type Item = { href: string; texto: string; icono: NombreIcono };
@@ -97,9 +98,7 @@ export async function Navegacion() {
         </div>
       </header>
       {/* Celular: barra inferior */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 grid border-t border-borde bg-[#0b1222]/95 backdrop-blur md:hidden" style={{ gridTemplateColumns: `repeat(${items.length}, 1fr)` }}>
-        {items.map((i) => <EnlaceNav key={i.href} {...i} movil />)}
-      </nav>
+      <MenuMovil items={items} />
     </>
   );
 }

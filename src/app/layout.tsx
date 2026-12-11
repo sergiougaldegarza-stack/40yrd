@@ -20,7 +20,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Navegacion />
         </Suspense>
         <div className="md:pl-64">
-          <main className="mx-auto max-w-6xl px-4 pb-24 pt-6 md:px-8 md:pb-12 md:pt-8">
+          <main className="mx-auto max-w-6xl px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-6 md:px-8 md:pb-12 md:pt-8">
             <Suspense fallback={<div className="h-40 animate-pulse rounded-xl bg-tarjeta" />}>{children}</Suspense>
           </main>
         </div>

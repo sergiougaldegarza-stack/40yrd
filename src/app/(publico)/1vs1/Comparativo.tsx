@@ -24,7 +24,7 @@ export interface Renglon {
 function Foto({ l, color }: { l: Lado; color: string }) {
   const ini = l.nombre.split(/\s+/).map((p) => p[0]).slice(0, 2).join("");
   return (
-    <span className="relative block aspect-square w-24 overflow-hidden rounded-2xl border-2 md:w-36" style={{ borderColor: color, boxShadow: `0 0 30px -8px ${color}` }}>
+    <span className="relative block aspect-square w-20 overflow-hidden rounded-2xl border-2 sm:w-24 md:w-36" style={{ borderColor: color, boxShadow: `0 0 30px -8px ${color}` }}>
       {l.foto
         // eslint-disable-next-line @next/next/no-img-element
         ? <img src={l.foto} alt="" crossOrigin="anonymous" className="h-full w-full object-cover object-top" />
@@ -35,24 +35,24 @@ function Foto({ l, color }: { l: Lado; color: string }) {
 
 function Encabezado({ l, color, lado }: { l: Lado; color: string; lado: "a" | "b" }) {
   return (
-    <div className={`flex flex-col gap-2 ${lado === "a" ? "items-start text-left" : "items-end text-right"}`}>
+    <div className={`flex min-w-0 flex-col gap-2 ${lado === "a" ? "items-start text-left" : "items-end text-right"}`}>
       <Foto l={l} color={color} />
       <span className="-skew-x-12 rounded px-2 py-0.5 text-xs font-extrabold text-fondo" style={{ background: color }}><span className="inline-block skew-x-12">{l.posicion.replace("OL_", "OL ")}</span></span>
-      <div className={`flex items-center gap-2 ${lado === "b" ? "flex-row-reverse" : ""}`}>
-        {l.lugar && l.lugar <= 25 && <span title={`Lugar ${l.lugar} del TOP 25`}><Medalla lugar={l.lugar} /></span>}
-        <p className="titulo text-lg italic leading-none md:text-2xl" style={{ fontWeight: 800 }}>{l.nombre}</p>
+      <div className={`flex min-w-0 max-w-full items-center gap-2 ${lado === "b" ? "flex-row-reverse" : ""}`}>
+        {l.lugar && l.lugar <= 25 && <span title={`Lugar ${l.lugar} del TOP 25`} className="hidden shrink-0 sm:inline"><Medalla lugar={l.lugar} /></span>}
+        <p className="titulo min-w-0 text-base italic leading-none [overflow-wrap:anywhere] sm:text-lg md:text-2xl" style={{ fontWeight: 800 }}>{l.nombre}</p>
       </div>
       {l.lugar && l.lugar <= 25 && (() => {
         // Pastilla del color de la medalla (oro, plata, bronce; turquesa del 4 al 25), sin competir con el nombre.
         const c = l.lugar === 1 ? "var(--color-oro)" : l.lugar === 2 ? "var(--color-plata)" : l.lugar === 3 ? "var(--color-bronce)" : "var(--color-marca)";
         return (
-          <span className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-widest"
+          <span className="inline-flex max-w-full items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide sm:px-2.5 sm:text-[11px] sm:tracking-widest"
             style={{ color: c, borderColor: c, background: `color-mix(in srgb, ${c} 15%, transparent)` }}>
-            <Trophy size={11} aria-hidden />Lugar {l.lugar} · TOP 25
+            <Trophy size={11} aria-hidden className="shrink-0" /><span className="sm:hidden">#{l.lugar} · TOP 25</span><span className="hidden sm:inline">Lugar {l.lugar} · TOP 25</span>
           </span>
         );
       })()}
-      <p className="text-xs font-bold uppercase text-texto">{[l.equipo, l.liga, `Nac. ${l.anio}`].filter(Boolean).join(" · ")}</p>
+      <p className="max-w-full text-[10px] font-bold uppercase text-texto [overflow-wrap:anywhere] sm:text-xs">{[l.equipo, l.liga, `Nac. ${l.anio}`].filter(Boolean).join(" · ")}</p>
     </div>
   );
 }
@@ -60,7 +60,7 @@ function Encabezado({ l, color, lado }: { l: Lado; color: string; lado: "a" | "b
 function Valor({ texto, gana, color, lado }: { texto: string; gana: boolean; color: string; lado: "a" | "b" }) {
   return (
     <span className={`flex ${lado === "a" ? "justify-start" : "justify-end"}`}>
-      <span className={`num puntos -skew-x-12 rounded px-2.5 py-1 text-lg md:text-2xl ${gana ? "text-fondo" : "text-texto"}`}
+      <span className={`num puntos -skew-x-12 whitespace-nowrap rounded px-1.5 py-1 text-[15px] sm:px-2.5 sm:text-lg md:text-2xl ${gana ? "text-fondo" : "text-texto"}`}
         style={gana ? { background: color, boxShadow: `0 4px 16px -6px ${color}` } : undefined}>
         <span className="inline-block skew-x-12">{texto}</span>
       </span>
@@ -129,9 +129,9 @@ export function Comparativo({ a, b, medidas, pruebas, total, aviso }: {
 
 
   const fila = (r: Renglon) => (
-    <div key={r.etiqueta} className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 border-t border-borde/60 py-2 md:gap-4">
+    <div key={r.etiqueta} className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1.5 border-t border-borde/60 py-2 md:gap-4">
       <Valor texto={r.a} gana={r.gana === "a"} color={COLOR_A} lado="a" />
-      <span className="w-28 text-center text-[11px] font-bold uppercase tracking-wider md:w-40 md:text-xs" style={{ color: r.area ? COLOR_AREA[r.area] : "var(--color-suave)" }}>{r.etiqueta}</span>
+      <span className="w-[4.5rem] text-center text-[9px] font-bold uppercase tracking-wide sm:w-28 sm:text-[11px] sm:tracking-wider md:w-40 md:text-xs" style={{ color: r.area ? COLOR_AREA[r.area] : "var(--color-suave)" }}>{r.etiqueta}</span>
       <Valor texto={r.b} gana={r.gana === "b"} color={COLOR_B} lado="b" />
     </div>
   );
@@ -143,14 +143,14 @@ export function Comparativo({ a, b, medidas, pruebas, total, aviso }: {
         <div className="pointer-events-none absolute inset-y-0 right-0 w-1/3" style={{ background: `linear-gradient(270deg, ${COLOR_B}26, transparent)` }} />
         <div className="relative">
           <div className="mb-4 flex items-center justify-between"><Logo /><span className="text-[11px] font-bold uppercase tracking-[0.25em] text-suave">Comparativo</span></div>
-          <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-3 md:gap-6">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-2 md:gap-6">
             <Encabezado l={a} color={COLOR_A} lado="a" />
             <div className="flex flex-col items-center pt-6 md:pt-10">
-              <span className="titulo text-4xl italic md:text-6xl" style={{ fontWeight: 800 }}>VS</span>
-              <span className="mt-3 flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-suave"><Trophy size={12} className="text-[var(--color-oro)]" aria-hidden />Pruebas ganadas</span>
-              <span className="mt-1.5 flex gap-1" role="img" aria-label={`${a.nombre} gana ${ganaA}, ${b.nombre} gana ${ganaB}, de ${todas.length}`}>
+              <span className="titulo text-3xl italic sm:text-4xl md:text-6xl" style={{ fontWeight: 800 }}>VS</span>
+              <span className="mt-3 flex items-center gap-1 text-center text-[8px] font-bold uppercase tracking-wider text-suave sm:text-[10px] sm:tracking-widest"><Trophy size={12} className="text-[var(--color-oro)]" aria-hidden />Pruebas ganadas</span>
+              <span className="mt-1.5 flex gap-0.5 sm:gap-1" role="img" aria-label={`${a.nombre} gana ${ganaA}, ${b.nombre} gana ${ganaB}, de ${todas.length}`}>
                 {todas.map((r) => (
-                  <span key={r.etiqueta} title={r.etiqueta} className="h-4 w-2 -skew-x-12 rounded-sm md:h-5 md:w-2.5"
+                  <span key={r.etiqueta} title={r.etiqueta} className="h-3.5 w-1.5 -skew-x-12 rounded-sm sm:h-4 sm:w-2 md:h-5 md:w-2.5"
                     style={{ background: r.gana === "a" ? COLOR_A : r.gana === "b" ? COLOR_B : "var(--color-borde)" }} />
                 ))}
               </span>
@@ -162,9 +162,9 @@ export function Comparativo({ a, b, medidas, pruebas, total, aviso }: {
           {medidas.map(fila)}
           <p className="mt-6 mb-1 text-center text-[11px] font-bold uppercase tracking-[0.25em] text-suave">Combine</p>
           {pruebas.map(fila)}
-          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 border-t-2 border-borde py-3 md:gap-4">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1.5 border-t-2 border-borde py-3 md:gap-4">
             <span className="flex flex-col items-start gap-1"><Valor texto={total.a} gana={total.gana === "a"} color={COLOR_A} lado="a" /><Estrellas n={a.estrellas} tam="text-sm" /></span>
-            <span className="w-28 text-center text-xs font-extrabold uppercase tracking-wider text-texto md:w-40">Puntuación</span>
+            <span className="w-[4.5rem] text-center text-[9px] font-extrabold uppercase tracking-wide text-texto sm:w-28 sm:text-xs sm:tracking-wider md:w-40">Puntuación</span>
             <span className="flex flex-col items-end gap-1"><Valor texto={total.b} gana={total.gana === "b"} color={COLOR_B} lado="b" /><Estrellas n={b.estrellas} tam="text-sm" /></span>
           </div>
 
