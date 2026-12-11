@@ -8,7 +8,7 @@ const ICONO_AREA: Record<string, NombreIcono> = { Velocidad: "velocidad", Agilid
 import { Radar } from "@/components/Radar";
 import { TalentCard } from "@/components/TalentCard";
 import { PastillaCasco, SelloCasco } from "@/components/CascoDorado";
-import { SelloClub225 } from "@/components/Club225";
+import { FilaInsignias, GoldStandard } from "@/components/Insignias";
 import { Evolucion, type SerieEvolucion } from "@/components/Evolucion";
 import { estandar, estatura, fecha, fotoUrl, resultado } from "@/lib/formato";
 import { AREA_DE, PRUEBAS_TIEMPO, type CodigoPrueba } from "@/lib/scoring";
@@ -21,7 +21,8 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const p = await perfilPublico(id);
   if (!p) notFound();
-  const { atleta: a, evaluaciones, medidas, pruebas, lugar, logros, drills } = p;
+  const { atleta: a, evaluaciones, medidas, pruebas, lugar, logros, drills, insignias } = p;
+  const gold = insignias.length >= 5;
   const ultima = evaluaciones[0];
   const anterior = evaluaciones[1];
   // Talent Card: holográfica si ESA evaluación entró al TOP 25 (queda para siempre); el reverso muestra su mejor logro.
@@ -69,7 +70,8 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
           </span>
           <div className="min-w-0 flex-1">
             <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.2em] text-marca">{[a.liga, a.categoria].filter(Boolean).join(" · ") || "Atleta"}</p>
-            <div className="flex items-center justify-center gap-3 lg:justify-start"><h1 className="min-w-0 titulo text-3xl italic leading-none [overflow-wrap:anywhere] sm:text-4xl xl:text-5xl" style={{ fontWeight: 800 }}>{a.nombre_completo}</h1>{club225 && <SelloClub225 tam={56} />}</div>
+            <div className="flex items-center justify-center gap-3 lg:justify-start"><h1 className="min-w-0 titulo text-3xl italic leading-none [overflow-wrap:anywhere] sm:text-4xl xl:text-5xl" style={{ fontWeight: 800 }}>{a.nombre_completo}</h1>{gold && <GoldStandard tam={52} />}</div>
+            <FilaInsignias insignias={insignias} />
             <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-sm lg:justify-start">
               <span className="-skew-x-12 rounded bg-marca px-2.5 py-0.5 font-extrabold text-fondo"><span className="inline-block skew-x-12">{[a.posicion_principal, a.posicion_secundaria].filter(Boolean).join(" / ").replaceAll("OL_", "OL ")}</span></span>
               <span className="font-semibold uppercase tracking-wide">{a.equipo ?? "Sin equipo"}</span>
