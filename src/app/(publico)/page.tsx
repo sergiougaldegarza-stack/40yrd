@@ -2,8 +2,7 @@ import Link from "next/link";
 import { GoldStandard } from "@/components/Insignias";
 import { ChevronRight } from "lucide-react";
 import { ranking } from "@/lib/datos";
-import { Avatar, Encabezado, Estrellas, Medalla, Vacio } from "@/components/ui";
-import { Icono } from "@/components/Icono";
+import { Avatar, Encabezado, Estrellas, Vacio } from "@/components/ui";
 
 const pos = (p: string) => p.replace("OL_", "OL ");
 
@@ -22,35 +21,47 @@ export default async function Top25() {
           <Link href="/registro" className="btn btn-marca">Hacer mi Pre-registro</Link>
         </Vacio>
       ) : (
-        <section className="tarjeta p-4 md:p-5">
-          <div className="mb-4 flex items-center justify-between gap-3">
-            <h2 className="titulo flex items-center gap-2 text-lg font-extrabold uppercase tracking-wide">
-              <Icono nombre="top25" tam={20} className="text-oro" /> Top 25 atletas
+        // Estilo "transmisión deportiva" (dirección A, Checo 2026-12-11), solo en esta sección.
+        <section className="relative overflow-hidden rounded-2xl border p-3 md:p-5" style={{ borderColor: "rgb(0 199 149 / .3)", background: "linear-gradient(120deg, #0f172a 40%, #06352f 100%)" }}>
+          <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "repeating-linear-gradient(115deg, transparent 0 22px, rgb(0 199 149 / .06) 22px 30px)" }} />
+          <div className="relative mb-4 flex items-center justify-between gap-3">
+            <h2 className="flex items-center gap-2 text-xl font-black italic uppercase md:text-2xl">
+              <span className="inline-block -skew-x-12 px-3 text-fondo" style={{ background: "linear-gradient(90deg, #00c795, #0ea5a0)" }}><span className="inline-block skew-x-12">Top 25</span></span>
+              Nacional
             </h2>
             <Link href="/atletas" className="flex items-center gap-1 text-sm font-semibold text-marca hover:underline">
               Ver todos <ChevronRight size={16} aria-hidden />
             </Link>
           </div>
-          <ol className="flex flex-col gap-2">
-            {filas.map((f) => (
-              <li key={f.atleta_id}>
-                <Link href={`/atletas/${f.atleta_id}`} className="group flex items-center gap-3 rounded-xl border border-transparent bg-fondo/60 p-3 transition hover:border-marca md:gap-4 md:px-4">
-                  <Medalla lugar={f.lugar} />
-                  <Avatar nombre={f.nombre_completo} foto={f.foto_path} pais={f.pais} tam={48} />
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-2 font-bold group-hover:text-marca md:text-lg"><span className="truncate">{f.nombre_completo}</span>{f.gold_standard && <GoldStandard tam={22} />}</span>
-                    <span className="block truncate text-xs text-suave md:text-sm">
-                      {[pos(f.posicion), f.equipo, `Nac. ${f.anio_nacimiento}`, f.categoria, f.liga].filter(Boolean).join(" · ")}
+          <ol className="relative flex flex-col gap-1.5">
+            {filas.map((f) => {
+              const uno = f.lugar === 1;
+              return (
+                <li key={f.atleta_id}>
+                  <Link
+                    href={`/atletas/${f.atleta_id}`}
+                    className="group flex items-center gap-3 rounded-r-xl border-l-[3px] py-2 pr-3 transition hover:brightness-125 md:gap-4 md:pr-4"
+                    style={{ borderLeftColor: uno ? "#f5c542" : "#1f2a44", background: uno ? "linear-gradient(90deg, #2a2410, #0f172a)" : "linear-gradient(90deg, #16233d, #0f172a)" }}
+                  >
+                    <span className="w-9 shrink-0 text-center text-xl font-black italic md:w-12 md:text-2xl" style={{ color: uno ? "#f5c542" : "#00c795" }}>{f.lugar}</span>
+                    <span className="shrink-0 rounded-full" style={{ boxShadow: "0 0 0 2px #00c795" }}>
+                      <Avatar nombre={f.nombre_completo} foto={f.foto_path} pais={f.pais} tam={44} />
                     </span>
-                  </span>
-                  <span className="hidden md:block"><Estrellas n={f.estrellas} tam="text-lg" /></span>
-                  <span className="text-right">
-                    <span className="num puntos block text-2xl text-marca md:text-3xl">{Number(f.puntuacion).toFixed(1)}</span>
-                    <span className="md:hidden"><Estrellas n={f.estrellas} tam="text-xs" /></span>
-                  </span>
-                </Link>
-              </li>
-            ))}
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center gap-2 font-black italic uppercase leading-tight group-hover:text-marca md:text-lg"><span className="truncate">{f.nombre_completo}</span>{f.gold_standard && <GoldStandard tam={22} />}</span>
+                      <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[11px] font-bold uppercase text-texto/80 md:text-xs">
+                        <span className="inline-block shrink-0 -skew-x-12 bg-marca px-1.5 font-black text-fondo"><span className="inline-block skew-x-12">{pos(f.posicion)}</span></span>
+                        <span className="truncate">{[f.equipo, f.categoria, f.liga].filter(Boolean).join(" · ")}</span>
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-right">
+                      <span className="num block text-2xl font-black italic leading-none text-marca md:text-3xl">{Number(f.puntuacion).toFixed(1)}</span>
+                      <Estrellas n={f.estrellas} tam="text-[10px] md:text-xs" />
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
           </ol>
         </section>
       )}
