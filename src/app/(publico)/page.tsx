@@ -40,22 +40,22 @@ export default async function Top25() {
                 <li key={f.atleta_id}>
                   <Link
                     href={`/atletas/${f.atleta_id}`}
-                    className="group flex items-center gap-3 rounded-r-xl border-l-[3px] py-2 pr-3 transition hover:brightness-125 md:gap-4 md:pr-4"
+                    className="group flex items-center gap-2 rounded-r-xl border-l-[3px] py-2 pr-3 transition hover:brightness-125 md:gap-4 md:pr-4"
                     style={{ borderLeftColor: uno ? "#f5c542" : "#1f2a44", background: uno ? "linear-gradient(90deg, #2a2410, #0f172a)" : "linear-gradient(90deg, #16233d, #0f172a)" }}
                   >
-                    <span className="w-9 shrink-0 text-center text-xl font-black italic md:w-12 md:text-2xl" style={{ color: uno ? "#f5c542" : "#00c795" }}>{f.lugar}</span>
+                    <span className="w-6 shrink-0 text-center text-lg font-black italic md:w-12 md:text-2xl" style={{ color: uno ? "#f5c542" : "#00c795" }}>{f.lugar}</span>
                     <span className="shrink-0 rounded-full" style={{ boxShadow: "0 0 0 2px #00c795" }}>
-                      <Avatar nombre={f.nombre_completo} foto={f.foto_path} pais={f.pais} tam={44} />
+                      <Avatar nombre={f.nombre_completo} foto={f.foto_path} pais={f.pais} tam={40} />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="flex items-center gap-2 font-black italic uppercase leading-tight group-hover:text-marca md:text-lg"><span className="truncate">{f.nombre_completo}</span>{f.gold_standard && <GoldStandard tam={22} />}</span>
+                      <span className="flex items-center gap-2 text-sm font-black italic uppercase leading-tight group-hover:text-marca md:text-lg"><span className="md:truncate">{f.nombre_completo}</span>{f.gold_standard && <GoldStandard tam={22} />}</span>
                       <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[11px] font-bold uppercase text-texto/80 md:text-xs">
                         <span className="inline-block shrink-0 -skew-x-12 bg-marca px-1.5 font-black text-fondo"><span className="inline-block skew-x-12">{pos(f.posicion)}</span></span>
                         <span className="truncate">{[f.equipo, f.categoria, f.liga].filter(Boolean).join(" · ")}</span>
                       </span>
                     </span>
                     <span className="shrink-0 text-right">
-                      <span className="num block text-2xl font-black italic leading-none text-marca md:text-3xl">{Number(f.puntuacion).toFixed(1)}</span>
+                      <span className="num block text-xl font-black italic leading-none text-marca md:text-3xl">{Number(f.puntuacion).toFixed(1)}</span>
                       <Estrellas n={f.estrellas} tam="text-[10px] md:text-xs" />
                     </span>
                   </Link>
