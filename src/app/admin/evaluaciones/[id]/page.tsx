@@ -26,6 +26,7 @@ export default async function Evaluacion({ params }: PageProps<"/admin/evaluacio
         <Link href={`/admin/combines/${c.id}`} className="btn btn-sec">Volver</Link>
       </Encabezado>
       {(ev.alertas ?? []).length > 0 && <div className="mb-4"><Aviso tipo={ev.estado_captura === "REVISAR" ? "error" : "info"}><b>{ev.estado_captura}:</b> {(ev.alertas as string[]).join("; ")}</Aviso></div>}
+      {ev.motivo_sd && <div className="mb-4"><Aviso>Pruebas sin dato (SD) · motivo: <b>{ev.motivo_sd}</b> (solo administradores; en público se ve &quot;SD&quot;).</Aviso></div>}
       <section className="tarjeta mb-6 p-4">
         <div className="mb-3 flex items-center justify-between"><h2 className="titulo text-sm">Resultado calculado</h2>
           {ev.completa ? <span className="num titulo text-xl text-marca">{Number(ev.puntuacion).toFixed(2)} <Estrellas n={ev.estrellas} /></span> : <span className="text-sm text-bajo">Incompleta: no entra al ranking</span>}</div>
@@ -36,7 +37,7 @@ export default async function Evaluacion({ params }: PageProps<"/admin/evaluacio
               <div key={p.codigo} className="flex items-center justify-between rounded-lg bg-fondo px-3 py-2 text-sm">
                 <span>{p.nombre}{p.codigo === "BENCH_PRESS" && r?.division && <span className="block text-xs text-suave">División {r.division} · referencia {r.carga_ref} lb</span>}</span>
                 <span className="text-right">
-                  <span className="num block font-semibold">{!r || r.faltante ? <span className="text-bajo">Falta</span> : r.nr ? "NR" : resultado(p.codigo, r.mejor, { carga: r.carga_mejor, reps: r.reps_mejor })}</span>
+                  <span className="num block font-semibold">{!r || r.faltante ? <span className="text-bajo">Falta</span> : r.nr ? <span title="Sin dato">SD</span> : resultado(p.codigo, r.mejor, { carga: r.carga_mejor, reps: r.reps_mejor })}</span>
                   <span className="num block text-xs text-suave">Estándar {estandar(p.codigo, r?.estandar_valor)}</span>
                   <NivelPill nivel={r?.nivel ?? null} porcentaje={r?.porcentaje} />
                 </span>

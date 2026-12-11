@@ -100,7 +100,7 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
           holo: !!ultima && logros.some((l) => l.evaluacion_id === ultima.id),
           logro: mejorLogro ? { lugar: mejorLogro.lugar, combine: `Combine ${mejorLogro.ciudad} ${new Date(mejorLogro.fecha).getFullYear()}` } : undefined, medidas: medidasLista.map((m) => ({ etiqueta: m.corta ?? m.etiqueta, valor: m.valor })),
           pruebas: ultima.resultados.sort((x, y) => (pruebas.findIndex((q) => q.codigo === x.prueba_codigo) - pruebas.findIndex((q) => q.codigo === y.prueba_codigo))).map((r) => ({
-            nombre: nombrePrueba[r.prueba_codigo], valor: r.nr ? "NR" : resultado(r.prueba_codigo, r.mejor, { carga: r.carga_mejor, reps: r.reps_mejor }),
+            nombre: nombrePrueba[r.prueba_codigo], valor: r.nr ? "SD" : resultado(r.prueba_codigo, r.mejor, { carga: r.carga_mejor, reps: r.reps_mejor }),
             porcentaje: r.porcentaje, nivel: r.nivel,
           })),
         }} />
@@ -144,7 +144,7 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
                   <div className="text-right">
                     <p className="num puntos flex items-center justify-end gap-2 whitespace-nowrap text-2xl">
                       {esPR && <SelloCasco tam={28} />}
-                      {r.nr ? <span className="text-nr">NR</span> : resultado(codigo, r.mejor, { carga: r.carga_mejor, reps: r.reps_mejor })}
+                      {r.nr ? <span className="text-nr" title="Sin dato">SD</span> : resultado(codigo, r.mejor, { carga: r.carga_mejor, reps: r.reps_mejor })}
                       {tendencia && <span className={`ml-1 text-base ${tendencia === "↑" ? "text-excelente" : tendencia === "↓" ? "text-bajo" : "text-suave"}`} title="Contra el Combine anterior">{tendencia}</span>}
                     </p>
                     <p className="num text-xs text-suave">Estándar {estandar(codigo, r.estandar_valor)}</p>

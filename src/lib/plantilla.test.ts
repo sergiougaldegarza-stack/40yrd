@@ -20,6 +20,7 @@ async function llenar() {
   // Fila 4: le faltan pruebas y tiene un 40Y sospechoso
   const f4 = [5, 6, 0, 140, 29, 8, 70, 1.7, null, 4.1, null, "NR", "NR"];
   f4.forEach((v, i) => (ws.getRow(4).getCell(9 + i).value = v));
+  ws.getRow(4).getCell(45).value = "Lesión"; // Motivo_SD (AS)
   return wb.xlsx.writeBuffer();
 }
 
@@ -40,9 +41,25 @@ describe("plantilla de captura", () => {
     const r = calcularFila(a, est);
     expect(r.completa).toBe(true);
     expect(r.pruebas.find((p) => p.codigo === "BENCH_PRESS")!.porcentaje).toBeCloseTo(41.11, 1);
-    const alb = alertasFila(b, new Set());
+    expect(b.motivo_sd).toBe("Lesión");
+    const alb = alertasFila({ ...b, motivo_sd: null }, new Set());
     expect(alb).toContain("Confirmar 40Y");
-    expect(alb.some((x) => x.startsWith("Faltan"))).toBe(true);
+    expect(alb.some((x) => x.includes("sin dato: elige el motivo"))).toBe(true);
     expect(estadoFila(alb)).toBe("REVISAR");
+  });
+
+  it("con motivo, las pruebas vacías quedan SD y la evaluación se completa", async () => {
+    const { filas } = await leerPlantilla((await llenar()) as ArrayBuffer);
+    const b = { ...filas[1], intentos: { ...filas[1].intentos, "40Y_DASH": [4.9, null] as [number, null] } };
+    const al = alertasFila(b, new Set());
+    expect(al.some((x) => x.startsWith("Aviso: ") && x.includes("SD (Lesión)"))).toBe(true);
+    expect(estadoFila(al)).not.toBe("REVISAR");
+    const est = new Map<string, { id: number; valor: number }>();
+    ["10Y_SPLIT", "40Y_DASH", "20Y_SHUTTLE", "3CONE_DRILL", "BENCH_PRESS", "VERTICAL_JUMP", "BROAD_JUMP"].forEach((k, i) => est.set(`WR|${k}`, { id: i, valor: 5 }));
+    const r = calcularFila(b, est);
+    expect(r.completa).toBe(true);
+    expect(r.pruebas.filter((p) => p.nr).length).toBeGreaterThan(0);
+    const sinMotivo = calcularFila({ ...b, motivo_sd: null }, est);
+    expect(sinMotivo.completa).toBe(false);
   });
 });

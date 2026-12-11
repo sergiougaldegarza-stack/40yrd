@@ -64,7 +64,7 @@ export default async function UnoVsUno({ searchParams }: PageProps<"/1vs1">) {
   ];
   const nombre = new Map((pa.pruebas as { codigo: string; nombre: string }[]).map((p) => [p.codigo, p.nombre]));
   const buscar = (ev: typeof ua, c: CodigoPrueba) => ev?.resultados.find((r: ResultadoPublico) => r.prueba_codigo === c);
-  const texto = (r: ResultadoPublico | undefined) => (!r ? "—" : r.nr ? "NR" : resultado(r.prueba_codigo, r.mejor, { carga: r.carga_mejor, reps: r.reps_mejor }));
+  const texto = (r: ResultadoPublico | undefined) => (!r ? "—" : r.nr ? "SD" : resultado(r.prueba_codigo, r.mejor, { carga: r.carga_mejor, reps: r.reps_mejor }));
   const pruebas: Renglon[] = PRUEBAS.map((c) => {
     const ra = buscar(ua, c), rb = buscar(ub, c);
     const va = ra && !ra.nr && ra.mejor != null ? Number(ra.mejor) : null;

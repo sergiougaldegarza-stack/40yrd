@@ -10,6 +10,7 @@ const COL = {
   estatura_pies: 9, estatura_pulg: 10, estatura_fracc: 11, peso: 12, brazo: 13, mano: 14, wingspan: 15,
   y10_1: 16, y10_2: 17, y40_1: 18, y40_2: 19, sh_1: 20, sh_2: 21, c3_1: 22, c3_2: 23, v_1: 24, v_2: 25, b_1: 26, b_2: 27,
   bc_1: 28, br_1: 29, bc_2: 30, br_2: 31, observaciones: 32,
+  motivo_sd: 45, // AS (v0.3); las plantillas anteriores no la traen
 };
 const PRIMERA_FILA = 3;
 const ULTIMA_FILA = 202;
@@ -33,6 +34,7 @@ export async function leerPlantilla(buffer: ArrayBuffer) {
   if (!ws) throw new Error("El archivo no tiene la hoja «Captura». Usa la plantilla oficial del Combine.");
   if (texto(ws.getCell(2, COL.numero_documento)) !== "Numero_Documento")
     throw new Error("La hoja «Captura» no tiene las columnas esperadas (plantilla v0.2).");
+  const conMotivo = texto(ws.getCell(2, COL.motivo_sd)) === "Motivo_SD";
   const filas: FilaCaptura[] = [];
   for (let r = PRIMERA_FILA; r <= ULTIMA_FILA; r++) {
     const row = ws.getRow(r);
@@ -68,6 +70,7 @@ export async function leerPlantilla(buffer: ArrayBuffer) {
         { carga: parseIntento(valor(cel("bc_2"))), reps: parseIntento(valor(cel("br_2"))) },
       ],
       observaciones: texto(cel("observaciones")),
+      motivo_sd: conMotivo ? texto(cel("motivo_sd")) : null,
     });
   }
   const datosCombine: Record<string, string> = {};

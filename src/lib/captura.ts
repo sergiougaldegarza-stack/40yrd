@@ -28,7 +28,12 @@ export interface FilaCaptura {
   intentos: Record<Exclude<CodigoPrueba, "BENCH_PRESS">, [Intento, Intento]>;
   bench: [BenchIntento, BenchIntento];
   observaciones: string | null;
+  /** Motivo obligatorio si alguna prueba queda sin dato (vacía o NR). Se publica solo como "SD" (Checo 2026-12-11). */
+  motivo_sd?: string | null;
 }
+
+/** Motivos de prueba sin dato (lista de la plantilla, columna Motivo_SD). */
+export const MOTIVOS_SD = ["Lesión", "Molestia o precaución médica", "Decisión del atleta o tutor", "Clima o condición de la sede", "Falla de equipo", "Otro"] as const;
 
 export type EstadoFila = "LISTO" | "LISTO CON AVISOS" | "REVISAR";
 
@@ -53,7 +58,11 @@ export function alertasFila(f: FilaCaptura, duplicados: Set<string>, confirmados
 
   const faltan = (Object.values(f.intentos) as Intento[][]).filter(sinValor).length +
     (!esNR([f.bench[0].carga, f.bench[1].carga]) && f.bench.every((b) => typeof b.reps !== "number") ? 1 : 0);
-  if (faltan > 0) al.push(`Faltan ${faltan} pruebas`);
+  const nrs = (Object.values(f.intentos) as Intento[][]).filter(esNR).length + (esNR([f.bench[0].carga, f.bench[0].reps, f.bench[1].carga, f.bench[1].reps]) ? 1 : 0);
+  if (faltan + nrs > 0) {
+    if (!f.motivo_sd) al.push(`${faltan + nrs} pruebas sin dato: elige el motivo (Motivo_SD)`);
+    else al.push(`Aviso: ${faltan + nrs} pruebas SD (${f.motivo_sd})`);
+  }
 
   const m = {
     "10Y_SPLIT": mejorTiempo(f.intentos["10Y_SPLIT"]), "40Y_DASH": mejorTiempo(f.intentos["40Y_DASH"]),
@@ -101,7 +110,10 @@ export function calcularFila(f: FilaCaptura, estandares: Map<string, { id: numbe
   const pruebas = capturasDe(f).map((c) => {
     const est = estandares.get(`${grupo}|${c.codigo}`);
     if (!est) throw new Error(`Falta el estándar de ${grupo} en ${c.codigo}`);
-    return { ...puntuarPrueba(c, est.valor, f.peso ?? undefined), estandar_id: est.id, estandar_valor: est.valor };
+    const p = puntuarPrueba(c, est.valor, f.peso ?? undefined);
+    // Con motivo capturado, la prueba vacía queda "SD" (vale 0, como NR) y la evaluación se completa.
+    const r = f.motivo_sd && p.faltante ? { ...p, faltante: false, nr: true, nivel: "NR" as const, mejor: null, porcentaje: 0 } : p;
+    return { ...r, estandar_id: est.id, estandar_valor: est.valor };
   });
   return resumirEvaluacion(pruebas);
 }

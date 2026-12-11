@@ -105,6 +105,7 @@ export async function corregirEvaluacion(_: EstadoAccion, form: FormData): Promi
     estatura_pies: n("estatura_pies"), estatura_pulg: n("estatura_pulg"), estatura_fracc: n("estatura_fracc") ?? 0,
     peso: n("peso"), brazo: n("brazo"), mano: n("mano"), wingspan: n("wingspan"),
     observaciones: String(form.get("observaciones") ?? "") || null,
+    motivo_sd: String(form.get("motivo_sd") ?? "") || null,
   });
   for (const c of Object.keys(f.intentos) as (keyof typeof f.intentos)[]) f.intentos[c] = [i(`${c}_1`), i(`${c}_2`)];
   f.bench = [{ carga: i("bench_carga_1"), reps: i("bench_reps_1") }, { carga: i("bench_carga_2"), reps: i("bench_reps_2") }];

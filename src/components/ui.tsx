@@ -26,8 +26,9 @@ export function NivelPill({ nivel, porcentaje }: { nivel: Nivel | null; porcenta
     <span
       className="num inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold"
       style={{ color: c, background: `color-mix(in srgb, ${c} 12%, transparent)` }}
+      title={nivel === "NR" ? "Sin dato" : undefined}
     >
-      {nivel}
+      {nivel === "NR" ? "SD" : nivel}
       {nivel !== "NR" && porcentaje != null && <span>· {Number(porcentaje).toFixed(0)}%</span>}
     </span>
   );

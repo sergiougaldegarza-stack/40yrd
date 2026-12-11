@@ -58,7 +58,7 @@ export async function guardarFila(sb: Admin, combineId: string, f: FilaCaptura, 
     puntuacion: resumen.puntuacion ?? null, estrellas: resumen.estrellas ?? null, num_nr: resumen.numNR ?? null,
     num_excelente: resumen.numExcelente ?? null, completa: resumen.completa, bench_hecho: resumen.benchHecho ?? null,
     levanto_225: resumen.levanto225 ?? null, estado_captura: estado, alertas, confirmados,
-    folio_atleta: f.folio ? Number(f.folio) || null : null, observaciones: f.observaciones, ...(usuarioId ? { cargada_por: usuarioId, cargada_en: new Date().toISOString() } : {}),
+    folio_atleta: f.folio ? Number(f.folio) || null : null, observaciones: f.observaciones, motivo_sd: f.motivo_sd ?? null, ...(usuarioId ? { cargada_por: usuarioId, cargada_en: new Date().toISOString() } : {}),
   };
   const { data: ev, error } = await sb.from("evaluaciones").upsert(evaluacion, { onConflict: "atleta_id,combine_id" }).select("id").single();
   if (error || !ev) return { ...base, estado: "REVISAR", alertas: [...alertas, "No se pudo guardar: " + (error?.message ?? "")] };
@@ -109,6 +109,7 @@ export async function filaDesdeEvaluacion(sb: Admin, evaluacionId: string): Prom
       intentos: { "10Y_SPLIT": par("10Y_SPLIT"), "40Y_DASH": par("40Y_DASH"), "20Y_SHUTTLE": par("20Y_SHUTTLE"), "3CONE_DRILL": par("3CONE_DRILL"), VERTICAL_JUMP: par("VERTICAL_JUMP"), BROAD_JUMP: par("BROAD_JUMP") },
       bench: [{ carga: pi(b?.bench_carga1 ?? null), reps: pi(b?.bench_reps1 ?? null) }, { carga: pi(b?.bench_carga2 ?? null), reps: pi(b?.bench_reps2 ?? null) }],
       observaciones: ev.observaciones,
+      motivo_sd: ev.motivo_sd ?? null,
     },
   };
 }
