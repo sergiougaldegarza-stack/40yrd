@@ -4,7 +4,7 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 import { Aviso, Encabezado, Estrellas } from "@/components/ui";
 import { SELECT_CONSENTIMIENTO, enLinea, tieneConsentimiento } from "@/lib/consentimiento";
 import { fecha } from "@/lib/formato";
-import { cambiarPago, enviarAPublicacion, reenviarConfirmacion, enviarDrills, publicar, publicarDrills } from "../../acciones";
+import { cambiarPago, configurarFieldRecord, enviarAPublicacion, reenviarConfirmacion, enviarDrills, publicar, publicarDrills } from "../../acciones";
 import { EstrellasDrills } from "@/components/EstrellasDrills";
 import { EnlaceEvaluacion, FormCarga, FormDrills, FormInscribir } from "./Formularios";
 
@@ -80,6 +80,24 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
             </table>
           </div>
         )}
+      </section>
+
+      <section className="tarjeta mb-6 p-5" style={{ borderTop: "3px solid var(--color-marca)" }}>
+        <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="titulo text-sm">Field Record · captura en sitio</h2>
+          {c.field_record && <span className="chip">Activo · resultados en vivo</span>}
+        </div>
+        <p className="mb-3 text-xs text-suave">Cada estación captura en su tableta (lista, Captura 1, Captura 2, Enviar) y el resultado se ve al momento en la app. Puedes corregir en Evaluaciones mientras tanto. Al Publicar se cierra y ya no se modifica nada. Las tabletas entran en <b>40yrd.mx/field</b> con el código del día.</p>
+        {c.field_record && c.field_codigo ? (
+          <div className="flex flex-wrap items-center gap-4">
+            <div><p className="text-xs text-suave">Código del día ({fecha(c.field_codigo_fecha)})</p><p className="num titulo text-4xl tracking-[0.3em] text-marca">{c.field_codigo}</p></div>
+            <form action={configurarFieldRecord}><input type="hidden" name="combine_id" value={id} /><input type="hidden" name="accion" value="codigo" /><button className="btn btn-sec">Generar código nuevo</button></form>
+            <form action={configurarFieldRecord}><input type="hidden" name="combine_id" value={id} /><input type="hidden" name="accion" value="apagar" /><button className="btn text-bajo">Apagar Field Record</button></form>
+          </div>
+        ) : (
+          <form action={configurarFieldRecord}><input type="hidden" name="combine_id" value={id} /><input type="hidden" name="accion" value="codigo" /><button className="btn btn-marca">Activar Field Record y generar código del día</button></form>
+        )}
+        <p className="mt-2 text-xs text-suave">Generar un código nuevo desconecta las tabletas con el anterior. Apagar oculta lo capturado que aún no se publica.</p>
       </section>
 
       <section className="tarjeta mb-6 p-5">

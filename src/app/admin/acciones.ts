@@ -11,6 +11,9 @@ import { parseIntento } from "@/lib/scoring";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { enviarCorreo, plantillaCorreo, urlSitio } from "@/lib/correo";
 import { enviarConfirmacionInscripcion } from "@/lib/correoConfirmacion";
+import { enviarResultadosOficiales } from "@/lib/correoResultados";
+import { nuevoCodigo } from "@/lib/fieldRecord";
+import { hoyMx } from "@/lib/fechaMx";
 import { normalizarHighlights } from "@/lib/highlights";
 
 export type EstadoAccion = { error?: string; ok?: string; filas?: ResultadoCarga[] } | undefined;
@@ -162,12 +165,9 @@ export async function publicar(form: FormData) {
     // Talent Card: guarda quién entró al TOP 25 con este Combine (registro permanente).
     const { data: nuevosTop } = await sb.rpc("registrar_top25");
     await auditar({ usuario_id: u.id, accion: "publicar", tabla: "combines", registro_id: combineId, despues: { evaluaciones: evs.length, nuevos_top25: nuevosTop ?? 0 } });
-    for (const e of evs) {
-      const a = e.atletas as unknown as { correo: string; nombre_completo: string; consentimiento_path: string | null; consentimientos: { tipo: string; revocado_en: string | null }[] | null };
-      if (!a || !tieneConsentimiento(a)) continue;
-      await enviarCorreo(a.correo, "Resultados del Combine publicados",
-        plantillaCorreo("¡Resultados publicados!", `Ya están publicados los resultados de <b>${a.nombre_completo}</b> en 40 YRD.`, { texto: "Ver perfil", url: `${urlSitio()}/atletas/${e.atleta_id}` }));
-    }
+    // Correo "Resultados Oficiales" (Checo 2026-12-14): solo a quien tiene consentimiento (perfil público).
+    const conConsentimiento = evs.filter((e) => { const a = e.atletas as unknown as Parameters<typeof tieneConsentimiento>[0] | null; return !!a && tieneConsentimiento(a); });
+    await enviarResultadosOficiales(conConsentimiento.map((e) => e.id));
   }
   revalidatePath("/", "layout");
   redirect(`/admin/combines/${combineId}?aviso=publicadas&n=${evs?.length ?? 0}`);
@@ -330,4 +330,21 @@ export async function publicarDrills(form: FormData) {
   await auditar({ usuario_id: u.id, accion: "publicar_drills", tabla: "combines", registro_id: combineId, despues: { atletas: data?.length ?? 0 } });
   revalidatePath("/", "layout");
   redirect(`/admin/combines/${combineId}?aviso=drills_publicados&n=${data?.length ?? 0}`);
+}
+
+// ------------------------------------------------------------ Field Record (captura en sitio)
+export async function configurarFieldRecord(form: FormData) {
+  const u = await requiereRol("admin_general", "admin_combine");
+  const combineId = String(form.get("combine_id"));
+  const accion = String(form.get("accion"));
+  const sb = supabaseAdmin();
+  const { data: c } = await sb.from("combines").select("admin_combine_id").eq("id", combineId).single();
+  if (u.rol === "admin_combine" && c?.admin_combine_id !== u.id) return;
+  const cambios = accion === "apagar"
+    ? { field_record: false, field_codigo: null, field_codigo_fecha: null }
+    : { field_record: true, field_codigo: nuevoCodigo(), field_codigo_fecha: hoyMx() };
+  await sb.from("combines").update(cambios).eq("id", combineId);
+  await auditar({ usuario_id: u.id, accion: accion === "apagar" ? "field_record_apagar" : "field_record_codigo", tabla: "combines", registro_id: combineId });
+  revalidatePath(`/admin/combines/${combineId}`);
+  revalidatePath("/", "layout");
 }
