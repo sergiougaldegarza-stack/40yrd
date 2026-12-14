@@ -11,6 +11,11 @@ interface Pendiente { atletaId: string; env: EnvioEstacion }
 
 const aTexto = (env: EnvioEstacion | null, i: number): Texto =>
   Object.fromEntries(Object.entries(env?.capturas?.[i] ?? {}).map(([k, v]) => [k, v == null ? "" : String(v)]));
+const sinAcentos = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const coincide = (a: AtletaLista, q: string) => {
+  const t = sinAcentos(q.trim()).replace(/^#/, "");
+  return sinAcentos(a.nombre).includes(t) || String(a.folio) === String(Number(t)) || String(a.folio).padStart(2, "0") === t;
+};
 const aValor = (s: string | undefined): Valor => {
   const t = (s ?? "").trim().toUpperCase().replace(",", ".");
   if (!t) return null;
@@ -30,6 +35,7 @@ export function Captura({ combineId, estacion, lista: inicial }: { combineId: st
   const [cola, setCola] = useState<Pendiente[]>([]);
   const [enLinea, setEnLinea] = useState(true);
   const [sd, setSd] = useState(false);
+  const [busca, setBusca] = useState("");
   const primerCampo = useRef<HTMLInputElement>(null);
   const actual = lista[sel];
 
@@ -54,7 +60,7 @@ export function Captura({ combineId, estacion, lista: inicial }: { combineId: st
   useEffect(() => { const t = setInterval(intentarCola, 8000); return () => clearInterval(t); }, [intentarCola]);
 
   const elegir = (i: number) => {
-    setSel(i); setError(null); setSd(false);
+    setSel(i); setError(null); setSd(false); setBusca("");
     const u = lista[i]?.ultimo ?? null;
     setCaps([aTexto(u, 0), aTexto(u, 1)]);
     setTimeout(() => primerCampo.current?.focus(), 50);
@@ -119,8 +125,14 @@ export function Captura({ combineId, estacion, lista: inicial }: { combineId: st
       <div className="flex min-h-0 flex-1">
         <div className="w-[38%] overflow-y-auto border-r border-borde bg-tarjeta">
           <p className="px-5 pb-2 pt-3 text-xs font-bold tracking-widest text-suave">LISTA · {hechos} de {lista.length}</p>
+          {e.codigo === "medidas" && (
+            <div className="px-4 pb-2">
+              <input value={busca} onChange={(ev) => setBusca(ev.target.value)} placeholder="🔍 Buscar nombre o folio" autoComplete="off"
+                className="campo h-12 text-lg" aria-label="Buscar atleta" />
+            </div>
+          )}
           {lista.length === 0 && <p className="px-5 text-suave">No hay inscritos pagados.</p>}
-          {lista.map((a, i) => (
+          {lista.map((a, i) => (!busca.trim() || coincide(a, busca)) && (
             <button key={a.atletaId} onClick={() => elegir(i)}
               className={`flex w-full items-center gap-3 border-b border-borde px-5 py-3 text-left text-lg ${i === sel ? "bg-marca text-fondo" : a.capturado ? "text-suave" : ""}`}>
               <span className="num w-12 font-extrabold">#{String(a.folio).padStart(2, "0")}</span>
