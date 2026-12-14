@@ -4,6 +4,9 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 import { Aviso, Avatar, Encabezado, Estrellas } from "@/components/ui";
 import { fecha } from "@/lib/formato";
 import { FormDeportivo, FormFoto, FormHighlights } from "./Formularios";
+import { InscribirCombine } from "@/components/InscribirCombine";
+import { combinesParaAtleta } from "@/lib/inscripcionEnLinea";
+import { mpConfigurado } from "@/lib/mercadoPago";
 
 export const metadata = { title: "Mi perfil" };
 
@@ -20,6 +23,7 @@ export default async function MiPerfil({ searchParams }: PageProps<"/mi-perfil">
     sb.from("posiciones").select("codigo, nombre").order("orden"),
     sb.from("v_atletas_publicos").select("id").eq("id", a.id).maybeSingle(),
   ]);
+  const abiertos = mpConfigurado() ? await combinesParaAtleta(a.id) : [];
   type Ev = { id: string; estado: string; puntuacion: number; estrellas: number; completa: boolean; combines: { nombre: string; fecha: string } };
   const publicadas = ((a.evaluaciones ?? []) as Ev[]).filter((e) => e.estado === "publicada");
   const yaTuvoCombine = (a.evaluaciones ?? []).length > 0;
@@ -46,6 +50,7 @@ export default async function MiPerfil({ searchParams }: PageProps<"/mi-perfil">
           ))}
         </section>
       </div>
+      {mpConfigurado() && <div className="mt-4"><InscribirCombine combines={abiertos} /></div>}
       <div className="mt-4"><FormHighlights url={a.highlights_url ?? null} /></div>
       <section className="mt-6">
         <h2 className="titulo mb-3 text-lg">Mis datos</h2>

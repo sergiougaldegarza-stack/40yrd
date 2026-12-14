@@ -6,6 +6,7 @@ import { preRegistrar } from "./acciones";
 import { Aviso } from "@/components/ui";
 import { edadEn } from "@/lib/validacion";
 import { CampoContrasena } from "@/components/CampoContrasena";
+import { InscribirCombine } from "@/components/InscribirCombine";
 
 type Cat = { id: number; liga_id: number; nombre: string };
 interface Props {
@@ -40,10 +41,13 @@ export function FormularioRegistro({ ligas, categorias, equipos, posiciones }: P
 
   if (estado?.ok)
     return (
-      <div className="tarjeta p-6">
-        <h2 className="titulo mb-2 text-lg text-marca">¡Pre-registro recibido!</h2>
-        <p>Enviamos un enlace a <b>{estado.correo}</b>. Ábrelo para confirmar el correo y activar la cuenta.</p>
-        <p className="mt-2 text-suave">Para entrar se usa la CURP (o el pasaporte, si es extranjero) y la contraseña que elegiste. Tu perfil se vuelve público después de tu primer Combine, con la hoja de consentimiento firmada.</p>
+      <div className="flex flex-col gap-4">
+        <div className="tarjeta p-6">
+          <h2 className="titulo mb-2 text-lg text-marca">¡Pre-registro recibido!</h2>
+          <p>Enviamos un enlace a <b>{estado.correo}</b>. Ábrelo para confirmar el correo y activar la cuenta.</p>
+          <p className="mt-2 text-suave">Para entrar se usa la CURP (o el pasaporte, si es extranjero) y la contraseña que elegiste. Tu perfil se vuelve público después de tu primer Combine, con la hoja de consentimiento firmada.</p>
+        </div>
+        {(estado.combines?.length ?? 0) > 0 && <InscribirCombine combines={estado.combines!} pase={estado.pase} titulo="Aparta tu lugar: paga tu Combine" />}
       </div>
     );
 
