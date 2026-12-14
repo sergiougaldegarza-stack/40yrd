@@ -53,13 +53,13 @@ export async function accesoField(): Promise<AccesoField | null> {
   return c ? { combineId: c.id, nombre: c.nombre, folio: c.folio, fecha: c.fecha } : null;
 }
 
-export interface AtletaLista { atletaId: string; folio: number; nombre: string; posicion: string; capturado: boolean; ultimo: EnvioEstacion | null }
+export interface AtletaLista { atletaId: string; folio: number; nombre: string; posicion: string; grupo: string | null; capturado: boolean; ultimo: EnvioEstacion | null }
 
 /** Inscritos pagados, por posición y luego folio de inscripción (Checo), con lo que ya se capturó en esa estación. */
 export async function listaEstacion(combineId: string, codigoEstacion: string): Promise<AtletaLista[]> {
   const sb = supabaseAdmin();
   const [{ data: ins }, { data: pos }, { data: caps }] = await Promise.all([
-    sb.from("inscripciones").select("folio_atleta, atleta_id, atletas(nombre_completo, posicion_principal)").eq("combine_id", combineId).eq("estado_pago", "Pagado"),
+    sb.from("inscripciones").select("folio_atleta, atleta_id, grupo, atletas(nombre_completo, posicion_principal)").eq("combine_id", combineId).eq("estado_pago", "Pagado"),
     sb.from("posiciones").select("codigo, orden"),
     sb.from("field_capturas").select("atleta_id, datos").eq("combine_id", combineId).eq("estacion", codigoEstacion).order("creado_en", { ascending: false }),
   ]);
@@ -69,7 +69,7 @@ export async function listaEstacion(combineId: string, codigoEstacion: string): 
   return (ins ?? [])
     .map((i) => {
       const a = i.atletas as unknown as { nombre_completo: string; posicion_principal: string };
-      return { atletaId: i.atleta_id, folio: i.folio_atleta, nombre: a.nombre_completo, posicion: a.posicion_principal, capturado: hechos.has(i.atleta_id), ultimo: hechos.get(i.atleta_id) ?? null };
+      return { atletaId: i.atleta_id, folio: i.folio_atleta, nombre: a.nombre_completo, posicion: a.posicion_principal, grupo: (i.grupo as string | null) ?? null, capturado: hechos.has(i.atleta_id), ultimo: hechos.get(i.atleta_id) ?? null };
     })
     .sort((x, y) => (orden.get(x.posicion) ?? 99) - (orden.get(y.posicion) ?? 99) || x.folio - y.folio);
 }
