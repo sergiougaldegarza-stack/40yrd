@@ -44,3 +44,6 @@ create policy "general lee descargas" on descargas_coach_data for select using (
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values
   ('credenciales', 'credenciales', false, 5242880, array['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
 on conflict (id) do nothing;
+
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;

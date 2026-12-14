@@ -2,7 +2,7 @@
 import { requiereRol } from "@/lib/auth";
 import { auditar } from "@/lib/auditoria";
 import { enviarCorreo, plantillaCorreo, urlSitio } from "@/lib/correo";
-import { supabaseAdmin } from "@/lib/supabase/server";
+import { supabaseAdmin, supabasePublico } from "@/lib/supabase/server";
 
 export type EstadoMensaje = { error?: string; ok?: string } | undefined;
 const LIMITE_DIARIO = 50;
@@ -19,7 +19,7 @@ export async function enviarMensaje(_: EstadoMensaje, form: FormData): Promise<E
   if (contacto && contacto.length > 200) return { error: "Los datos de contacto pueden tener hasta 200 caracteres." };
 
   const sb = supabaseAdmin();
-  const { data: pub } = await sb.from("v_atletas_publicos").select("id, nombre_completo").eq("id", atletaId).maybeSingle();
+  const { data: pub } = await supabasePublico().from("v_atletas_publicos").select("id, nombre_completo").eq("id", atletaId).maybeSingle();
   if (!pub) return { error: "Solo puedes escribir a atletas con perfil público." };
   const desde = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
   const { count } = await sb.from("mensajes_coach").select("id", { count: "exact", head: true }).eq("remitente_id", u.id).gte("creado_en", desde);

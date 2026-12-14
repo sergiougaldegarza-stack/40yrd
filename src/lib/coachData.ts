@@ -1,6 +1,6 @@
 import "server-only";
 import ExcelJS from "exceljs";
-import { supabaseAdmin } from "./supabase/server";
+import { supabaseAdmin, supabasePublico } from "./supabase/server";
 import { normalizarHighlights } from "./highlights";
 import { estatura } from "./formato";
 import { urlSitio } from "./correo";
@@ -26,7 +26,8 @@ type Calif = { drill: string; nivel: number | null };
 /** Combines con al menos una evaluación publicada de un atleta público. */
 export async function combinesConResultados() {
   const sb = supabaseAdmin();
-  const { data } = await sb.from("v_evaluaciones_publicas").select("combine_id, combine, ciudad, fecha");
+  // Las vistas públicas se leen con la llave pública (la llave secreta no tiene permiso sobre ellas).
+  const { data } = await supabasePublico().from("v_evaluaciones_publicas").select("combine_id, combine, ciudad, fecha");
   const m = new Map<string, { id: string; nombre: string; ciudad: string; fecha: string; atletas: number }>();
   for (const e of data ?? []) {
     const x = m.get(e.combine_id) ?? { id: e.combine_id, nombre: e.combine, ciudad: e.ciudad, fecha: e.fecha, atletas: 0 };
@@ -44,15 +45,16 @@ export async function excelCoachData(combineId: string): Promise<{ buffer: Array
   const sb = supabaseAdmin();
   const { data: co } = await sb.from("combines").select("id, folio, nombre, ciudad, sede, fecha").eq("id", combineId).maybeSingle();
   if (!co) return null;
-  const { data: evs } = await sb.from("v_evaluaciones_publicas").select("id, atleta_id, posicion, puntuacion, estrellas, num_nr, levanto_225").eq("combine_id", combineId);
+  const pub = supabasePublico();
+  const { data: evs } = await pub.from("v_evaluaciones_publicas").select("id, atleta_id, posicion, puntuacion, estrellas, num_nr, levanto_225").eq("combine_id", combineId);
   if (!evs?.length) return null;
   const idsAtl = evs.map((e) => e.atleta_id);
   const [{ data: atls }, { data: res }, { data: fichas }, { data: drills }, { data: hls }] = await Promise.all([
-    sb.from("v_atletas_publicos").select("id, folio_publico, nombre_completo, anio_nacimiento, pais, ciudad, posicion_secundaria, liga, categoria, equipo").in("id", idsAtl),
-    sb.from("v_resultados_publicos").select("evaluacion_id, prueba_codigo, nr, mejor, carga_mejor, reps_mejor, porcentaje, nivel").in("evaluacion_id", evs.map((e) => e.id)),
+    pub.from("v_atletas_publicos").select("id, folio_publico, nombre_completo, anio_nacimiento, pais, ciudad, posicion_secundaria, liga, categoria, equipo").in("id", idsAtl),
+    pub.from("v_resultados_publicos").select("evaluacion_id, prueba_codigo, nr, mejor, carga_mejor, reps_mejor, porcentaje, nivel").in("evaluacion_id", evs.map((e) => e.id)),
     sb.from("fichas_combine").select("atleta_id, estatura_pulg, peso_lb, brazo_pulg, mano_pulg, wingspan_pulg").eq("combine_id", combineId).in("atleta_id", idsAtl),
-    sb.from("v_drills_publicos").select("atleta_id, grupo, calificaciones, promedio, estrellas").eq("combine_id", combineId),
-    sb.from("v_highlights_publicos").select("atleta_id, highlights_url").in("atleta_id", idsAtl),
+    pub.from("v_drills_publicos").select("atleta_id, grupo, calificaciones, promedio, estrellas").eq("combine_id", combineId),
+    pub.from("v_highlights_publicos").select("atleta_id, highlights_url").in("atleta_id", idsAtl),
   ]);
   const porAtleta = <T extends { atleta_id: string }>(xs: T[] | null) => new Map((xs ?? []).map((x) => [x.atleta_id, x]));
   const A = new Map((atls ?? []).map((a) => [a.id, a]));

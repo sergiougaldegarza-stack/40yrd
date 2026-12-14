@@ -14,3 +14,6 @@ create table if not exists mensajes_coach (
 create index if not exists mensajes_coach_remitente on mensajes_coach (remitente_id, creado_en desc);
 alter table mensajes_coach enable row level security;
 create policy "general lee mensajes" on mensajes_coach for select using (es_admin_general());
+
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;

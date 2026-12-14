@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { requiereRol } from "@/lib/auth";
-import { supabaseAdmin } from "@/lib/supabase/server";
+import { supabasePublico } from "@/lib/supabase/server";
 import { Encabezado } from "@/components/ui";
 import { FormMensaje } from "./Formulario";
 
@@ -10,7 +10,7 @@ export const metadata = { title: "Escribir al atleta" };
 export default async function Mensaje({ params }: { params: Promise<{ id: string }> }) {
   await requiereRol("coach", "admin_general");
   const { id } = await params;
-  const { data: a } = await supabaseAdmin().from("v_atletas_publicos").select("id, nombre_completo, posicion_principal, equipo").eq("id", id).maybeSingle();
+  const { data: a } = await supabasePublico().from("v_atletas_publicos").select("id, nombre_completo, posicion_principal, equipo").eq("id", id).maybeSingle();
   if (!a) notFound();
   return (
     <div className="mx-auto max-w-2xl">
