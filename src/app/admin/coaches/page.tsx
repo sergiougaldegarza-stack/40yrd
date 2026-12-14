@@ -13,9 +13,10 @@ const hora = (t: string) => new Date(t).toLocaleString("es-MX", { timeZone: "Ame
 export default async function Coaches() {
   await requiereRol("admin_general");
   const sb = supabaseAdmin();
-  const [{ data: coaches }, { data: descargas }] = await Promise.all([
+  const [{ data: coaches }, { data: descargas }, { data: mensajes }] = await Promise.all([
     sb.from("coaches").select("usuario_id, nombre, correo, pais, ciudad, organizacion, puesto, credencial_path, correo_confirmado_en, creado_en, revisado_en, motivo_rechazo, usuarios(estado)").order("creado_en", { ascending: false }),
     sb.from("descargas_coach_data").select("id, rol, num_atletas, ip, creado_en, usuarios(nombre, correo_contacto), combines(folio, nombre)").order("creado_en", { ascending: false }).limit(200),
+    sb.from("mensajes_coach").select("id, texto, contacto, correo_enviado, creado_en, usuarios(nombre), atletas(nombre_completo)").order("creado_en", { ascending: false }).limit(200),
   ]);
   const lista = (coaches ?? []).map((c) => ({ ...c, estado: (c.usuarios as unknown as { estado: string } | null)?.estado ?? "pendiente" }));
   // Enlaces temporales (10 min) a las credenciales privadas
@@ -44,7 +45,7 @@ export default async function Coaches() {
 
   return (
     <>
-      <Encabezado icono="coaches" etiqueta="Solo Admin General" titulo="Coaches" subtitulo="Solicitudes de acceso, coaches aprobados y bitácora de descargas de Coach Data" />
+      <Encabezado icono="coaches" etiqueta="Solo Admin General" titulo="Coaches" subtitulo="Solicitudes de acceso, coaches aprobados, bitácora de descargas de Coach Data y mensajes" />
       <h2 className="titulo mb-3 text-lg">Solicitudes pendientes</h2>
       {pendientes.length === 0 ? <Vacio icono="coaches" titulo="Sin solicitudes pendientes" texto="Cuando un coach se registre en «Soy Coach», aparecerá aquí con su credencial." />
         : <div className="mb-8 flex flex-col gap-2">{pendientes.map((c) => <Tarjeta key={c.usuario_id} c={c} revisar />)}</div>}
@@ -76,6 +77,23 @@ export default async function Coaches() {
               })}
             </tbody>
           </table>
+        </div>
+      )}
+
+      <h2 className="titulo mb-3 mt-8 text-lg">Mensajes de Coaches a atletas</h2>
+      {(mensajes ?? []).length === 0 ? <p className="text-sm text-suave">Aún no hay mensajes.</p> : (
+        <div className="flex flex-col gap-2">
+          {(mensajes ?? []).map((m) => {
+            const de = m.usuarios as unknown as { nombre: string } | null;
+            const para = m.atletas as unknown as { nombre_completo: string } | null;
+            return (
+              <details key={m.id} className="tarjeta p-3 text-sm">
+                <summary className="cursor-pointer"><span className="num text-suave">{hora(m.creado_en)}</span> · <b>{de?.nombre}</b> → {para?.nombre_completo}{m.correo_enviado ? "" : <span className="text-bajo"> · correo no enviado</span>}</summary>
+                <p className="mt-2 whitespace-pre-wrap text-suave">{m.texto}</p>
+                {m.contacto && <p className="mt-1 text-xs text-suave">Contacto: {m.contacto}</p>}
+              </details>
+            );
+          })}
         </div>
       )}
     </>

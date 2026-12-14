@@ -10,6 +10,8 @@ import { TalentCard } from "@/components/TalentCard";
 import { PastillaCasco, SelloCasco } from "@/components/CascoDorado";
 import { FilaInsignias, GoldStandard } from "@/components/Insignias";
 import { BotonHighlights } from "@/components/Highlights";
+import { BotonEscribir } from "@/components/BotonEscribir";
+import { Suspense } from "react";
 import { Evolucion, type SerieEvolucion } from "@/components/Evolucion";
 import { estandar, estatura, fecha, fotoUrl, resultado } from "@/lib/formato";
 import { AREA_DE, PRUEBAS_TIEMPO, type CodigoPrueba } from "@/lib/scoring";
@@ -77,6 +79,7 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
               <span className="font-semibold uppercase tracking-wide">{a.equipo ?? "Sin equipo"}</span>
               <span className="text-suave">· Nac. {a.anio_nacimiento}</span>
               {highlights && <BotonHighlights url={highlights} />}
+              <Suspense fallback={null}><BotonEscribir atletaId={a.id} /></Suspense>
             </div>
             {cascos > 0 && (
               <div className="mt-3 flex flex-wrap items-center justify-center gap-2 lg:justify-start">
