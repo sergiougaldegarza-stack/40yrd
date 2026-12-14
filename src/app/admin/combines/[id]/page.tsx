@@ -7,6 +7,7 @@ import { fecha } from "@/lib/formato";
 import { cambiarPago, enviarAPublicacion, reenviarConfirmacion, enviarDrills, publicar, publicarDrills } from "../../acciones";
 import { EstrellasDrills } from "@/components/EstrellasDrills";
 import { FormFieldRecord } from "./FormFieldRecord";
+import { EditorGrupos } from "./EditorGrupos";
 import { sugerirClave } from "@/lib/fieldRecord";
 import { EnlaceEvaluacion, FormCarga, FormDrills, FormInscribir } from "./Formularios";
 
@@ -21,10 +22,11 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
   const { data: c } = await sb.from("combines").select("*").eq("id", id).maybeSingle();
   if (!c) notFound();
   if (u.rol === "admin_combine" && c.admin_combine_id !== u.id) notFound();
-  const [{ data: ins }, { data: evs }, { data: drs }] = await Promise.all([
-    sb.from("inscripciones").select(`id, folio_atleta, estado_pago, confirmacion_enviada_en, atletas(nombre_completo, numero_documento, posicion_principal, consentimiento_path, ${SELECT_CONSENTIMIENTO})`).eq("combine_id", id).order("folio_atleta"),
+  const [{ data: ins }, { data: evs }, { data: drs }, { data: pos }] = await Promise.all([
+    sb.from("inscripciones").select(`id, folio_atleta, estado_pago, grupo, confirmacion_enviada_en, atletas(nombre_completo, numero_documento, posicion_principal, consentimiento_path, ${SELECT_CONSENTIMIENTO})`).eq("combine_id", id).order("folio_atleta"),
     sb.from("evaluaciones").select(`id, estado, estado_captura, alertas, puntuacion, estrellas, completa, folio_atleta, atletas(nombre_completo, consentimiento_path, ${SELECT_CONSENTIMIENTO})`).eq("combine_id", id).order("folio_atleta"),
     sb.from("drills_evaluaciones").select("id, folio_atleta, grupo, drills_total, drills_marcados, promedio, estrellas, estado, atletas(nombre_completo)").eq("combine_id", id).order("folio_atleta"),
+    sb.from("posiciones").select("codigo").order("orden"),
   ]);
   const drills = drs ?? [];
   const drillsBorrador = drills.filter((d) => d.estado === "borrador").length;
@@ -91,6 +93,13 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
         </div>
         <p className="mb-3 text-xs text-suave">Tú entras con <b>Abrir Field Record</b>. El staff entra en las tabletas en <b>40yrd.mx/field</b> con la clave del día, sin usuario. Cada captura se ve al momento en el perfil del atleta; al Publicar se cierra. Cambiar la clave desconecta las tabletas.</p>
         <FormFieldRecord combineId={id} activo={!!c.field_record && !!c.field_codigo} clave={c.field_codigo} sugerida={sugerirClave(c.ciudad)} />
+        <h3 className="titulo mb-1 mt-6 text-sm">Grupos de rotación · pruebas físicas</h3>
+        <p className="mb-3 text-xs text-suave">Los grupos se arman con la regla de quién va con quién; puedes ajustarlos. Cada estación verá estos grupos arriba de su lista.</p>
+        <EditorGrupos combineId={id} ordenPos={(pos ?? []).map((p) => p.codigo)} guardada={c.field_grupos ?? null}
+          atletas={(ins ?? []).filter((i) => i.estado_pago === "Pagado").map((i) => {
+            const a = i.atletas as unknown as At;
+            return { inscripcionId: i.id, folio: i.folio_atleta, nombre: a.nombre_completo, posicion: a.posicion_principal ?? "", grupo: i.grupo ?? null };
+          })} />
       </section>
 
       <section className="tarjeta mb-6 p-5">

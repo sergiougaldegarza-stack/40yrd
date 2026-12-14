@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { ordenarGrupos, posCorta, SIN_GRUPO } from "@/lib/fieldGrupos";
 import { estacion as buscar, revisarEnvio, type CodigoEstacion, type EnvioEstacion, type Valor } from "@/lib/fieldEstaciones";
 import { MOTIVOS_SD } from "@/lib/captura";
 import type { AtletaLista } from "@/lib/fieldRecord";
@@ -36,6 +37,24 @@ export function Captura({ combineId, estacion, lista: inicial }: { combineId: st
   const [enLinea, setEnLinea] = useState(true);
   const [sd, setSd] = useState(false);
   const [busca, setBusca] = useState("");
+  // Grupos de rotación: Medidas ve a todos; las demás estaciones recuerdan el grupo elegido en la tableta.
+  const grupos = ordenarGrupos(inicial.map((a) => a.grupo ?? SIN_GRUPO));
+  const hayGrupos = grupos.some((g) => g !== SIN_GRUPO);
+  const claveGrupo = `fr-grupo-${combineId}-${estacion}`;
+  const [grupo, setGrupo] = useState("Todos");
+  useEffect(() => {
+    if (!hayGrupos || estacion === "medidas") return;
+    const t = setTimeout(() => {
+      const g = localStorage.getItem(claveGrupo);
+      const elegido = g && grupos.includes(g) ? g : grupos[0];
+      setGrupo(elegido);
+      const i = inicial.findIndex((a) => (a.grupo ?? SIN_GRUPO) === elegido && !a.capturado);
+      if (i >= 0) { setSel(i); setCaps([aTexto(inicial[i].ultimo, 0), aTexto(inicial[i].ultimo, 1)]); }
+    }, 0);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const enGrupo = (a: AtletaLista) => grupo === "Todos" || (a.grupo ?? SIN_GRUPO) === grupo;
   const primerCampo = useRef<HTMLInputElement>(null);
   const actual = lista[sel];
 
@@ -75,8 +94,8 @@ export function Captura({ combineId, estacion, lista: inicial }: { combineId: st
     // Se marca al momento y se pasa al siguiente sin esperar a la red.
     const nueva = lista.map((a, i) => (i === sel ? { ...a, capturado: true, ultimo: env } : a));
     setLista(nueva);
-    const sig = nueva.findIndex((a, i) => i > sel && !a.capturado);
-    const destino = sig >= 0 ? sig : Math.min(sel + 1, nueva.length - 1);
+    const sig = nueva.findIndex((a, i) => i > sel && !a.capturado && enGrupo(a));
+    const destino = sig >= 0 ? sig : sel;
     setSel(destino); setSd(false);
     setCaps([aTexto(nueva[destino]?.ultimo ?? null, 0), aTexto(nueva[destino]?.ultimo ?? null, 1)]);
     try {
@@ -93,7 +112,14 @@ export function Captura({ combineId, estacion, lista: inicial }: { combineId: st
     }
   };
 
-  const hechos = lista.filter((a) => a.capturado).length;
+  const visibles = lista.filter(enGrupo);
+  const hechos = visibles.filter((a) => a.capturado).length;
+  const cambiarGrupo = (g: string) => {
+    setGrupo(g);
+    if (estacion !== "medidas") localStorage.setItem(claveGrupo, g);
+    const i = lista.findIndex((a) => (g === "Todos" || (a.grupo ?? SIN_GRUPO) === g) && !a.capturado);
+    if (i >= 0) elegir(i);
+  };
   const campo = (i: number, k: (typeof e.campos)[number], primero: boolean) => (
     <div key={`${i}-${k.clave}`} className="flex flex-1 items-center gap-2">
       <input
@@ -124,7 +150,20 @@ export function Captura({ combineId, estacion, lista: inicial }: { combineId: st
       </div>
       <div className="flex min-h-0 flex-1">
         <div className="w-[38%] overflow-y-auto border-r border-borde bg-tarjeta">
-          <p className="px-5 pb-2 pt-3 text-xs font-bold tracking-widest text-suave">LISTA · {hechos} de {lista.length}</p>
+          <p className="px-5 pb-2 pt-3 text-xs font-bold tracking-widest text-suave">LISTA{grupo !== "Todos" ? ` · ${grupo}` : ""} · {hechos} de {visibles.length}</p>
+          {hayGrupos && (
+            <div className="flex flex-wrap gap-2 px-4 pb-3">
+              {[...grupos, "Todos"].map((g) => {
+                const n = g === "Todos" ? lista.length : lista.filter((a) => (a.grupo ?? SIN_GRUPO) === g).length;
+                return (
+                  <button key={g} onClick={() => cambiarGrupo(g)}
+                    className={`rounded-lg px-3 py-2 text-sm font-bold ${grupo === g ? "bg-marca text-fondo" : "border border-borde text-suave"}`}>
+                    {g} <span className="num opacity-70">{n}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
           {e.codigo === "medidas" && (
             <div className="px-4 pb-2">
               <input value={busca} onChange={(ev) => setBusca(ev.target.value)} placeholder="🔍 Buscar nombre o folio" autoComplete="off"
@@ -132,12 +171,12 @@ export function Captura({ combineId, estacion, lista: inicial }: { combineId: st
             </div>
           )}
           {lista.length === 0 && <p className="px-5 text-suave">No hay inscritos pagados.</p>}
-          {lista.map((a, i) => (!busca.trim() || coincide(a, busca)) && (
+          {lista.map((a, i) => enGrupo(a) && (!busca.trim() || coincide(a, busca)) && (
             <button key={a.atletaId} onClick={() => elegir(i)}
               className={`flex w-full items-center gap-3 border-b border-borde px-5 py-3 text-left text-lg ${i === sel ? "bg-marca text-fondo" : a.capturado ? "text-suave" : ""}`}>
               <span className="num w-12 font-extrabold">#{String(a.folio).padStart(2, "0")}</span>
               <span className="flex-1 truncate font-semibold">{a.nombre}</span>
-              <span className="text-xs font-bold">{a.posicion.replace("OL_", "OL ")}</span>
+              <span className="text-xs font-bold">{posCorta(a.posicion)}</span>
               <span className="w-6 text-right font-black">{i === sel ? "▶" : a.capturado ? "✓" : ""}</span>
             </button>
           ))}
