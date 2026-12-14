@@ -5,6 +5,7 @@ import { auditar } from "@/lib/auditoria";
 import { enviarCorreo, plantillaCorreo, urlSitio } from "@/lib/correo";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { esquemaPreregistro } from "@/lib/validacion";
+import { normalizarHighlights } from "@/lib/highlights";
 
 export type EstadoRegistro = { errores?: Record<string, string>; error?: string; ok?: boolean; correo?: string } | undefined;
 
@@ -22,6 +23,9 @@ export async function preRegistrar(_: EstadoRegistro, form: FormData): Promise<E
     return { errores };
   }
   const d = r.data;
+  // Highlights opcional: nunca frena el registro si va vacío (Checo 2026-12-14)
+  const hl = normalizarHighlights(d.highlights_url);
+  if ("error" in hl) return { errores: { highlights_url: hl.error } };
   const admin = supabaseAdmin();
 
   const { data: existe } = await admin.from("atletas").select("id").eq("numero_documento", d.numero_documento).maybeSingle();
@@ -52,6 +56,7 @@ export async function preRegistrar(_: EstadoRegistro, form: FormData): Promise<E
     fecha_nacimiento: d.fecha_nacimiento,
     pais: d.pais,
     ciudad: d.ciudad ?? null,
+    highlights_url: hl.url,
     liga_id: d.liga_id,
     categoria_id: d.categoria_id ?? null,
     equipo_id,

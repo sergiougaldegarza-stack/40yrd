@@ -1,6 +1,7 @@
 "use client";
 import { startTransition, useActionState, useState } from "react";
-import { actualizarDeportivo, subirFoto } from "./acciones";
+import { actualizarDeportivo, guardarHighlights, subirFoto } from "./acciones";
+import { IconoCamara } from "@/components/Highlights";
 import { Aviso } from "@/components/ui";
 
 type Cat = { id: number; liga_id: number; nombre: string };
@@ -43,6 +44,27 @@ export function FormDeportivo({ a, ligas, categorias, equipos, posiciones, bloqu
       {estado?.error && <div className="md:col-span-2"><Aviso tipo="error">{estado.error}</Aviso></div>}
       {estado?.ok && <div className="md:col-span-2"><Aviso tipo="ok">{estado.ok}</Aviso></div>}
       <button className="btn btn-marca md:col-span-2" disabled={pendiente}>Guardar cambios</button>
+    </form>
+  );
+}
+
+export function FormHighlights({ url }: { url: string | null }) {
+  const [estado, accion, pendiente] = useActionState(guardarHighlights, undefined);
+  return (
+    <form action={accion} className="tarjeta flex flex-col gap-3 p-5">
+      <div className="flex items-center gap-2">
+        <span className={url ? "" : "text-suave"}><IconoCamara tam={26} activo={!!url} /></span>
+        <h2 className="titulo text-sm">{url ? "Mis highlights" : "Agregar highlights"}</h2>
+      </div>
+      <p className="text-xs text-suave">Un solo link a donde tienes tus videos: YouTube, Hudl, Instagram, TikTok, Google Drive o Vimeo. Solo guardamos el link. Actualízalo cada temporada.</p>
+      <input name="highlights_url" type="text" inputMode="url" autoComplete="url" defaultValue={url ?? ""} key={url ?? ""} placeholder="https://…" maxLength={500} className="campo" />
+      <div className="flex flex-wrap gap-2">
+        <button className="btn btn-marca" disabled={pendiente}>{pendiente ? "Guardando…" : "Guardar link"}</button>
+        {url && <a href={url} target="_blank" rel="noopener noreferrer" className="btn btn-sec">Probar link</a>}
+        {url && <button name="quitar" value="1" className="btn btn-sec" disabled={pendiente}>Quitar</button>}
+      </div>
+      {estado?.error && <Aviso tipo="error">{estado.error}</Aviso>}
+      {estado?.ok && <Aviso tipo="ok">{estado.ok}</Aviso>}
     </form>
   );
 }

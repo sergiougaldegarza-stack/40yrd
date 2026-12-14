@@ -7,6 +7,7 @@ import { Avatar, Encabezado, Estrellas } from "@/components/ui";
 import { estatura, fecha } from "@/lib/formato";
 import { cambiarActivo } from "../../acciones";
 import { FormConsentimiento } from "./FormConsentimiento";
+import { FormHighlightsAdmin } from "./FormHighlightsAdmin";
 
 export default async function DetalleAtleta({ params }: PageProps<"/admin/atletas/[id]">) {
   const u = await requiereRol("admin_general", "admin_combine");
@@ -64,6 +65,12 @@ export default async function DetalleAtleta({ params }: PageProps<"/admin/atleta
               <span>{nom(e.combines)} · {e.estado}</span><span className="num">{e.completa ? <>{Number(e.puntuacion).toFixed(1)} <Estrellas n={e.estrellas} tam="text-xs" /></> : "incompleta"}</span>
             </Link>
           ))}
+        </section>
+        <section className="tarjeta p-5 md:col-span-2">
+          <h2 className="titulo mb-2 text-sm">Highlights</h2>
+          {general ? <FormHighlightsAdmin atletaId={id} url={a.highlights_url ?? null} /> : (
+            <p className="text-sm">{a.highlights_url ? <a className="underline" href={a.highlights_url} target="_blank" rel="noopener noreferrer">{a.highlights_url}</a> : <span className="text-suave">Sin link de highlights.</span>}</p>
+          )}
         </section>
       </div>
       {u.rol === "admin_general" && (

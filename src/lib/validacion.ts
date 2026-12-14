@@ -22,6 +22,7 @@ export const esquemaPreregistro = z
     fecha_nacimiento: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha no válida"),
     pais: z.string().trim().length(2).toUpperCase(),
     ciudad: opcional,
+    highlights_url: opcional,
     liga_id: z.coerce.number().int().positive("Elige tu liga"),
     categoria_id: z.coerce.number({ message: "Elige tu categoría" }).int().positive("Elige tu categoría"),
     equipo_id: opcional,

@@ -11,6 +11,7 @@ import { parseIntento } from "@/lib/scoring";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { enviarCorreo, plantillaCorreo, urlSitio } from "@/lib/correo";
 import { enviarConfirmacionInscripcion } from "@/lib/correoConfirmacion";
+import { normalizarHighlights } from "@/lib/highlights";
 
 export type EstadoAccion = { error?: string; ok?: string; filas?: ResultadoCarga[] } | undefined;
 
@@ -198,6 +199,20 @@ export async function cambiarActivo(form: FormData) {
   if (a?.usuario_id) await sb.from("usuarios").update({ estado: activo ? "activo" : "desactivado" }).eq("id", a.usuario_id);
   await auditar({ usuario_id: u.id, accion: activo ? "reactivar_atleta" : "desactivar_atleta", tabla: "atletas", registro_id: id, motivo: String(form.get("motivo") ?? "") });
   revalidatePath(`/admin/atletas/${id}`);
+}
+
+/** Highlights: el Admin General puede cambiar o quitar el link (por ejemplo, uno inapropiado). */
+export async function guardarHighlightsAdmin(_: EstadoAccion, form: FormData): Promise<EstadoAccion> {
+  const u = await requiereRol("admin_general");
+  const id = String(form.get("atleta_id"));
+  const hl = form.get("quitar") ? { url: null } : normalizarHighlights(form.get("highlights_url"));
+  if ("error" in hl) return { error: hl.error };
+  const { error } = await supabaseAdmin().from("atletas").update({ highlights_url: hl.url }).eq("id", id);
+  if (error) return { error: "No se pudo guardar el link." };
+  await auditar({ usuario_id: u.id, accion: hl.url ? "guardar_highlights" : "quitar_highlights", tabla: "atletas", registro_id: id });
+  revalidatePath(`/admin/atletas/${id}`);
+  revalidatePath(`/atletas/${id}`);
+  return { ok: hl.url ? "Link guardado." : "Link quitado." };
 }
 
 export async function aprobarEquipo(form: FormData) {

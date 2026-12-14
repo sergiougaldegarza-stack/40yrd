@@ -6,6 +6,7 @@ import { POSICIONES } from "@/lib/scoring";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { recalcularAtleta } from "@/lib/evaluaciones";
 import { validarLigaEquipo } from "@/lib/ligas";
+import { normalizarHighlights } from "@/lib/highlights";
 
 export type Estado = { error?: string; ok?: string } | undefined;
 
@@ -74,4 +75,18 @@ export async function subirFoto(_: Estado, form: FormData): Promise<Estado> {
   await auditar({ usuario_id: u.id, accion: "cambiar_foto", tabla: "atletas", registro_id: a.id });
   revalidatePath("/", "layout");
   return { ok: "Foto actualizada." };
+}
+
+/** Un solo link de highlights; el atleta (o su tutor) lo agrega, cambia o quita cuando quiera. */
+export async function guardarHighlights(_: Estado, form: FormData): Promise<Estado> {
+  const u = await requiereRol("atleta");
+  const a = await miAtleta(u.id);
+  if (!a) return { error: "No encontramos tu perfil." };
+  const hl = form.get("quitar") ? { url: null } : normalizarHighlights(form.get("highlights_url"));
+  if ("error" in hl) return { error: hl.error };
+  const { error } = await supabaseAdmin().from("atletas").update({ highlights_url: hl.url }).eq("id", a.id);
+  if (error) return { error: "No se pudo guardar el link." };
+  await auditar({ usuario_id: u.id, accion: hl.url ? "guardar_highlights" : "quitar_highlights", tabla: "atletas", registro_id: a.id });
+  revalidatePath("/", "layout");
+  return { ok: hl.url ? "Link de highlights guardado." : "Link de highlights quitado." };
 }

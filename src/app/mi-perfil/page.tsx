@@ -3,7 +3,7 @@ import { requiereRol } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { Aviso, Avatar, Encabezado, Estrellas } from "@/components/ui";
 import { fecha } from "@/lib/formato";
-import { FormDeportivo, FormFoto } from "./Formularios";
+import { FormDeportivo, FormFoto, FormHighlights } from "./Formularios";
 
 export const metadata = { title: "Mi perfil" };
 
@@ -46,6 +46,7 @@ export default async function MiPerfil({ searchParams }: PageProps<"/mi-perfil">
           ))}
         </section>
       </div>
+      <div className="mt-4"><FormHighlights url={a.highlights_url ?? null} /></div>
       <section className="mt-6">
         <h2 className="titulo mb-3 text-lg">Mis datos</h2>
         <FormDeportivo a={a} ligas={ligas ?? []} categorias={categorias ?? []} equipos={equipos ?? []} posiciones={posiciones ?? []} bloqueado={yaTuvoCombine} />
