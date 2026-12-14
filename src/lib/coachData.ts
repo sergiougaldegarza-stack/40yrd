@@ -27,7 +27,7 @@ type Calif = { drill: string; nivel: number | null };
 export async function combinesConResultados() {
   const sb = supabaseAdmin();
   // Las vistas públicas se leen con la llave pública (la llave secreta no tiene permiso sobre ellas).
-  const { data } = await supabasePublico().from("v_evaluaciones_publicas").select("combine_id, combine, ciudad, fecha");
+  const { data } = await supabasePublico().from("v_evaluaciones_publicas").select("combine_id, combine, ciudad, fecha").eq("oficial", true);
   const m = new Map<string, { id: string; nombre: string; ciudad: string; fecha: string; atletas: number }>();
   for (const e of data ?? []) {
     const x = m.get(e.combine_id) ?? { id: e.combine_id, nombre: e.combine, ciudad: e.ciudad, fecha: e.fecha, atletas: 0 };
@@ -46,7 +46,7 @@ export async function excelCoachData(combineId: string): Promise<{ buffer: Array
   const { data: co } = await sb.from("combines").select("id, folio, nombre, ciudad, sede, fecha").eq("id", combineId).maybeSingle();
   if (!co) return null;
   const pub = supabasePublico();
-  const { data: evs } = await pub.from("v_evaluaciones_publicas").select("id, atleta_id, posicion, puntuacion, estrellas, num_nr, levanto_225").eq("combine_id", combineId);
+  const { data: evs } = await pub.from("v_evaluaciones_publicas").select("id, atleta_id, posicion, puntuacion, estrellas, num_nr, levanto_225").eq("combine_id", combineId).eq("oficial", true);
   if (!evs?.length) return null;
   const idsAtl = evs.map((e) => e.atleta_id);
   const [{ data: atls }, { data: res }, { data: fichas }, { data: drills }, { data: hls }] = await Promise.all([

@@ -23,6 +23,8 @@ export interface ResultadoPublico {
   porcentaje: number | null; nivel: Nivel | null; estandar_superado: boolean;
 }
 export interface EvaluacionPublica {
+  /** false = capturada en vivo con Field Record, aún sin Publicar. */
+  oficial?: boolean;
   id: string; combine: string; ciudad: string; fecha: string; posicion: string;
   puntuacion: number; estrellas: number; num_nr: number; completa: boolean; levanto_225?: boolean;
   resultados: ResultadoPublico[];
