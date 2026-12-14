@@ -28,6 +28,8 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
   const gold = insignias.length >= 5;
   const ultima = evaluaciones[0];
   const anterior = evaluaciones[1];
+  // Talent Card: solo con Resultados Oficiales (después de Publicar y de actualizar el TOP 25).
+  const tc = evaluaciones.find((e) => e.oficial !== false);
   // Talent Card: holográfica si ESA evaluación entró al TOP 25 (queda para siempre); el reverso muestra su mejor logro.
   const mejorLogro = logros[0];
   const pr = recordsPersonales(evaluaciones);
@@ -95,8 +97,8 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
             <div className="flex shrink-0 items-center gap-4 rounded-xl border border-marca/40 bg-fondo/70 px-5 py-3">
               {lugar && <Medalla lugar={lugar} tam="lg" />}
               <div className="text-center">
-                <p className="num puntos text-5xl leading-none text-marca">{Number(ultima.puntuacion).toFixed(1)}</p>
-                <Estrellas n={ultima.estrellas} tam="text-lg" />
+                <p className="num puntos text-5xl leading-none text-marca">{ultima.completa && ultima.puntuacion != null ? Number(ultima.puntuacion).toFixed(1) : "—"}</p>
+                {ultima.completa && <Estrellas n={ultima.estrellas} tam="text-lg" />}
                 {lugar && <p className="text-[11px] font-bold uppercase tracking-wider text-suave">Lugar {lugar} general</p>}
               </div>
             </div>
@@ -104,14 +106,14 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
         </div>
       </section>
 
-      {ultima && (
+      {tc && (
         <TalentCard d={{
           nombre: a.nombre_completo, foto: fotoUrl(a.foto_path), posicion: a.posicion_principal, equipo: a.equipo, liga: a.liga,
-          categoria: a.categoria, combine: ultima.combine, ciudad: ultima.ciudad, anio: new Date(ultima.fecha).getFullYear(),
-          puntuacion: Number(ultima.puntuacion), estrellas: ultima.estrellas, lugar, ruta: `/atletas/${id}`,
-          holo: !!ultima && logros.some((l) => l.evaluacion_id === ultima.id), insignias,
+          categoria: a.categoria, combine: tc.combine, ciudad: tc.ciudad, anio: new Date(tc.fecha).getFullYear(),
+          puntuacion: Number(tc.puntuacion), estrellas: tc.estrellas, lugar, ruta: `/atletas/${id}`,
+          holo: !!tc && logros.some((l) => l.evaluacion_id === tc.id), insignias,
           logro: mejorLogro ? { lugar: mejorLogro.lugar, combine: `Combine ${mejorLogro.ciudad} ${new Date(mejorLogro.fecha).getFullYear()}` } : undefined, medidas: medidasLista.map((m) => ({ etiqueta: m.corta ?? m.etiqueta, valor: m.valor })),
-          pruebas: ultima.resultados.sort((x, y) => (pruebas.findIndex((q) => q.codigo === x.prueba_codigo) - pruebas.findIndex((q) => q.codigo === y.prueba_codigo))).map((r) => ({
+          pruebas: tc.resultados.sort((x, y) => (pruebas.findIndex((q) => q.codigo === x.prueba_codigo) - pruebas.findIndex((q) => q.codigo === y.prueba_codigo))).map((r) => ({
             nombre: nombrePrueba[r.prueba_codigo], valor: r.nr ? "SD" : resultado(r.prueba_codigo, r.mejor, { carga: r.carga_mejor, reps: r.reps_mejor }),
             porcentaje: r.porcentaje, nivel: r.nivel,
           })),

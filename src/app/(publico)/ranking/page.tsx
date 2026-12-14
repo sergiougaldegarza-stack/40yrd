@@ -29,7 +29,7 @@ export default async function RankingPorPrueba({ searchParams }: PageProps<"/ran
   ]);
   const ats = atletas ?? [];
   const { data: evs } = ats.length
-    ? await sb.from("v_evaluaciones_publicas").select("id, atleta_id, combine, ciudad, fecha").in("atleta_id", ats.map((a) => a.id))
+    ? await sb.from("v_evaluaciones_publicas").select("id, atleta_id, combine, ciudad, fecha").eq("oficial", true).in("atleta_id", ats.map((a) => a.id))
     : { data: [] as { id: string; atleta_id: string; combine: string; ciudad: string; fecha: string }[] };
   const { data: res } = evs?.length
     ? await sb.from("v_resultados_publicos").select("evaluacion_id, mejor, carga_mejor, reps_mejor, nivel").eq("prueba_codigo", prueba).eq("nr", false).not("mejor", "is", null).in("evaluacion_id", evs.map((e) => e.id))
