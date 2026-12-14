@@ -36,6 +36,23 @@ export function htmlGrupos(d: DatosGrupos, para: FilaGrupo, sitio = urlSitio()) 
    <td style="padding:16px 18px"><div style="font-size:10px;letter-spacing:.16em;color:#94a3b8">FOLIO DE INSCRIPCIÓN</div><div style="font-size:30px;font-weight:900;font-style:italic;color:#f8fafc">#${String(para.folio).padStart(2, "0")}</div><div style="font-size:14px;color:#cbd5e1">${esc(para.nombre)}</div></td>
    <td style="padding:16px 18px;text-align:right;vertical-align:middle"><div style="font-size:10px;letter-spacing:.16em;color:#94a3b8">TU GRUPO</div><div style="font-size:40px;font-weight:900;font-style:italic;color:#00c795;line-height:1.1">${esc(para.grupo === SIN_GRUPO ? "—" : para.grupo)}</div></td>
  </tr></table></td></tr>
+ <tr><td style="padding:0 32px 8px">
+  <div style="font-size:12px;letter-spacing:.16em;color:#00c795;font-weight:800">💡 PREPÁRATE PARA TU MEJOR MARCA</div>
+  <ul style="margin:10px 0 0;padding-left:20px;color:#e2e8f0;font-size:14px;line-height:1.6">
+   <li>Tu desempeño empieza la noche anterior: duerme bien.</li>
+   <li>Mantente hidratado desde un día antes.</li>
+   <li>Come bien para rendir al máximo.</li>
+   <li>El día de las pruebas no estrenes alimentos, suplementos ni bebidas.</li>
+   <li>Tu posición importa, <b style="color:#00c795">pero lo más importante es que lo disfrutes.</b></li>
+  </ul>
+ </td></tr>
+ <tr><td style="padding:12px 32px 22px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #334155;border-radius:12px;overflow:hidden;font-size:13px;line-height:1.5;color:#e2e8f0">
+  <tr><td colspan="2" style="padding:10px 14px;background:#1e293b;font-weight:800;letter-spacing:.12em;font-size:11px;color:#94a3b8">ALIMENTACIÓN E HIDRATACIÓN</td></tr>
+  <tr><td style="padding:9px 14px;border-top:1px solid #334155;width:120px;font-weight:800;color:#f8fafc">🌙 Cena</td><td style="padding:9px 14px;border-top:1px solid #334155">Cena en familia con carbohidratos y proteína. Hidrátate como siempre y descansa.</td></tr>
+  <tr><td style="padding:9px 14px;border-top:1px solid #334155;font-weight:800;color:#f8fafc">🍳 Desayuno<br><span style="font-weight:400;color:#94a3b8;font-size:11px">2 a 4 h antes</span></td><td style="padding:9px 14px;border-top:1px solid #334155">Lo más parecido a tu desayuno de siempre: yogurt con granola, fruta y miel; bagel con huevo y fruta; o avena con fruta, nueces y miel.</td></tr>
+  <tr><td style="padding:9px 14px;border-top:1px solid #334155;font-weight:800;color:#f8fafc">⏱ 30 min antes<br><span style="font-weight:400;color:#94a3b8;font-size:11px">si lo necesitas</span></td><td style="padding:9px 14px;border-top:1px solid #334155">Plátano, galletas de arroz con mermelada o una barra de cereal.</td></tr>
+  <tr><td style="padding:9px 14px;border-top:1px solid #334155;font-weight:800;color:#f8fafc">🏈 Durante</td><td style="padding:9px 14px;border-top:1px solid #334155">En pausas largas: fruta, un sándwich chico o una barra. Bebida deportiva o electrolitos si sudas mucho o hace calor. Entre pruebas, no te desgastes de más.</td></tr>
+ </table></td></tr>
  <tr><td style="padding:22px 32px 26px;border-top:1px solid #1f2a44">
    <p style="margin:0;color:#94a3b8;font-size:12px;line-height:1.6">Dudas: <a href="mailto:contacto@40yrd.mx" style="color:#00c795">contacto@40yrd.mx</a>.<br>Recibes este correo porque estás inscrito en un Combine de 40 YRD. Este buzón no recibe respuestas.</p>
  </td></tr>
