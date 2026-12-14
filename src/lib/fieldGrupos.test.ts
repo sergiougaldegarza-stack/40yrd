@@ -23,7 +23,22 @@ describe("grupos de rotación", () => {
     const g = sugerirGrupos(c, 4);
     const t = totalesPorGrupo(g, c);
     expect(t.reduce((a, b) => a + b, 0)).toBe(44);
-    expect(Math.max(...t) - Math.min(...t)).toBeLessThanOrEqual(3);
     expect(g.flatMap((x) => x.posiciones).sort()).toEqual(Object.keys(c).sort());
+  });
+  it("los linieros van juntos", () => {
+    const c = { QB: 2, RB: 5, WR: 7, CB: 4, S: 2, OL_TACKLE: 3, OL_GUARD: 2, OL_CENTER: 1, DT: 2, DE: 2 };
+    for (const n of [2, 3, 4]) {
+      const g = sugerirGrupos(c, n);
+      const conLinea = g.filter((x) => x.posiciones.some((p) => ["OL_TACKLE", "OL_GUARD", "OL_CENTER", "DT", "DE"].includes(p)));
+      expect(conLinea.length).toBe(1);
+      expect(conLinea[0].posiciones).toEqual(expect.arrayContaining(["OL_TACKLE", "OL_GUARD", "OL_CENTER", "DT", "DE"]));
+      expect(g.filter((x) => x.posiciones.some((p) => ["WR", "CB", "S"].includes(p))).length).toBe(1);
+      expect(g.find((x) => x.posiciones.includes("QB"))?.posiciones).toContain("RB");
+    }
+  });
+  it("por regla: un grupo por bloque con inscritos", () => {
+    const c = { QB: 2, RB: 5, WR: 7, CB: 4, S: 2, OL_TACKLE: 3, OL_GUARD: 2, OL_CENTER: 1, DT: 2, DE: 2 };
+    expect(sugerirGrupos(c).map((g) => g.posiciones.sort().join())).toEqual(expect.arrayContaining(["QB,RB", "CB,S,WR", "DE,DT,OL_CENTER,OL_GUARD,OL_TACKLE"]));
+    expect(sugerirGrupos(c).length).toBe(3);
   });
 });

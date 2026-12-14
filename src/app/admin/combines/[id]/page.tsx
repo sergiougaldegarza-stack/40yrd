@@ -94,7 +94,7 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
         <p className="mb-3 text-xs text-suave">Tú entras con <b>Abrir Field Record</b>. El staff entra en las tabletas en <b>40yrd.mx/field</b> con la clave del día, sin usuario. Cada captura se ve al momento en el perfil del atleta; al Publicar se cierra. Cambiar la clave desconecta las tabletas.</p>
         <FormFieldRecord combineId={id} activo={!!c.field_record && !!c.field_codigo} clave={c.field_codigo} sugerida={sugerirClave(c.ciudad)} />
         <h3 className="titulo mb-1 mt-6 text-sm">Grupos de rotación · pruebas físicas</h3>
-        <p className="mb-3 text-xs text-suave">Junta las posiciones que quieras para que los grupos queden parejos. Cada estación verá estos grupos arriba de su lista.</p>
+        <p className="mb-3 text-xs text-suave">Los grupos se arman con la regla de quién va con quién; puedes ajustarlos. Cada estación verá estos grupos arriba de su lista.</p>
         <EditorGrupos combineId={id} ordenPos={(pos ?? []).map((p) => p.codigo)} guardada={c.field_grupos ?? null}
           atletas={(ins ?? []).filter((i) => i.estado_pago === "Pagado").map((i) => {
             const a = i.atletas as unknown as At;

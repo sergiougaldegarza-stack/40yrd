@@ -2,7 +2,7 @@
 import { useActionState, useMemo, useState, useTransition } from "react";
 import { guardarGrupos, moverGrupo } from "../../acciones";
 import { Aviso } from "@/components/ui";
-import { ordenarGrupos, posCorta, sugerirGrupos, totalesPorGrupo, type ConfigGrupos } from "@/lib/fieldGrupos";
+import { bloquesConInscritos, ordenarGrupos, posCorta, sugerirGrupos, totalesPorGrupo, type ConfigGrupos } from "@/lib/fieldGrupos";
 
 type Atleta = { inscripcionId: string; folio: number; nombre: string; posicion: string; grupo: string | null };
 
@@ -14,7 +14,7 @@ export function EditorGrupos({ combineId, ordenPos, atletas, guardada }: { combi
     return c;
   }, [atletas]);
   const posiciones = ordenPos.filter((p) => conteos[p]);
-  const inicial = guardada?.grupos.length ? guardada.grupos : sugerirGrupos(conteos, Math.min(4, Math.max(1, posiciones.length)));
+  const inicial = guardada?.grupos.length ? guardada.grupos : sugerirGrupos(conteos);
   const [n, setN] = useState(inicial.length);
   // posición → índice de grupo (o -1 sin grupo)
   const [asig, setAsig] = useState<Record<string, number>>(() => Object.fromEntries(posiciones.map((p) => [p, inicial.findIndex((g) => g.posiciones.includes(p))])));
@@ -25,7 +25,9 @@ export function EditorGrupos({ combineId, ordenPos, atletas, guardada }: { combi
   const grupos = Array.from({ length: n }, (_, k) => ({ nombre: `G${k + 1}`, posiciones: posiciones.filter((p) => asig[p] === k) }));
   const totales = totalesPorGrupo(grupos, conteos);
   const sinGrupo = posiciones.filter((p) => !(asig[p] >= 0 && asig[p] < n));
-  const sugerir = (m: number) => {
+  const sugerir = () => {
+    const m = bloquesConInscritos(conteos);
+    setN(m);
     const s = sugerirGrupos(conteos, m);
     setAsig(Object.fromEntries(posiciones.map((p) => [p, s.findIndex((g) => g.posiciones.includes(p))])));
   };
@@ -43,7 +45,7 @@ export function EditorGrupos({ combineId, ordenPos, atletas, guardada }: { combi
             <button type="button" className="btn btn-sec px-3" onClick={() => setN(Math.min(10, n + 1))}>+</button>
           </div>
         </div>
-        <button type="button" className="btn btn-sec" onClick={() => sugerir(n)}>⚖ Sugerir grupos parejos</button>
+        <button type="button" className="btn btn-sec" onClick={sugerir}>↺ Aplicar regla de grupos</button>
         <span className="text-xs text-suave">{atletas.length} inscritos pagados · ≈ {Math.round(atletas.length / n)} por grupo</span>
       </div>
 
@@ -92,7 +94,7 @@ export function EditorGrupos({ combineId, ordenPos, atletas, guardada }: { combi
         {sinGrupo.length > 0 && <span className="text-xs text-bajo">Asigna todas las posiciones a un grupo.</span>}
         {nombresGuardados.length > 0 && <a href={`/admin/combines/${combineId}/hojas`} target="_blank" className="btn btn-sec">🖨 Hojas de respaldo por grupo</a>}
       </form>
-      <p className="text-xs text-suave">Si un grupo pasa del máximo se parte en partes parejas (G1a, G1b…). Guardar reasigna a todos y borra los ajustes a mano. Position Drills sigue siendo por posición.</p>
+      <p className="text-xs text-suave">Regla: linieros (OT, OG, C, DT, DE) juntos · WR con CB, S y DB · QB con RB · LB con TE. Puedes mover cualquier posición con un clic. Si un grupo pasa del máximo se parte en partes parejas (G1a, G1b…). Guardar reasigna a todos y borra los ajustes a mano. Position Drills sigue siendo por posición.</p>
       {estado?.error && <Aviso tipo="error">{estado.error}</Aviso>}
       {estado?.ok && <Aviso tipo="ok">{estado.ok}</Aviso>}
 

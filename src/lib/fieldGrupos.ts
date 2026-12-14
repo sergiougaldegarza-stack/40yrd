@@ -28,11 +28,22 @@ export const ordenarGrupos = (nombres: string[]) =>
 export const POS_CORTA: Record<string, string> = { OL_TACKLE: "OT", OL_GUARD: "OG", OL_CENTER: "C" };
 export const posCorta = (p: string) => POS_CORTA[p] ?? p;
 
+/**
+ * Bloques que van siempre juntos en la sugerencia (Checo 2026-12-14): linieros ofensivos y defensivos;
+ * WR con CB, S y DB; QB con RB; LB con TE. Un bloque muy grande se parte con el máximo por grupo.
+ */
+export const LINIEROS = ["OL_TACKLE", "OL_GUARD", "OL_CENTER", "DT", "DE"];
+export const PERIMETRO = ["WR", "CB", "S", "DB"];
+const LINEA = "LINEA";
+const PERIM = "PERIMETRO";
+export const BLOQUES: [string, string[]][] = [[LINEA, LINIEROS], [PERIM, PERIMETRO], ["QB_RB", ["QB", "RB"]], ["LB_TE", ["LB", "TE"]]];
+
 /** Posiciones afines, en orden de preferencia, para que la sugerencia junte lo que tiene sentido (ej. QB con WR). */
 const AFINES: Record<string, string[]> = {
-  QB: ["WR", "TE", "RB"], WR: ["QB", "TE", "RB"], RB: ["TE", "QB", "WR"], TE: ["RB", "WR", "QB"],
+  QB: [PERIM, "WR", "TE", "RB"], WR: ["QB", "TE", "RB"], RB: ["TE", "QB", PERIM], TE: ["RB", "QB", PERIM],
   OL_TACKLE: ["OL_GUARD", "OL_CENTER", "DT"], OL_GUARD: ["OL_TACKLE", "OL_CENTER", "DT"], OL_CENTER: ["OL_GUARD", "OL_TACKLE", "DT"],
-  DT: ["DE", "OL_GUARD", "OL_TACKLE"], DE: ["DT", "LB"], LB: ["DE", "S", "DT"],
+  DT: ["DE", "OL_GUARD", "OL_TACKLE"], DE: ["DT", "LB"], LB: [LINEA, PERIM, "DE"],
+  [LINEA]: ["LB"], [PERIM]: ["QB", "LB"],
   CB: ["S", "DB"], S: ["CB", "DB", "LB"], DB: ["CB", "S"],
 };
 
@@ -46,11 +57,11 @@ const afinidad = (p: string, q: string) => {
  * más numerosa a la menor al grupo con menos atletas y luego se mejora moviendo o intercambiando posiciones
  * para que los totales queden parejos y se junten posiciones afines (ej. QB con WR). El Admin la ajusta después.
  */
-export function sugerirGrupos(conteos: Record<string, number>, n: number): GrupoConfig[] {
+function repartir(conteos: Record<string, number>, n: number): GrupoConfig[] {
   const ng = Math.max(1, n);
   const pos = Object.entries(conteos).filter(([, c]) => c > 0).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([p]) => p);
   // Semilla 1: posiciones en orden de familia (QB-WR-TE-RB · OL · DL-LB · DB) cortadas en tramos parejos.
-  const ORDEN = ["QB", "WR", "TE", "RB", "OL_TACKLE", "OL_GUARD", "OL_CENTER", "DT", "DE", "LB", "S", "CB", "DB"];
+  const ORDEN = ["QB_RB", PERIM, "LB_TE", "QB", "WR", "TE", "RB", LINEA, "OL_TACKLE", "OL_GUARD", "OL_CENTER", "DT", "DE", "LB", "S", "CB", "DB"];
   const fam = [...pos].sort((a, b) => (ORDEN.indexOf(a) + 1 || 99) - (ORDEN.indexOf(b) + 1 || 99));
   const total = fam.reduce((x, p) => x + conteos[p], 0);
   const semillaFam: number[] = [];
@@ -103,3 +114,18 @@ export function sugerirGrupos(conteos: Record<string, number>, n: number): Grupo
 /** Atletas por grupo según una configuración (para mostrar totales mientras se marcan posiciones). */
 export const totalesPorGrupo = (grupos: GrupoConfig[], conteos: Record<string, number>) =>
   grupos.map((g) => g.posiciones.reduce((s, p) => s + (conteos[p] ?? 0), 0));
+
+/** Sugerencia de grupos parejos; cada bloque (linieros; WR-CB-DB) se reparte completo en un mismo grupo. */
+export function sugerirGrupos(conteos: Record<string, number>, n = bloquesConInscritos(conteos)): GrupoConfig[] {
+  const enBloque = new Map(BLOQUES.flatMap(([b, ps]) => ps.map((p) => [p, b] as const)));
+  const agrupados: Record<string, number> = {};
+  for (const [p, c] of Object.entries(conteos)) if (c > 0) agrupados[enBloque.get(p) ?? p] = (agrupados[enBloque.get(p) ?? p] ?? 0) + c;
+  const abrir = (p: string) => BLOQUES.find(([b]) => b === p)?.[1].filter((x) => conteos[x]) ?? [p];
+  return repartir(agrupados, n).map((g) => ({ ...g, posiciones: g.posiciones.flatMap(abrir) }));
+}
+
+/** Cuántos bloques de la regla tienen inscritos (= número de grupos por regla). */
+export function bloquesConInscritos(conteos: Record<string, number>) {
+  const enBloque = new Map(BLOQUES.flatMap(([b, ps]) => ps.map((p) => [p, b] as const)));
+  return Math.max(1, new Set(Object.entries(conteos).filter(([, c]) => c > 0).map(([p]) => enBloque.get(p) ?? p)).size);
+}
