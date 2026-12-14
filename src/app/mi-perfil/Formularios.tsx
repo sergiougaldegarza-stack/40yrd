@@ -1,7 +1,7 @@
 "use client";
 import { startTransition, useActionState, useState } from "react";
 import { actualizarDeportivo, guardarHighlights, subirFoto } from "./acciones";
-import { IconoPlay } from "@/components/Highlights";
+import { IconoCamara } from "@/components/Highlights";
 import { Aviso } from "@/components/ui";
 
 type Cat = { id: number; liga_id: number; nombre: string };
@@ -53,7 +53,7 @@ export function FormHighlights({ url }: { url: string | null }) {
   return (
     <form action={accion} className="tarjeta flex flex-col gap-3 p-5">
       <div className="flex items-center gap-2">
-        <span className={url ? "" : "text-suave"}><IconoPlay tam={26} activo={!!url} /></span>
+        <span className={url ? "" : "text-suave"}><IconoCamara tam={26} activo={!!url} /></span>
         <h2 className="titulo text-sm">{url ? "Mis highlights" : "Agregar highlights"}</h2>
       </div>
       <p className="text-xs text-suave">Un solo link a donde tienes tus videos: YouTube, Hudl, Instagram, TikTok, Google Drive o Vimeo. Solo guardamos el link. Actualízalo cada temporada.</p>
