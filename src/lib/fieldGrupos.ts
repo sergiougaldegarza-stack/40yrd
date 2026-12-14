@@ -1,6 +1,6 @@
 /** Grupos de rotación de Field Record (sin dependencias del servidor). */
 export interface GrupoConfig { nombre: string; posiciones: string[] }
-export interface ConfigGrupos { grupos: GrupoConfig[]; tope: number | null }
+export interface ConfigGrupos { grupos: GrupoConfig[]; tope: number | null; enviado_en?: string; enviados?: number }
 
 export const SIN_GRUPO = "Sin grupo";
 
