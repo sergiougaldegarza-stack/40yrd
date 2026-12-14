@@ -21,6 +21,7 @@ export function EditorGrupos({ combineId, ordenPos, atletas, guardada }: { combi
   const [tope, setTope] = useState(guardada?.tope ? String(guardada.tope) : "");
   const [estado, accion, pendiente] = useActionState(guardarGrupos, undefined);
   const [moviendo, iniciar] = useTransition();
+  const [abierto, setAbierto] = useState<number | null>(null);
 
   const grupos = Array.from({ length: n }, (_, k) => ({ nombre: `G${k + 1}`, posiciones: posiciones.filter((p) => asig[p] === k) }));
   const totales = totalesPorGrupo(grupos, conteos);
@@ -51,10 +52,11 @@ export function EditorGrupos({ combineId, ordenPos, atletas, guardada }: { combi
 
       <div className="flex flex-wrap gap-2">
         {grupos.map((g, k) => (
-          <div key={g.nombre} className="rounded-lg border border-borde px-3 py-2">
-            <div className="titulo text-sm">{g.nombre} · <span className="num">{totales[k]}</span> atletas</div>
+          <button key={g.nombre} type="button" onClick={() => setAbierto(abierto === k ? null : k)} aria-expanded={abierto === k}
+            className={`rounded-lg border px-3 py-2 text-left ${abierto === k ? "border-marca" : "border-borde"}`}>
+            <div className="titulo text-sm">{g.nombre} · <span className="num">{totales[k]}</span> atletas {abierto === k ? "▴" : "▾"}</div>
             <div className="text-xs text-suave">{g.posiciones.map(posCorta).join(", ") || "sin posiciones"}</div>
-          </div>
+          </button>
         ))}
         {sinGrupo.length > 0 && (
           <div className="rounded-lg border border-dashed border-borde px-3 py-2 text-xs text-bajo">
@@ -62,6 +64,24 @@ export function EditorGrupos({ combineId, ordenPos, atletas, guardada }: { combi
           </div>
         )}
       </div>
+
+      {abierto !== null && grupos[abierto] && (
+        <div className="rounded-lg border border-marca p-3">
+          <div className="mb-2 text-sm font-bold">{grupos[abierto].nombre} · {totales[abierto]} atletas</div>
+          <ol className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2 lg:grid-cols-3">
+            {atletas.filter((a) => grupos[abierto].posiciones.includes(a.posicion))
+              .sort((x, y) => posiciones.indexOf(x.posicion) - posiciones.indexOf(y.posicion) || x.folio - y.folio)
+              .map((a) => (
+                <li key={a.inscripcionId} className="flex gap-2">
+                  <span className="num w-8 text-suave">#{String(a.folio).padStart(2, "0")}</span>
+                  <span className="flex-1 truncate">{a.nombre}</span>
+                  <span className="text-xs font-bold text-suave">{posCorta(a.posicion)}</span>
+                </li>
+              ))}
+          </ol>
+          <p className="mt-2 text-xs text-suave">Según las posiciones marcadas. Los cambios a mano y las divisiones por máximo se ven en «Ajustar atleta por atleta» después de guardar.</p>
+        </div>
+      )}
 
       <div className="overflow-x-auto">
         <table className="text-sm">
