@@ -12,15 +12,11 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   const sb = supabaseAdmin();
   const { data: c } = await sb.from("combines").select("nombre, folio, fecha, sede, hora_inicio, admin_combine_id").eq("id", id).maybeSingle();
   if (!c || (u.rol === "admin_combine" && c.admin_combine_id !== u.id)) return NextResponse.redirect(new URL("/admin/combines", req.url));
-  const [{ data: ins }, { data: pos }] = await Promise.all([
-    sb.from("inscripciones").select("folio_atleta, grupo, atletas(nombre_completo, posicion_principal)").eq("combine_id", id).eq("estado_pago", "Pagado"),
-    sb.from("posiciones").select("codigo, orden"),
-  ]);
-  const orden = new Map((pos ?? []).map((p) => [p.codigo, p.orden as number]));
+  const { data: ins } = await sb.from("inscripciones").select("folio_atleta, grupo, atletas(nombre_completo)").eq("combine_id", id).eq("estado_pago", "Pagado");
   const atletas = (ins ?? []).map((i) => {
-    const a = i.atletas as unknown as { nombre_completo: string; posicion_principal: string };
-    return { folio: i.folio_atleta as number, nombre: a.nombre_completo, posicion: a.posicion_principal, grupo: (i.grupo as string | null) ?? SIN_GRUPO };
-  }).sort((x, y) => (orden.get(x.posicion) ?? 99) - (orden.get(y.posicion) ?? 99) || x.folio - y.folio);
+    const a = i.atletas as unknown as { nombre_completo: string };
+    return { folio: i.folio_atleta as number, nombre: a.nombre_completo, grupo: (i.grupo as string | null) ?? SIN_GRUPO };
+  }).sort((x, y) => x.folio - y.folio);
   const grupos = ordenarGrupos(atletas.map((a) => a.grupo));
   const bloques = grupos.map((g) => {
     const l = atletas.filter((a) => a.grupo === g);
