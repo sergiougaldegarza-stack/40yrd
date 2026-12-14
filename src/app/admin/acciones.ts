@@ -12,7 +12,7 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 import { enviarCorreo, plantillaCorreo, urlSitio } from "@/lib/correo";
 import { enviarConfirmacionInscripcion } from "@/lib/correoConfirmacion";
 import { enviarResultadosOficiales } from "@/lib/correoResultados";
-import { nuevoCodigo } from "@/lib/fieldRecord";
+import { CLAVE_VALIDA, normalizarClave } from "@/lib/fieldRecord";
 import { hoyMx } from "@/lib/fechaMx";
 import { normalizarHighlights } from "@/lib/highlights";
 
@@ -333,18 +333,25 @@ export async function publicarDrills(form: FormData) {
 }
 
 // ------------------------------------------------------------ Field Record (captura en sitio)
-export async function configurarFieldRecord(form: FormData) {
+export async function configurarFieldRecord(_: EstadoAccion, form: FormData): Promise<EstadoAccion> {
   const u = await requiereRol("admin_general", "admin_combine");
   const combineId = String(form.get("combine_id"));
   const accion = String(form.get("accion"));
   const sb = supabaseAdmin();
   const { data: c } = await sb.from("combines").select("admin_combine_id").eq("id", combineId).single();
-  if (u.rol === "admin_combine" && c?.admin_combine_id !== u.id) return;
-  const cambios = accion === "apagar"
-    ? { field_record: false, field_codigo: null, field_codigo_fecha: null }
-    : { field_record: true, field_codigo: nuevoCodigo(), field_codigo_fecha: hoyMx() };
+  if (u.rol === "admin_combine" && c?.admin_combine_id !== u.id) return { error: "Este Combine no está a tu cargo." };
+  let cambios;
+  if (accion === "apagar") cambios = { field_record: false, field_codigo: null, field_codigo_fecha: null };
+  else {
+    const clave = normalizarClave(String(form.get("clave") ?? ""));
+    if (!CLAVE_VALIDA.test(clave)) return { error: "La clave debe tener 7 letras o números, por ejemplo QRO2026." };
+    const { data: otro } = await sb.from("combines").select("id").eq("field_record", true).eq("field_codigo", clave).neq("id", combineId).limit(1).maybeSingle();
+    if (otro) return { error: "Esa clave ya la usa otro Combine activo. Elige otra." };
+    cambios = { field_record: true, field_codigo: clave, field_codigo_fecha: hoyMx() };
+  }
   await sb.from("combines").update(cambios).eq("id", combineId);
-  await auditar({ usuario_id: u.id, accion: accion === "apagar" ? "field_record_apagar" : "field_record_codigo", tabla: "combines", registro_id: combineId });
+  await auditar({ usuario_id: u.id, accion: accion === "apagar" ? "field_record_apagar" : "field_record_clave", tabla: "combines", registro_id: combineId });
   revalidatePath(`/admin/combines/${combineId}`);
   revalidatePath("/", "layout");
+  return { ok: accion === "apagar" ? "Field Record apagado." : "Clave del día guardada." };
 }

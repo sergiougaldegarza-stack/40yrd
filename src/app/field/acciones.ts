@@ -1,12 +1,12 @@
 "use server";
 import { redirect } from "next/navigation";
-import { accesoField, entrarConCodigo, guardarEstacion } from "@/lib/fieldRecord";
+import { CLAVE_VALIDA, accesoField, entrarConCodigo, guardarEstacion, normalizarClave } from "@/lib/fieldRecord";
 import type { EnvioEstacion } from "@/lib/fieldEstaciones";
 
 export async function entrarField(_: { error?: string } | undefined, form: FormData) {
-  const codigo = String(form.get("codigo") ?? "").trim().toUpperCase();
+  const codigo = normalizarClave(String(form.get("codigo") ?? ""));
   await new Promise((r) => setTimeout(r, 400)); // frena intentos al azar
-  if (!/^[A-Z0-9]{6}$/.test(codigo) || !(await entrarConCodigo(codigo))) return { error: "Código no válido o no es de hoy. Pídelo al Admin del Combine." };
+  if (!CLAVE_VALIDA.test(codigo) || !(await entrarConCodigo(codigo))) return { error: "Clave no válida o no es de hoy. Pídela al Admin del Combine." };
   redirect("/field");
 }
 

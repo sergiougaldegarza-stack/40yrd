@@ -10,8 +10,12 @@ import { estacion, revisarEnvio, type EnvioEstacion, type Valor } from "@/lib/fi
 
 /** Acceso de las tabletas: código del día del Combine. No cierra sesión ni se bloquea durante el evento. */
 const COOKIE = "field_record";
-const ALFABETO = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // sin 0/O, 1/I/L
-export const nuevoCodigo = () => Array.from({ length: 6 }, () => ALFABETO[randomInt(ALFABETO.length)]).join("");
+/** Clave del día: 7 letras o números que escribe el Admin (Checo: "por ejemplo QRO2026"). */
+export const CLAVE_VALIDA = /^[A-Z0-9]{7}$/;
+export const normalizarClave = (t: string) => t.trim().toUpperCase().replace(/\s+/g, "");
+/** Sugerencia: 3 letras de la ciudad + 4 números al azar (más difícil de adivinar que el año). */
+export const sugerirClave = (ciudad: string) =>
+  (ciudad.normalize("NFD").replace(/[^A-Za-z]/g, "").toUpperCase() + "XXX").slice(0, 3) + String(randomInt(10000)).padStart(4, "0");
 
 const firmar = (texto: string) => createHmac("sha256", process.env.SUPABASE_SECRET_KEY ?? "").update(`field:${texto}`).digest("base64url");
 
@@ -19,7 +23,7 @@ export interface AccesoField { combineId: string; nombre: string; folio: string;
 
 async function combineConCodigo(codigo: string, combineId?: string) {
   const sb = supabaseAdmin();
-  let q = sb.from("combines").select("id, nombre, folio, fecha, field_record, field_codigo, field_codigo_fecha").eq("field_record", true).eq("field_codigo", codigo.trim().toUpperCase());
+  let q = sb.from("combines").select("id, nombre, folio, fecha, field_record, field_codigo, field_codigo_fecha").eq("field_record", true).eq("field_codigo", normalizarClave(codigo));
   if (combineId) q = q.eq("id", combineId);
   const { data } = await q.limit(1).maybeSingle();
   if (!data) return null;
@@ -29,8 +33,8 @@ async function combineConCodigo(codigo: string, combineId?: string) {
 }
 
 /** Revisa el código y deja la tableta conectada (cookie firmada hasta el día siguiente). */
-export async function entrarConCodigo(codigo: string): Promise<AccesoField | null> {
-  const c = await combineConCodigo(codigo);
+export async function entrarConCodigo(codigo: string, combineId?: string): Promise<AccesoField | null> {
+  const c = await combineConCodigo(codigo, combineId);
   if (!c) return null;
   const valor = `${c.id}.${c.field_codigo}`;
   (await cookies()).set(COOKIE, `${valor}.${firmar(valor)}`, { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 36 * 3600 });
