@@ -2,6 +2,7 @@ import "server-only";
 import { supabasePublico } from "./supabase/server";
 import type { Insignia } from "@/components/Insignias";
 import { AREA_DE, type Area, type CodigoPrueba, type Nivel } from "./scoring";
+import { normalizarHighlights } from "./highlights";
 
 export interface FilaRanking {
   lugar: number; atleta_id: string; nombre_completo: string; foto_path: string | null; pais: string;
@@ -37,7 +38,7 @@ export async function perfilPublico(id: string) {
   const sb = supabasePublico();
   const { data: atleta } = await sb.from("v_atletas_publicos").select("*").eq("id", id).maybeSingle();
   if (!atleta) return null;
-  const [{ data: evs }, { data: medidas }, { data: pruebas }, { data: rk }, { data: logros }, { data: drills }, { data: insignias }] = await Promise.all([
+  const [{ data: evs }, { data: medidas }, { data: pruebas }, { data: rk }, { data: logros }, { data: drills }, { data: insignias }, { data: hl }] = await Promise.all([
     sb.from("v_evaluaciones_publicas").select("*").eq("atleta_id", id).order("fecha", { ascending: false }),
     sb.from("v_medidas_publicas").select("*").eq("atleta_id", id).maybeSingle(),
     sb.from("pruebas").select("codigo, nombre, area, orden").order("orden"),
@@ -45,7 +46,10 @@ export async function perfilPublico(id: string) {
     sb.from("v_logros_top25").select("evaluacion_id, lugar, ciudad, fecha").eq("atleta_id", id).order("lugar").order("fecha"),
     sb.from("v_drills_publicos").select("combine, fecha, grupo, calificaciones, drills_total, drills_marcados, promedio, estrellas").eq("atleta_id", id).order("fecha", { ascending: false }).limit(1),
     sb.from("v_insignias").select("prueba_codigo, mejor, umbral, combine, fecha").eq("atleta_id", id),
+    sb.from("v_highlights_publicos").select("highlights_url").eq("atleta_id", id).maybeSingle(),
   ]);
+  // Se vuelve a validar al mostrar: si un sitio sale de la lista permitida, el botón deja de aparecer.
+  const linkHl = hl?.highlights_url ? normalizarHighlights(hl.highlights_url) : null;
   const ids = (evs ?? []).map((e) => e.id);
   const { data: res } = ids.length
     ? await sb.from("v_resultados_publicos").select("*").in("evaluacion_id", ids)
@@ -59,6 +63,7 @@ export async function perfilPublico(id: string) {
     logros: (logros ?? []) as { evaluacion_id: string; lugar: number; ciudad: string; fecha: string }[],
     drills: (drills?.[0] ?? null) as DrillsPublicos | null,
     insignias: (insignias ?? []) as Insignia[],
+    highlights: linkHl && "url" in linkHl ? linkHl.url : null,
   };
 }
 

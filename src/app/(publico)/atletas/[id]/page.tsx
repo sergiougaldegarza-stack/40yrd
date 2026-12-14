@@ -9,6 +9,7 @@ import { Radar } from "@/components/Radar";
 import { TalentCard } from "@/components/TalentCard";
 import { PastillaCasco, SelloCasco } from "@/components/CascoDorado";
 import { FilaInsignias, GoldStandard } from "@/components/Insignias";
+import { BotonHighlights } from "@/components/Highlights";
 import { Evolucion, type SerieEvolucion } from "@/components/Evolucion";
 import { estandar, estatura, fecha, fotoUrl, resultado } from "@/lib/formato";
 import { AREA_DE, PRUEBAS_TIEMPO, type CodigoPrueba } from "@/lib/scoring";
@@ -21,7 +22,7 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const p = await perfilPublico(id);
   if (!p) notFound();
-  const { atleta: a, evaluaciones, medidas, pruebas, lugar, logros, drills, insignias } = p;
+  const { atleta: a, evaluaciones, medidas, pruebas, lugar, logros, drills, insignias, highlights } = p;
   const gold = insignias.length >= 5;
   const ultima = evaluaciones[0];
   const anterior = evaluaciones[1];
@@ -75,6 +76,7 @@ export default async function PerfilAtleta({ params }: PageProps<"/atletas/[id]"
               <span className="-skew-x-12 rounded bg-marca px-2.5 py-0.5 font-extrabold text-fondo"><span className="inline-block skew-x-12">{[a.posicion_principal, a.posicion_secundaria].filter(Boolean).join(" / ").replaceAll("OL_", "OL ")}</span></span>
               <span className="font-semibold uppercase tracking-wide">{a.equipo ?? "Sin equipo"}</span>
               <span className="text-suave">· Nac. {a.anio_nacimiento}</span>
+              {highlights && <BotonHighlights url={highlights} />}
             </div>
             {cascos > 0 && (
               <div className="mt-3 flex flex-wrap items-center justify-center gap-2 lg:justify-start">

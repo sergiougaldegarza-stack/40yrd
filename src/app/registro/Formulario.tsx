@@ -101,6 +101,10 @@ export function FormularioRegistro({ ligas, categorias, equipos, posiciones }: P
         </div>
         <Campo nombre="posicion_principal" etiqueta="Posición principal" error={e.posicion_principal}><select id="posicion_principal" name="posicion_principal" className="campo" required><option value="">Elige…</option>{posiciones.map((p) => <option key={p.codigo} value={p.codigo}>{p.codigo.replace("OL_", "OL ")} · {p.nombre}</option>)}</select></Campo>
         <Campo nombre="posicion_secundaria" etiqueta="Posición secundaria (opcional)" error={e.posicion_secundaria}><select id="posicion_secundaria" name="posicion_secundaria" className="campo"><option value="">Ninguna</option>{posiciones.map((p) => <option key={p.codigo} value={p.codigo}>{p.codigo.replace("OL_", "OL ")} · {p.nombre}</option>)}</select></Campo>
+        <div className="md:col-span-2">
+          <Campo nombre="highlights_url" etiqueta="Link de highlights (opcional)" error={e.highlights_url}><input id="highlights_url" name="highlights_url" type="text" inputMode="url" autoComplete="url" className="campo" placeholder="https://… (YouTube, Hudl, Instagram, TikTok, Drive, Vimeo)" maxLength={500} /></Campo>
+          <p className="mt-1 text-xs text-suave">Pega el link donde tienes tus videos. Solo guardamos el link; puedes agregarlo o cambiarlo después desde Mi perfil.</p>
+        </div>
       </fieldset>
 
       <fieldset className="tarjeta grid gap-4 p-5 md:grid-cols-2">
