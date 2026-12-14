@@ -4,7 +4,7 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 import { ordenarGrupos, SIN_GRUPO } from "@/lib/fieldGrupos";
 
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
-/** Lista de grupos para enviar a los inscritos 1–2 días antes (Checo): solo folio de inscripción, nombre completo y grupo (Checo 2026-12-14). */
+/** Lista de grupos para el registro del día: solo folio de inscripción, nombre completo y grupo (Checo 2026-12-14). */
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const u = await usuarioActual();
@@ -30,7 +30,7 @@ main{padding:16px}header{border-bottom:3px solid #00c795;margin-bottom:12px;padd
 .gs{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}.g{border:1px solid #cbd5e1;border-radius:8px;padding:10px;break-inside:avoid}
 h2{margin:0 0 6px;font-size:18px}h2 span{display:block;font-size:11px;color:#475569;font-weight:normal}table{width:100%;border-collapse:collapse;font-size:13px}td{padding:3px 2px;border-top:1px solid #e2e8f0}td.n{font-weight:bold;width:38px}td.p{text-align:right;font-weight:bold;color:#475569;font-size:11px}
 footer{margin-top:12px;font-size:11px;color:#475569}@media print{.barra{display:none}}</style></head><body>
-<div class="barra"><button onclick="print()">🖨 Imprimir o guardar PDF</button><span>Para compartir con los inscritos: folio, nombre completo y grupo.</span></div>
+<div class="barra"><button onclick="print()">🖨 Imprimir o guardar PDF</button><span>Para el registro del día: folio, nombre completo y grupo.</span></div>
 <main><header><b>40 YRD · COMBINE</b><h1>${esc(c.nombre)} · Grupos</h1><p>${esc(c.folio)} · ${esc(c.sede ?? "")} · ${esc(c.fecha ?? "")}${c.hora_inicio ? ` · ${esc(String(c.hora_inicio).slice(0, 5))}` : ""}</p></header>
 <div class="gs">${bloques || "<p>Aún no hay grupos guardados.</p>"}</div>
 <footer>Ubica tu grupo por tu folio. Al llegar, regístrate y busca la lona de tu grupo. Llega 30 minutos antes con ropa deportiva, cleats y agua.</footer></main></body></html>`;

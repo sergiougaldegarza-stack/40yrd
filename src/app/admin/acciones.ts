@@ -401,7 +401,7 @@ export async function moverGrupo(combineId: string, inscripcionId: string, grupo
   return { ok: true };
 }
 
-/** Envía por correo la lista de grupos (folio, nombre y grupo) a todos los inscritos pagados. */
+/** Envía a cada inscrito pagado un correo con su folio, su nombre y su grupo. */
 export async function enviarGrupos(_: EstadoAccion, form: FormData): Promise<EstadoAccion> {
   const combineId = String(form.get("combine_id"));
   const u = await combineACargo(combineId);
@@ -413,5 +413,5 @@ export async function enviarGrupos(_: EstadoAccion, form: FormData): Promise<Est
   await sb.from("combines").update({ field_grupos: { ...c.field_grupos, enviado_en: new Date().toISOString(), enviados: r.enviados } }).eq("id", combineId);
   await auditar({ usuario_id: u.id, accion: "field_grupos_enviar", tabla: "combines", registro_id: combineId });
   revalidatePath(`/admin/combines/${combineId}`);
-  return r.errores ? { error: `Enviados ${r.enviados}; ${r.errores} sin correo válido o con error.` } : { ok: `Lista enviada a ${r.enviados} inscritos.` };
+  return r.errores ? { error: `Enviados ${r.enviados}; ${r.errores} sin correo válido o con error.` } : { ok: `Aviso de grupo enviado a ${r.enviados} inscritos.` };
 }
