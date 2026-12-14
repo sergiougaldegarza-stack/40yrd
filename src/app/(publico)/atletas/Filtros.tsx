@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
+import { useRef, useTransition } from "react";
 import { Search, ArrowUpDown } from "lucide-react";
 
 type Op = { id: number; nombre: string; liga_id?: number };
@@ -18,19 +18,28 @@ export function Filtros({ v, total, ligas, categorias, equipos, posiciones }: {
     const qs = new URLSearchParams(Object.entries(n).filter(([k, x]) => x && !(k === "orden" && x === "puntos")));
     startTransition(() => router.replace(`/atletas${qs.size ? `?${qs}` : ""}`, { scroll: false }));
   };
+  // Búsqueda por nombre (Checo 2026-12-14): barra con lupa, busca mientras escribes.
+  const espera = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const buscar = (texto: string, ya = false) => {
+    if (espera.current) clearTimeout(espera.current);
+    const t = texto.trim();
+    if (t === v.nombre) return;
+    espera.current = setTimeout(() => ir({ nombre: t }), ya ? 0 : 450);
+  };
   const deLiga = (xs: Op[]) => xs.filter((x) => !v.liga || String(x.liga_id) === v.liga);
   const hay = v.nombre || v.liga || v.categoria || v.equipo || v.posicion;
   const sel = "campo appearance-auto";
   return (
     <div className="tarjeta mb-4 p-4">
+      <form role="search" className="relative mb-3" onSubmit={(e) => { e.preventDefault(); buscar(String(new FormData(e.currentTarget).get("nombre") ?? ""), true); }}>
+        <label htmlFor="buscar-nombre" className="sr-only">Buscar atleta por nombre</label>
+        <Search size={20} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-marca" aria-hidden />
+        <input id="buscar-nombre" name="nombre" type="search" defaultValue={v.nombre} placeholder="Buscar atleta por nombre…" autoComplete="off"
+          className="campo min-h-12 text-base" style={{ paddingLeft: "2.75rem", paddingRight: "6.5rem" }}
+          onChange={(e) => buscar(e.currentTarget.value)} />
+        <button className="btn btn-marca absolute right-1.5 top-1/2 min-h-9 -translate-y-1/2 px-4 py-1 text-sm"><Search size={16} aria-hidden /> Buscar</button>
+      </form>
       <div className="grid gap-3 md:grid-cols-2">
-        <label className="relative block">
-          <span className="sr-only">Nombre</span>
-          <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-suave" aria-hidden />
-          <input defaultValue={v.nombre} placeholder="Buscar por nombre…" className="campo" style={{ paddingLeft: "2.25rem" }}
-            onKeyDown={(e) => { if (e.key === "Enter") ir({ nombre: e.currentTarget.value.trim() }); }}
-            onBlur={(e) => { if (e.currentTarget.value.trim() !== v.nombre) ir({ nombre: e.currentTarget.value.trim() }); }} />
-        </label>
         <select aria-label="Liga" value={v.liga} onChange={(e) => ir({ liga: e.target.value })} className={sel}>
           <option value="">Todas las ligas</option>{ligas.map((l) => <option key={l.id} value={l.id}>{l.nombre}</option>)}
         </select>
