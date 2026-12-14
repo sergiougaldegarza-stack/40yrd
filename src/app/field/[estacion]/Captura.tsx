@@ -95,7 +95,7 @@ export function Captura({ combineId, estacion, lista: inicial }: { combineId: st
         inputMode="decimal" autoComplete="off" aria-label={`${k.etiqueta} captura ${i + 1}`}
         value={caps[i]?.[k.clave] ?? ""}
         onChange={(ev) => setCaps((c) => c.map((x, j) => (j === i ? { ...x, [k.clave]: ev.target.value } : x)))}
-        className="campo h-20 min-w-0 flex-1 text-4xl font-black"
+        className="campo h-20 min-w-0 flex-1 text-4xl font-black placeholder:text-base placeholder:font-semibold"
         placeholder={e.campos.length > 1 ? k.etiqueta : ""}
       />
       <span className="w-12 text-sm text-suave">{k.unidad}</span>
