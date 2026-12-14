@@ -17,15 +17,17 @@ function Cascos({ size = 18, strokeWidth = 2.2, className = "" }: PropsIcono) {
   );
 }
 
-/** Coach: audífonos con micrófono (Checo 2026-12-14), navy sobre placa blanca. */
-function Audifonos({ size = 18, className = "", style }: PropsIcono) {
+/** Coach: pizarra de jugadas con X, O y ruta (Checo 2026-12-14), navy sobre placa blanca. */
+function Pizarra({ size = 18, className = "", style }: PropsIcono) {
+  const t = "#f1f5f9"; // trazos de la jugada, del color de la placa
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" className={className} style={style} aria-hidden>
-      <path d="M4.5 13.5V12a7.5 7.5 0 0 1 15 0v1.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-      <rect x="2.8" y="12" width="4.4" height="6.4" rx="1.8" fill="currentColor" />
-      <rect x="16.8" y="12" width="4.4" height="6.4" rx="1.8" fill="currentColor" />
-      <path d="M5 18.4c0 2 1.6 3 4 3h2.4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-      <rect x="11" y="20" width="3.4" height="2.6" rx="1.2" fill="currentColor" />
+      <rect x="4.5" y="4" width="15" height="18" rx="2" fill="currentColor" />
+      <rect x="8.5" y="2.4" width="7" height="3.6" rx="1.2" fill="currentColor" stroke={t} strokeWidth="1" />
+      <path d="M7.6 9.2l2.4 2.4M10 9.2l-2.4 2.4" stroke={t} strokeWidth="1.5" strokeLinecap="round" />
+      <circle cx="15.6" cy="16.6" r="1.6" fill="none" stroke={t} strokeWidth="1.5" />
+      <path d="M9.6 12.8c1.6 2.4 3.4 3.2 4.4 3.4" fill="none" stroke={t} strokeWidth="1.3" strokeLinecap="round" strokeDasharray="1.6 1.4" />
+      <path d="M12.6 15.4l1.6.9-.6 1.6" fill="none" stroke={t} strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -35,7 +37,7 @@ export const ICONOS = {
   top25: Trophy, pruebas: Timer, records: Medal, registro: ClipboardPen, entrar: LogIn, perfil: UserRound,
   dashboard: LayoutDashboard, atletas: Users, combines: CalendarDays, usuarios: KeyRound, seguridad: ShieldCheck,
   velocidad: Zap, agilidad: Activity, fuerza: Dumbbell, potencia: Flame, medidas: Ruler, puntuacion: Gauge,
-  premio: Award, estrella: Star, buscar: Search, vs: Cascos, coachData: FileSpreadsheet, coaches: Audifonos,
+  premio: Award, estrella: Star, buscar: Search, vs: Cascos, coachData: FileSpreadsheet, coaches: Pizarra,
 } satisfies Record<string, ComponentType<PropsIcono>>;
 export type NombreIcono = keyof typeof ICONOS;
 
