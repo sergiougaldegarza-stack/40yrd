@@ -27,6 +27,7 @@ const menus: Record<Rol | "visitante", Item[]> = {
     { href: "/records", texto: "Récords", icono: "records" },
   ],
   coach: [
+    { href: "/coach-data", texto: "Coach Data", icono: "coachData" },
     { href: "/", texto: "TOP 25", icono: "top25" },
     { href: "/ranking", texto: "Ranking", icono: "premio" },
     { href: "/atletas", texto: "Atletas", icono: "atletas" },
@@ -53,6 +54,8 @@ const menus: Record<Rol | "visitante", Item[]> = {
     { href: "/records", texto: "Récords", icono: "records" },
     { href: "/admin/atletas", texto: "Pre-registros", icono: "registro" },
     { href: "/admin/combines", texto: "Combines", icono: "combines" },
+    { href: "/coach-data", texto: "Coach Data", icono: "coachData" },
+    { href: "/admin/coaches", texto: "Coaches", icono: "coaches" },
     { href: "/admin", texto: "Dashboard", icono: "dashboard" },
     { href: "/admin/usuarios", texto: "Usuarios", icono: "usuarios" },
   ],

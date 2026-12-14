@@ -1,6 +1,6 @@
 import {
   Activity, Award, ClipboardPen, Dumbbell, Flame, Gauge, KeyRound, LayoutDashboard, LogIn, Medal,
-  ShieldCheck, Timer, Trophy, UserRound, Users, Zap, CalendarDays, Ruler, Star, Search, FootballHelmet,
+  ShieldCheck, Timer, Trophy, UserRound, Users, Zap, CalendarDays, Ruler, Star, Search, FootballHelmet, FileSpreadsheet, UserCheck,
 } from "lucide-react";
 import type { ComponentType, CSSProperties } from "react";
 
@@ -22,7 +22,7 @@ export const ICONOS = {
   top25: Trophy, pruebas: Timer, records: Medal, registro: ClipboardPen, entrar: LogIn, perfil: UserRound,
   dashboard: LayoutDashboard, atletas: Users, combines: CalendarDays, usuarios: KeyRound, seguridad: ShieldCheck,
   velocidad: Zap, agilidad: Activity, fuerza: Dumbbell, potencia: Flame, medidas: Ruler, puntuacion: Gauge,
-  premio: Award, estrella: Star, buscar: Search, vs: Cascos,
+  premio: Award, estrella: Star, buscar: Search, vs: Cascos, coachData: FileSpreadsheet, coaches: UserCheck,
 } satisfies Record<string, ComponentType<PropsIcono>>;
 export type NombreIcono = keyof typeof ICONOS;
 
@@ -32,6 +32,7 @@ const PLACAS: Partial<Record<NombreIcono, [string, string]>> = {
   pruebas: ["#38bdf8", "#0369a1"], velocidad: ["#38bdf8", "#0369a1"],
   agilidad: ["#a78bfa", "#6d28d9"], fuerza: ["#fb923c", "#c2410c"], potencia: ["#f472b6", "#be185d"],
   usuarios: ["#f87171", "#b91c1c"], seguridad: ["#f87171", "#b91c1c"],
+  coachData: ["#34d399", "#047857"], coaches: ["#38bdf8", "#1e3a8a"],
 };
 const MARCA: [string, string] = ["#00c795", "#047857"];
 /** Placas partidas en dos colores (1 vs 1: dorado contra turquesa). */
