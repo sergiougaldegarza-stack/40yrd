@@ -26,7 +26,7 @@ export function FormularioEntrar() {
       {estado?.error && <Aviso tipo="error">{estado.error}</Aviso>}
       <button className="btn btn-marca" disabled={pendiente}>{pendiente ? "Entrando…" : "Entrar"}</button>
       <Link href="/recuperar" className="text-center text-sm text-suave hover:text-texto">¿Olvidaste tu contraseña?</Link>
-      <p className="border-t border-borde pt-4 text-center text-sm text-suave">¿No tienes cuenta? <Link href="/registrarme" className="font-semibold text-marca hover:underline">Regístrate</Link></p>
+      <p className="border-t border-borde pt-4 text-center text-sm text-suave">¿Eres atleta y no tienes cuenta? <Link href="/registro" className="font-semibold text-marca hover:underline">Haz tu Pre-registro</Link></p>
     </form>
   );
 }
