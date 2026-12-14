@@ -113,6 +113,7 @@ export function EditorGrupos({ combineId, ordenPos, atletas, guardada }: { combi
         <button className="btn btn-marca" disabled={pendiente || sinGrupo.length > 0}>{guardada ? "Guardar y reasignar" : "Guardar grupos"}</button>
         {sinGrupo.length > 0 && <span className="text-xs text-bajo">Asigna todas las posiciones a un grupo.</span>}
         {nombresGuardados.length > 0 && <a href={`/admin/combines/${combineId}/hojas`} target="_blank" className="btn btn-sec">🖨 Hojas de respaldo por grupo</a>}
+        {nombresGuardados.length > 0 && <a href={`/admin/combines/${combineId}/lista-grupos`} target="_blank" className="btn btn-sec">📋 Lista de grupos para inscritos</a>}
       </form>
       <p className="text-xs text-suave">Regla: linieros (OT, OG, C, DT, DE) juntos · WR con CB, S y DB · QB con RB · LB con TE. Puedes mover cualquier posición con un clic. Si un grupo pasa del máximo se parte en partes parejas (G1a, G1b…). Guardar reasigna a todos y borra los ajustes a mano. Position Drills sigue siendo por posición.</p>
       {estado?.error && <Aviso tipo="error">{estado.error}</Aviso>}
