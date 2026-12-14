@@ -63,3 +63,21 @@ export const esquemaPreregistro = z
     if (!d.equipo_id && !d.equipo_nuevo)
       ctx.addIssue({ code: "custom", path: ["equipo_id"], message: "Elige tu equipo o escribe uno nuevo" });
   });
+
+/** Registro de Coach (Checo 2026-12-14): solo credencial de su escuela u organización, sin INE. */
+export const PUESTOS_COACH = ["Head Coach", "Coordinador ofensivo", "Coordinador defensivo", "Coach de posición", "Otro"] as const;
+export const esquemaCoach = z
+  .object({
+    nombre: texto(150),
+    correo: z.string().trim().toLowerCase().email("Correo no válido").max(150),
+    pais: z.string().trim().length(2).toUpperCase(),
+    ciudad: texto(80),
+    organizacion: texto(150),
+    puesto: z.enum(PUESTOS_COACH, { message: "Elige tu puesto" }),
+    contrasena: z.string().min(10, "Mínimo 10 caracteres").regex(/[a-zA-Z]/, "Debe tener letras").regex(/\d/, "Debe tener números"),
+    confirma: z.string(),
+    acepta_todo: z.literal("on", { message: "Debes aceptar el consentimiento" }),
+  })
+  .superRefine((d, ctx) => {
+    if (d.contrasena !== d.confirma) ctx.addIssue({ code: "custom", path: ["confirma"], message: "Las contraseñas no coinciden" });
+  });
