@@ -25,11 +25,8 @@ export function FormularioEntrar() {
       {confirmado && !estado && <Aviso tipo="ok">Correo confirmado. Tu acceso de Coach queda pendiente de aprobación; te avisaremos por correo.</Aviso>}
       {estado?.error && <Aviso tipo="error">{estado.error}</Aviso>}
       <button className="btn btn-marca" disabled={pendiente}>{pendiente ? "Entrando…" : "Entrar"}</button>
-      <div className="flex justify-between text-sm text-suave">
-        <Link href="/recuperar" className="hover:text-texto">¿Olvidaste tu contraseña?</Link>
-        <Link href="/registro" className="hover:text-texto">Hacer mi Pre-registro</Link>
-      </div>
-      <Link href="/registro-coach" className="text-center text-sm text-suave hover:text-texto">¿Eres coach? <span className="text-marca">Solicita tu acceso</span></Link>
+      <Link href="/recuperar" className="text-center text-sm text-suave hover:text-texto">¿Olvidaste tu contraseña?</Link>
+      <p className="border-t border-borde pt-4 text-center text-sm text-suave">¿No tienes cuenta? <Link href="/registrarme" className="font-semibold text-marca hover:underline">Regístrate</Link></p>
     </form>
   );
 }
