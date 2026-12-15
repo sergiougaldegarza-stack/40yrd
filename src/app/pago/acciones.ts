@@ -4,36 +4,37 @@ import { usuarioActual } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { auditar } from "@/lib/auditoria";
 import { crearOrden, leerPaseDePago, mpConfigurado } from "@/lib/mercadoPago";
-import { combinesParaAtleta } from "@/lib/inscripcionEnLinea";
+import { combinesParaAtleta, type OpcionCombine } from "@/lib/inscripcionEnLinea";
+import { datosTransferencia, HORAS_APARTADO } from "@/lib/transferencia";
 
 export type EstadoPago = { error?: string } | undefined;
+export type DatosParaTransferir = { banco: string; titular: string; clabe: string; monto: number; concepto: string; apartado_hasta: string };
+export type EstadoTransferencia = { error?: string; datos?: DatosParaTransferir; subido?: boolean } | undefined;
 
-/**
- * Botón "Pagar": aparta (o reutiliza) la inscripción en "Pendiente" con el precio que le toca
- * y manda al atleta a la página de pago de Mercado Pago (tarjeta, transferencia SPEI o efectivo en OXXO y tiendas).
- * Quién paga: el atleta con sesión, o quien acaba de terminar su Pre-registro (pase firmado de 2 horas).
- */
-export async function pagarInscripcion(_: EstadoPago, form: FormData): Promise<EstadoPago> {
-  if (!mpConfigurado()) return { error: "El pago en línea todavía no está activo. Escríbenos a contacto@40yrd.mx." };
+/** Quién paga: el atleta con sesión, o quien acaba de terminar su Pre-registro (pase firmado de 2 horas). */
+async function atletaQuePaga(form: FormData) {
+  const sb = supabaseAdmin();
+  const atletaPase = leerPaseDePago(String(form.get("pase") ?? ""));
+  if (atletaPase) return { atletaId: atletaPase, usuarioId: null as string | null };
+  const u = await usuarioActual();
+  if (!u || u.rol !== "atleta" || u.estado !== "activo") return { error: "Entra con tu cuenta para pagar." };
+  const atletaId = (await sb.from("atletas").select("id").eq("usuario_id", u.id).maybeSingle()).data?.id ?? null;
+  return atletaId ? { atletaId, usuarioId: u.id as string | null } : { error: "No encontramos tu Pre-registro." };
+}
+
+/** Aparta (o reutiliza) la inscripción en "Pendiente" con el precio que le toca a ese atleta. */
+async function apartarInscripcion(form: FormData): Promise<{ error: string } | { atletaId: string; usuarioId: string | null; opcion: OpcionCombine; ins: { id: string; folio_atleta: number } }> {
+  const quien = await atletaQuePaga(form);
+  if ("error" in quien) return { error: quien.error! };
+  const { atletaId, usuarioId } = quien;
   const combineId = String(form.get("combine_id") ?? "");
   const sb = supabaseAdmin();
-
-  let atletaId = leerPaseDePago(String(form.get("pase") ?? ""));
-  let usuarioId: string | null = null;
-  if (!atletaId) {
-    const u = await usuarioActual();
-    if (!u || u.rol !== "atleta" || u.estado !== "activo") return { error: "Entra con tu cuenta para pagar." };
-    usuarioId = u.id;
-    atletaId = (await sb.from("atletas").select("id").eq("usuario_id", u.id).maybeSingle()).data?.id ?? null;
-  }
-  if (!atletaId) return { error: "No encontramos tu Pre-registro." };
-
   const opcion = (await combinesParaAtleta(atletaId)).find((c) => c.id === combineId);
   if (!opcion) return { error: "Las inscripciones de ese Combine ya cerraron." };
   if (opcion.estado === "pagado") return { error: "Ya estás inscrito y pagado en este Combine." };
+  if (opcion.estado === "por_validar") return { error: "Ya recibimos tu comprobante; lo estamos validando." };
   if (opcion.lleno && opcion.estado === "sin_inscripcion") return { error: "El cupo está lleno. Escríbenos a contacto@40yrd.mx y te avisamos si se libera un lugar." };
 
-  // Inscripción en "Pendiente" con el precio que le toca (se reutiliza si ya existía).
   let { data: ins } = await sb.from("inscripciones").select("id, folio_atleta").eq("combine_id", combineId).eq("atleta_id", atletaId).maybeSingle();
   for (let intento = 0; !ins && intento < 4; intento++) {
     const { data: max } = await sb.from("inscripciones").select("folio_atleta").eq("combine_id", combineId).order("folio_atleta", { ascending: false }).limit(1).maybeSingle();
@@ -44,6 +45,25 @@ export async function pagarInscripcion(_: EstadoPago, form: FormData): Promise<E
   }
   if (!ins) return { error: "No pudimos apartar tu lugar. Intenta de nuevo." };
   await sb.from("inscripciones").update({ precio_aplicado: opcion.monto, descuento_sede: opcion.descuento }).eq("id", ins.id).neq("estado_pago", "Pagado");
+  return { atletaId, usuarioId, opcion, ins };
+}
+
+/**
+ * Botón "Pagar": aparta (o reutiliza) la inscripción en "Pendiente" con el precio que le toca
+ * y manda al atleta a la página de pago de Mercado Pago (tarjeta, transferencia SPEI o efectivo en OXXO y tiendas).
+ * Quién paga: el atleta con sesión, o quien acaba de terminar su Pre-registro (pase firmado de 2 horas).
+ */
+/**
+ * Botón "Pagar con Mercado Pago": aparta la inscripción y manda al atleta a la página de pago de Mercado Pago
+ * (tarjeta, transferencia SPEI o efectivo en OXXO y tiendas).
+ */
+export async function pagarInscripcion(_: EstadoPago, form: FormData): Promise<EstadoPago> {
+  if (!mpConfigurado()) return { error: "El pago con Mercado Pago todavía no está activo. Escríbenos a contacto@40yrd.mx." };
+  const r = await apartarInscripcion(form);
+  if ("error" in r) return { error: r.error };
+  const { atletaId, usuarioId, opcion, ins } = r;
+  const sb = supabaseAdmin();
+  await sb.from("inscripciones").update({ metodo_pago: "mercadopago", apartado_hasta: null }).eq("id", ins.id).eq("estado_pago", "Pendiente");
 
   const { data: a } = await sb.from("atletas").select("nombre_completo, correo").eq("id", atletaId).single();
   let url: string;
@@ -64,4 +84,49 @@ export async function pagarInscripcion(_: EstadoPago, form: FormData): Promise<E
   }
   await auditar({ usuario_id: usuarioId, accion: "iniciar_pago", tabla: "inscripciones", registro_id: ins.id, despues: { monto: opcion.monto, descuento_sede: opcion.descuento } });
   redirect(url);
+}
+
+/**
+ * "Pagar por transferencia" (sin comisión): aparta el lugar 48 horas y muestra los datos de la cuenta,
+ * el monto exacto y el concepto (folio de inscripción). Volver a pedirlo no alarga un apartado vigente.
+ */
+export async function elegirTransferencia(_: EstadoTransferencia, form: FormData): Promise<EstadoTransferencia> {
+  const cuenta = datosTransferencia();
+  if (!cuenta) return { error: "El pago por transferencia todavía no está activo." };
+  const r = await apartarInscripcion(form);
+  if ("error" in r) return { error: r.error };
+  const { usuarioId, opcion, ins } = r;
+  const sb = supabaseAdmin();
+  const ahora = new Date();
+  const vigente = opcion.transferencia?.apartado_hasta && new Date(opcion.transferencia.apartado_hasta) > ahora ? opcion.transferencia.apartado_hasta : null;
+  if (!vigente && opcion.lleno) return { error: "Tu apartado venció y el cupo ya está lleno. Escríbenos a contacto@40yrd.mx." };
+  const hasta = vigente ?? new Date(ahora.getTime() + HORAS_APARTADO * 3600_000).toISOString();
+  await sb.from("inscripciones").update({ metodo_pago: "transferencia", apartado_hasta: hasta }).eq("id", ins.id).eq("estado_pago", "Pendiente");
+  const { data: c } = await sb.from("combines").select("folio").eq("id", opcion.id).single();
+  const concepto = `${c?.folio ?? "40YRD"}-${String(ins.folio_atleta).padStart(3, "0")}`;
+  if (!vigente) await auditar({ usuario_id: usuarioId, accion: "elegir_transferencia", tabla: "inscripciones", registro_id: ins.id, despues: { monto: opcion.monto, apartado_hasta: hasta } });
+  return { datos: { ...cuenta, monto: opcion.monto, concepto, apartado_hasta: hasta } };
+}
+
+const TIPOS_COMPROBANTE: Record<string, string> = { "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic" };
+
+/** El atleta sube la foto o PDF de su comprobante; la inscripción pasa a "Por validar" y el Admin la confirma. */
+export async function subirComprobante(prev: EstadoTransferencia, form: FormData): Promise<EstadoTransferencia> {
+  const quien = await atletaQuePaga(form);
+  if ("error" in quien) return { ...prev, error: quien.error };
+  const archivo = form.get("comprobante");
+  if (!(archivo instanceof File) || archivo.size === 0) return { ...prev, error: "Elige la foto o el PDF de tu comprobante." };
+  const ext = TIPOS_COMPROBANTE[archivo.type];
+  if (!ext) return { ...prev, error: "Sube una foto (JPG, PNG, WEBP o HEIC) o un PDF." };
+  if (archivo.size > 5 * 1024 * 1024) return { ...prev, error: "El archivo pesa más de 5 MB." };
+  const sb = supabaseAdmin();
+  const { data: ins } = await sb.from("inscripciones").select("id, estado_pago, metodo_pago").eq("combine_id", String(form.get("combine_id") ?? "")).eq("atleta_id", quien.atletaId).maybeSingle();
+  if (!ins || ins.metodo_pago !== "transferencia") return { ...prev, error: "Primero elige pagar por transferencia." };
+  if (ins.estado_pago === "Pagado") return { ...prev, error: "Tu pago ya está confirmado." };
+  const path = `${ins.id}/comprobante-${Date.now()}.${ext}`;
+  const { error } = await sb.storage.from("comprobantes").upload(path, archivo, { contentType: archivo.type });
+  if (error) return { ...prev, error: "No pudimos subir tu comprobante. Intenta de nuevo." };
+  await sb.from("inscripciones").update({ estado_pago: "Por validar", comprobante_path: path, comprobante_en: new Date().toISOString() }).eq("id", ins.id);
+  await auditar({ usuario_id: quien.usuarioId, accion: "subir_comprobante", tabla: "inscripciones", registro_id: ins.id, despues: { path } });
+  return { subido: true };
 }

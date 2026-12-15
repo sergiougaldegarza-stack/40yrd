@@ -47,7 +47,7 @@ export function FormularioRegistro({ ligas, categorias, equipos, posiciones }: P
           <p>Enviamos un enlace a <b>{estado.correo}</b>. Ábrelo para confirmar el correo y activar la cuenta.</p>
           <p className="mt-2 text-suave">Para entrar se usa la CURP (o el pasaporte, si es extranjero) y la contraseña que elegiste. Tu perfil se vuelve público después de tu primer Combine, con la hoja de consentimiento firmada.</p>
         </div>
-        {(estado.combines?.length ?? 0) > 0 && <InscribirCombine combines={estado.combines!} pase={estado.pase} titulo="Aparta tu lugar: paga tu Combine" />}
+        {(estado.combines?.length ?? 0) > 0 && <InscribirCombine combines={estado.combines!} pase={estado.pase} mp={estado.mp} transf={estado.transf} titulo="Aparta tu lugar: paga tu Combine" />}
       </div>
     );
 

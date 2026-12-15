@@ -7,9 +7,10 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 import { esquemaPreregistro } from "@/lib/validacion";
 import { normalizarHighlights } from "@/lib/highlights";
 import { mpConfigurado, paseDePago } from "@/lib/mercadoPago";
+import { transferenciaConfigurada } from "@/lib/transferencia";
 import { combinesParaAtleta, type OpcionCombine } from "@/lib/inscripcionEnLinea";
 
-export type EstadoRegistro = { errores?: Record<string, string>; error?: string; ok?: boolean; correo?: string; pase?: string; combines?: OpcionCombine[] } | undefined;
+export type EstadoRegistro = { errores?: Record<string, string>; error?: string; ok?: boolean; correo?: string; pase?: string; combines?: OpcionCombine[]; mp?: boolean; transf?: boolean } | undefined;
 
 const VERSION_LEGAL = "borrador-2026-12"; // cambia cuando el abogado apruebe los textos
 
@@ -98,6 +99,7 @@ export async function preRegistrar(_: EstadoRegistro, form: FormData): Promise<E
   }
   await auditar({ usuario_id: uid, accion: "pre_registro", tabla: "atletas", registro_id: atleta.id });
   // Al terminar se ofrece pagar de una vez un Combine abierto (pase firmado de 2 horas, aún sin sesión).
-  const combines = mpConfigurado() ? await combinesParaAtleta(atleta.id) : [];
-  return { ok: true, correo: d.correo, combines, pase: combines.length ? paseDePago(atleta.id) : undefined };
+  const mp = mpConfigurado(), transf = transferenciaConfigurada();
+  const combines = mp || transf ? await combinesParaAtleta(atleta.id) : [];
+  return { ok: true, correo: d.correo, combines, mp, transf, pase: combines.length ? paseDePago(atleta.id) : undefined };
 }
