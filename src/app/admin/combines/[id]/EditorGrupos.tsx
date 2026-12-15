@@ -1,6 +1,6 @@
 "use client";
 import { useActionState, useMemo, useState, useTransition } from "react";
-import { guardarGrupos, moverGrupo } from "../../acciones";
+import { enviarGrupos, guardarGrupos, moverGrupo } from "../../acciones";
 import { Aviso } from "@/components/ui";
 import { bloquesConInscritos, ordenarGrupos, posCorta, sugerirGrupos, totalesPorGrupo, type ConfigGrupos } from "@/lib/fieldGrupos";
 
@@ -21,6 +21,7 @@ export function EditorGrupos({ combineId, ordenPos, atletas, guardada }: { combi
   const [tope, setTope] = useState(guardada?.tope ? String(guardada.tope) : "");
   const [estado, accion, pendiente] = useActionState(guardarGrupos, undefined);
   const [moviendo, iniciar] = useTransition();
+  const [envio, enviar, enviando] = useActionState(enviarGrupos, undefined);
   const [abierto, setAbierto] = useState<number | null>(null);
 
   const grupos = Array.from({ length: n }, (_, k) => ({ nombre: `G${k + 1}`, posiciones: posiciones.filter((p) => asig[p] === k) }));
@@ -113,10 +114,27 @@ export function EditorGrupos({ combineId, ordenPos, atletas, guardada }: { combi
         <button className="btn btn-marca" disabled={pendiente || sinGrupo.length > 0}>{guardada ? "Guardar y reasignar" : "Guardar grupos"}</button>
         {sinGrupo.length > 0 && <span className="text-xs text-bajo">Asigna todas las posiciones a un grupo.</span>}
         {nombresGuardados.length > 0 && <a href={`/admin/combines/${combineId}/hojas`} target="_blank" className="btn btn-sec">🖨 Hojas de respaldo por grupo</a>}
+        {nombresGuardados.length > 0 && <a href={`/admin/combines/${combineId}/lista-grupos`} target="_blank" className="btn btn-sec">📋 Lista de grupos (registro)</a>}
       </form>
       <p className="text-xs text-suave">Regla: linieros (OT, OG, C, DT, DE) juntos · WR con CB, S y DB · QB con RB · LB con TE. Puedes mover cualquier posición con un clic. Si un grupo pasa del máximo se parte en partes parejas (G1a, G1b…). Guardar reasigna a todos y borra los ajustes a mano. Position Drills sigue siendo por posición.</p>
       {estado?.error && <Aviso tipo="error">{estado.error}</Aviso>}
       {estado?.ok && <Aviso tipo="ok">{estado.ok}</Aviso>}
+
+      {nombresGuardados.length > 0 && (
+        <div className="rounded-lg border border-borde p-3">
+          <div className="mb-1 text-sm font-bold">📧 Avisar a cada inscrito su grupo (1–2 días antes)</div>
+          <p className="mb-2 text-xs text-suave">Cada inscrito pagado (y su tutor) recibe un correo solo con su folio, su nombre y su grupo.
+            {guardada?.enviado_en ? ` Última vez: ${new Date(guardada.enviado_en).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Mexico_City" })} a ${guardada.enviados ?? 0} inscritos.` : " Aún no se ha enviado."}</p>
+          <form action={enviar} className="flex flex-wrap items-center gap-2"
+            onSubmit={(e) => { if (!confirm(`¿Enviar a ${atletas.length} inscritos el aviso de su grupo?`)) e.preventDefault(); }}>
+            <input type="hidden" name="combine_id" value={combineId} />
+            <a href={`/admin/combines/${combineId}/correo-grupos`} target="_blank" className="btn btn-sec">👁 Ver correo</a>
+            <button className="btn btn-marca" disabled={enviando}>{enviando ? "Enviando…" : guardada?.enviado_en ? "Reenviar aviso" : "Enviar aviso de grupo"}</button>
+          </form>
+          {envio?.error && <div className="mt-2"><Aviso tipo="error">{envio.error}</Aviso></div>}
+          {envio?.ok && <div className="mt-2"><Aviso tipo="ok">{envio.ok}</Aviso></div>}
+        </div>
+      )}
 
       {nombresGuardados.length > 0 && (
         <details className="rounded-lg border border-borde p-3">
