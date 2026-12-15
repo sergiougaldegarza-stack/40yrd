@@ -34,7 +34,7 @@ export function htmlConfirmacion({ c, a, folio_atleta }: Datos, sitio = urlSitio
  </td></tr>
  <tr><td style="padding:30px 32px 8px">
    <div style="display:inline-block;background:rgba(0,199,149,.15);color:#00c795;font-size:11px;font-weight:800;letter-spacing:.16em;padding:5px 10px;border-radius:999px">✓ INSCRIPCIÓN CONFIRMADA · PAGO RECIBIDO</div>
-   <h1 style="margin:16px 0 4px;font-size:30px;line-height:1.1;font-style:italic;font-weight:900;letter-spacing:-.01em;color:#00c795">${esc(a.nombre_completo.trim().toUpperCase())}</h1>
+   <h1 style="margin:16px 0 4px;font-size:30px;line-height:1.1;font-style:italic;font-weight:900;letter-spacing:-.01em;color:#f8fafc">${esc(a.nombre_completo.trim().toUpperCase())}</h1>
    <p style="margin:12px 0 0;color:#cbd5e1;font-size:15px;line-height:1.55">Tu lugar en el <b style="color:#f8fafc">${esc(c.nombre)}</b> está apartado. Llega listo para medirte contra el estándar de la NFL.</p>
  </td></tr>
  <tr><td style="padding:22px 32px 6px">
