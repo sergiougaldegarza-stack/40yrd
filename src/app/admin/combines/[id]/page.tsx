@@ -85,7 +85,7 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
               const a = i.atletas as unknown as At;
               return (
                 <div key={i.id} className="flex flex-wrap items-center gap-3 border-t border-borde py-2 text-sm first:border-0">
-                  <span className="num w-24">{c.folio}-{String(i.folio_atleta).padStart(3, "0")}</span>
+                  <span className="num whitespace-nowrap">{c.folio}-{String(i.folio_atleta).padStart(3, "0")}</span>
                   <span className="min-w-40 flex-1">{a.nombre_completo}</span>
                   <span className="num">{dinero(i.precio_aplicado)}</span>
                   <span className="text-xs text-suave">{i.comprobante_en ? `Subido ${fecha(i.comprobante_en)}` : ""}</span>
