@@ -29,7 +29,7 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
   if (!c) notFound();
   if (u.rol === "admin_combine" && c.admin_combine_id !== u.id) notFound();
   const [{ data: ins }, { data: evs }, { data: drs }, { data: pos }] = await Promise.all([
-    sb.from("inscripciones").select(`id, folio_atleta, estado_pago, grupo, confirmacion_enviada_en, precio_aplicado, descuento_sede, pagos(estado, metodo, monto, actualizado_en), atletas(nombre_completo, numero_documento, equipo_id, posicion_principal, consentimiento_path, ${SELECT_CONSENTIMIENTO})`).eq("combine_id", id).order("folio_atleta"),
+    sb.from("inscripciones").select(`id, folio_atleta, estado_pago, grupo, confirmacion_enviada_en, precio_aplicado, descuento_sede, metodo_pago, apartado_hasta, comprobante_path, comprobante_en, pagos(estado, metodo, monto, actualizado_en), atletas(nombre_completo, numero_documento, equipo_id, posicion_principal, consentimiento_path, ${SELECT_CONSENTIMIENTO})`).eq("combine_id", id).order("folio_atleta"),
     sb.from("evaluaciones").select(`id, estado, estado_captura, alertas, puntuacion, estrellas, completa, folio_atleta, atletas(nombre_completo, consentimiento_path, ${SELECT_CONSENTIMIENTO})`).eq("combine_id", id).order("folio_atleta"),
     sb.from("drills_evaluaciones").select("id, folio_atleta, grupo, drills_total, drills_marcados, promedio, estrellas, estado, atletas(nombre_completo)").eq("combine_id", id).order("folio_atleta"),
     sb.from("posiciones").select("codigo").order("orden"),
@@ -47,6 +47,15 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
   const pagadas = (ins ?? []).filter((i) => i.estado_pago === "Pagado");
   const cobrado = pagadas.reduce((s, i) => s + Number(i.precio_aplicado ?? 0), 0);
   const conDescuento = (ins ?? []).filter((i) => i.descuento_sede);
+  // Comprobantes de transferencia (bucket privado): enlaces temporales de 10 minutos.
+  const conComprobante = (ins ?? []).filter((i) => i.comprobante_path);
+  const urlsComprobante = new Map<string, string>();
+  if (conComprobante.length) {
+    const { data: firmadas } = await sb.storage.from("comprobantes").createSignedUrls(conComprobante.map((i) => i.comprobante_path!), 600);
+    (firmadas ?? []).forEach((f, k) => f.signedUrl && urlsComprobante.set(conComprobante[k].id, f.signedUrl));
+  }
+  const porValidar = (ins ?? []).filter((i) => i.estado_pago === "Por validar");
+  const ahoraIso = new Date().toISOString();
   const drills = drs ?? [];
   const drillsBorrador = drills.filter((d) => d.estado === "borrador").length;
   const drillsEnviados = drills.filter((d) => d.estado === "enviada").length;
@@ -67,7 +76,27 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
 
       <section className="tarjeta mb-6 p-5">
         <h2 className="titulo mb-1 text-sm">1 · Inscritos ({ins?.length ?? 0})</h2>
-        <p className="mb-3 text-xs text-suave">El atleta necesita su Pre-registro. Los pagos en línea (Mercado Pago) se marcan solos como Pagado; aquí puedes anotar a mano transferencias directas o casos especiales.</p>
+        <p className="mb-3 text-xs text-suave">El atleta necesita su Pre-registro. Los pagos con Mercado Pago se marcan solos como Pagado. Las transferencias directas llegan con su comprobante para que las confirmes aquí.</p>
+        {porValidar.length > 0 && (
+          <div className="mb-4 rounded-xl border border-normal/50 bg-normal/10 p-4">
+            <h3 className="mb-2 text-sm font-bold">🧾 Transferencias por validar ({porValidar.length})</h3>
+            <p className="mb-2 text-xs text-suave">Revisa que el depósito esté en tu cuenta por el monto exacto y con el folio como concepto. Al confirmar, sale el correo de confirmación.</p>
+            {porValidar.map((i) => {
+              const a = i.atletas as unknown as At;
+              return (
+                <div key={i.id} className="flex flex-wrap items-center gap-3 border-t border-borde py-2 text-sm first:border-0">
+                  <span className="num whitespace-nowrap">{c.folio}-{String(i.folio_atleta).padStart(3, "0")}</span>
+                  <span className="min-w-40 flex-1">{a.nombre_completo}</span>
+                  <span className="num">{dinero(i.precio_aplicado)}</span>
+                  <span className="text-xs text-suave">{i.comprobante_en ? `Subido ${fecha(i.comprobante_en)}` : ""}</span>
+                  {urlsComprobante.get(i.id) && <a href={urlsComprobante.get(i.id)} target="_blank" rel="noreferrer" className="text-marca">Ver comprobante</a>}
+                  <form action={cambiarPago}><input type="hidden" name="inscripcion_id" value={i.id} /><input type="hidden" name="pago" value="Pagado" /><button className="btn btn-marca min-h-8 px-3 py-1 text-xs">✓ Confirmar pago</button></form>
+                  <form action={cambiarPago}><input type="hidden" name="inscripcion_id" value={i.id} /><input type="hidden" name="pago" value="Pendiente" /><button className="text-xs text-bajo">Rechazar</button></form>
+                </div>
+              );
+            })}
+          </div>
+        )}
         <FormInscribir combineId={id} />
         {(ins ?? []).length > 0 && (
           <div className="mt-4 overflow-x-auto">
@@ -83,11 +112,17 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
                       <td className="text-xs">
                         <span className="num">{dinero(i.precio_aplicado)}</span>{i.descuento_sede && <span className="chip ml-1">Sede</span>}
                         {(() => { const p = ultimoPago(i.pagos as Pg[]); return p ? <span className="block text-suave">MP · {nombreMetodo[p.metodo ?? ""] ?? p.metodo} · {p.estado === "approved" ? "aprobado" : p.estado === "pending" ? "pendiente" : p.estado}</span> : null; })()}
+                        {i.metodo_pago === "transferencia" && (
+                          <span className="block text-suave">
+                            Transferencia{i.estado_pago === "Pendiente" && i.apartado_hasta ? (i.apartado_hasta > ahoraIso ? ` · apartado hasta ${fecha(i.apartado_hasta)}` : " · apartado vencido") : ""}
+                            {urlsComprobante.get(i.id) && <> · <a href={urlsComprobante.get(i.id)} target="_blank" rel="noreferrer" className="text-marca">comprobante</a></>}
+                          </span>
+                        )}
                       </td>
                       <td>
                         <form action={cambiarPago} className="flex gap-1">
                           <input type="hidden" name="inscripcion_id" value={i.id} />
-                          <select name="pago" defaultValue={i.estado_pago} className="campo min-h-9 py-1 text-xs">{["Pendiente", "Por validar", "Pagado", "Reembolsado", "Perdido"].map((p) => <option key={p}>{p}</option>)}</select>
+                          <select key={i.estado_pago} name="pago" defaultValue={i.estado_pago} className="campo min-h-9 py-1 text-xs">{["Pendiente", "Por validar", "Pagado", "Reembolsado", "Perdido"].map((p) => <option key={p}>{p}</option>)}</select>
                           <button className="text-xs text-marca">Guardar</button>
                         </form>
                       </td>
