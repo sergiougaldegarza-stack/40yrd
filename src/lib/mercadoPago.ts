@@ -54,6 +54,7 @@ export async function crearOrden(p: {
       config: {
         statement_descriptor: "40 YRD",
         default_payment_due_date: vigencia,
+        payment_method: { max_installments: 1 }, // solo un pago, sin meses (Checo 2026-12-15)
         online: { success_url: regreso, pending_url: regreso, failure_url: regreso, auto_return: "approved" },
       },
     }),
