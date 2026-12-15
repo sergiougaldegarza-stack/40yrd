@@ -16,7 +16,6 @@ type Datos = {
 };
 
 export function htmlConfirmacion({ c, a, folio_atleta }: Datos, sitio = urlSitio()) {
-  const nombreCorto = a.nombre_completo.trim().split(/\s+/)[0] ?? a.nombre_completo;
   const posicion = a.posicion_principal.replace("OL_", "OL ");
   const equipo = a.equipo;
   const f = new Intl.DateTimeFormat("es-MX", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${c.fecha}T12:00:00Z`));
@@ -24,7 +23,7 @@ export function htmlConfirmacion({ c, a, folio_atleta }: Datos, sitio = urlSitio
   const folio3 = String(folio_atleta).padStart(3, "0");
   const codigoQR = `${c.folio}-${folio3}`;
   const filaHora = c.hora_inicio
-    ? `<tr><td style="color:#94a3b8;padding:3px 14px 3px 0;white-space:nowrap;vertical-align:top">⏰ Inicio</td><td style="font-weight:700">${esc(c.hora_inicio.slice(0, 5))} h <span style="color:#94a3b8;font-weight:400">(llega 30 min antes)</span></td></tr>`
+    ? `<tr><td style="color:#94a3b8;padding:3px 14px 3px 0;white-space:nowrap;vertical-align:top">⏰ Inicio</td><td style="font-weight:700">${esc(c.hora_inicio.slice(0, 5))} h <span style="color:#94a3b8;font-weight:400">(llega 1 h antes)</span></td></tr>`
     : "";
   return `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#0b1222">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b1222;font-family:Inter,'Segoe UI',Arial,sans-serif;color:#f8fafc"><tr><td align="center" style="padding:28px 12px">
@@ -35,7 +34,7 @@ export function htmlConfirmacion({ c, a, folio_atleta }: Datos, sitio = urlSitio
  </td></tr>
  <tr><td style="padding:30px 32px 8px">
    <div style="display:inline-block;background:rgba(0,199,149,.15);color:#00c795;font-size:11px;font-weight:800;letter-spacing:.16em;padding:5px 10px;border-radius:999px">✓ INSCRIPCIÓN CONFIRMADA · PAGO RECIBIDO</div>
-   <h1 style="margin:16px 0 4px;font-size:34px;line-height:1.05;font-style:italic;font-weight:900;letter-spacing:-.01em">¡ESTÁS DENTRO,<br><span style="color:#00c795">${esc(nombreCorto.toUpperCase())}!</span></h1>
+   <h1 style="margin:16px 0 4px;font-size:30px;line-height:1.1;font-style:italic;font-weight:900;letter-spacing:-.01em;color:#f8fafc">${esc(a.nombre_completo.trim().toUpperCase())}</h1>
    <p style="margin:12px 0 0;color:#cbd5e1;font-size:15px;line-height:1.55">Tu lugar en el <b style="color:#f8fafc">${esc(c.nombre)}</b> está apartado. Llega listo para medirte contra el estándar de la NFL.</p>
  </td></tr>
  <tr><td style="padding:22px 32px 6px">
@@ -60,7 +59,7 @@ export function htmlConfirmacion({ c, a, folio_atleta }: Datos, sitio = urlSitio
   </table>
  </td></tr>
  <tr><td style="padding:14px 32px 4px">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:rgba(245,197,66,.1);border:1px solid rgba(245,197,66,.45);border-radius:12px"><tr><td style="padding:12px 16px;font-size:14px;color:#fde68a"><b>⏱ Llega 30 minutos antes.</b> <span style="color:#e2e8f0">Confirmamos tu registro y tomamos tus medidas en una carpa cerrada, con tu papá, mamá o tutor presente.</span></td></tr></table>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:rgba(245,197,66,.1);border:1px solid rgba(245,197,66,.45);border-radius:12px"><tr><td style="padding:12px 16px;font-size:14px;color:#fde68a"><b>⏱ Llega 1 hora antes.</b> <span style="color:#e2e8f0">Confirmaremos tu participación y tomaremos tus medidas corporales.</span></td></tr></table>
  </td></tr>
  <tr><td style="padding:18px 32px 4px">
    <div style="font-size:12px;letter-spacing:.16em;color:#00c795;font-weight:800">QUÉ LLEVAR</div>
@@ -72,7 +71,7 @@ export function htmlConfirmacion({ c, a, folio_atleta }: Datos, sitio = urlSitio
  </td></tr>
  <tr><td style="padding:18px 32px 4px">
    <div style="font-size:12px;letter-spacing:.16em;color:#00c795;font-weight:800">TUS PRUEBAS</div>
-   <div style="margin-top:8px;font-size:13px;color:#cbd5e1;line-height:1.8">⚡ 10 y 40 yardas &nbsp;·&nbsp; 〰 Shuttle y 3 conos &nbsp;·&nbsp; 🔥 Salto vertical y de longitud &nbsp;·&nbsp; 🏋 Bench Press &nbsp;·&nbsp; 🏈 Position Drills</div>
+   <div style="margin-top:8px;font-size:13px;color:#cbd5e1;line-height:1.8">⚡ 10 yrd y 40 yrd Dash &nbsp;·&nbsp; 〰 20 yrd Shuttle &nbsp;·&nbsp; 🔺 3 Cone Drill &nbsp;·&nbsp; 🔥 Vertical y Broad Jump &nbsp;·&nbsp; 🏋 Bench Press &nbsp;·&nbsp; 🏈 Position Drills</div>
  </td></tr>
  <tr><td align="center" style="padding:24px 32px 8px">
    <a href="${sitio}/pruebas" style="display:inline-block;background:#00c795;color:#0f172a;font-weight:900;font-size:15px;padding:14px 26px;border-radius:10px;text-decoration:none;letter-spacing:.02em">CONOCE LAS PRUEBAS</a>
