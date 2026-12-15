@@ -1,16 +1,23 @@
 import Link from "next/link";
 import { Encabezado } from "@/components/ui";
-import { mpConfigurado, procesarPago } from "@/lib/mercadoPago";
+import { mpConfigurado, procesarOrden } from "@/lib/mercadoPago";
+import { supabaseAdmin } from "@/lib/supabase/server";
 
 export const metadata = { title: "Pago" };
 
 /** Regreso desde Mercado Pago. Se consulta el pago directamente (no se confía en los parámetros de la URL). */
 export default async function ResultadoPago({ searchParams }: PageProps<"/pago/resultado">) {
   const sp = await searchParams;
-  const pagoId = typeof sp.payment_id === "string" && /^\d+$/.test(sp.payment_id) ? sp.payment_id : null;
+  // La order se identifica por order_id o, si no viene, por la última order que creamos para esa inscripción.
+  let ordenId = typeof sp.order_id === "string" && /^[A-Za-z0-9_-]{6,64}$/.test(sp.order_id) ? sp.order_id : null;
+  const ref = typeof sp.external_reference === "string" && /^[0-9a-f-]{36}$/.test(sp.external_reference) ? sp.external_reference : null;
+  if (!ordenId && ref && mpConfigurado()) {
+    const { data } = await supabaseAdmin().from("pagos").select("mp_pago_id").eq("inscripcion_id", ref).order("creado_en", { ascending: false }).limit(1).maybeSingle();
+    ordenId = data?.mp_pago_id ?? null;
+  }
   let estado = "desconocido";
-  if (pagoId && mpConfigurado()) {
-    try { estado = (await procesarPago(pagoId)).estado; } catch (e) { console.error(e); }
+  if (ordenId && mpConfigurado()) {
+    try { estado = (await procesarOrden(ordenId)).estado; } catch (e) { console.error(e); }
   } else if (sp.status === "null" || sp.collection_status === "null") estado = "cancelado";
 
   const textos: Record<string, { t: string; d: string; color: string }> = {

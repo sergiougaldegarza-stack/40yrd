@@ -3,12 +3,13 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { urlSitio } from "@/lib/correo";
 import { enviarConfirmacionInscripcion } from "@/lib/correoConfirmacion";
+import { diasHastaCierre, estadoDeOrden } from "@/lib/mercadoPagoEstados";
 
 /**
- * Pago en línea con Mercado Pago Checkout Pro (vía Preferences API).
+ * Pago en línea con Mercado Pago Checkout Pro (vía Orders API).
  * La página de pago es de Mercado Pago: nunca vemos ni guardamos datos de tarjeta.
  * Llaves (las pega Checo en Vercel, nunca por chat):
- *   MP_ACCESS_TOKEN    Access Token de la cuenta (TEST-… para pruebas, APP_USR-… en producción)
+ *   MP_ACCESS_TOKEN    Access Token (el de prueba de la aplicación para la vista previa; el de producción para 40yrd.mx)
  *   MP_WEBHOOK_SECRET  Clave secreta de las notificaciones (Webhooks), para validar la firma
  */
 const API = "https://api.mercadopago.com";
@@ -25,70 +26,81 @@ async function mp<T>(ruta: string, init: RequestInit = {}): Promise<T> {
   return r.json() as Promise<T>;
 }
 
-export async function crearPreferencia(p: {
+/**
+ * Crea la order de Checkout Pro (Orders API; Preferences será descontinuada por Mercado Pago).
+ * Los avisos (webhooks) se configuran en el panel de MP: evento "Order", URL de prueba = vista previa, producción = 40yrd.mx.
+ */
+export async function crearOrden(p: {
   inscripcionId: string; titulo: string; descripcion: string; monto: number; correo: string | null; cierra: string;
 }) {
-  // En la vista previa de Vercel, Mercado Pago debe regresar y avisar a la misma vista previa (no a 40yrd.mx).
+  // En la vista previa de Vercel, Mercado Pago debe regresar a la misma vista previa (no a 40yrd.mx).
   const sitio = process.env.VERCEL_ENV === "preview" && process.env.VERCEL_BRANCH_URL ? `https://${process.env.VERCEL_BRANCH_URL}` : urlSitio();
-  // Vence al final del día de cierre (hora de CDMX); OXXO/tiendas no pueden pagarse después.
-  const vence = `${p.cierra}T23:59:59.000-06:00`;
-  const pref = await mp<{ id: string; init_point: string; sandbox_init_point: string }>("/checkout/preferences", {
+  // Se puede pagar (también OXXO/tiendas) solo hasta el cierre de inscripciones.
+  const vigencia = `P${diasHastaCierre(p.cierra)}D`;
+  const monto = p.monto.toFixed(2);
+  const regreso = `${sitio}/pago/resultado`;
+  return mp<{ id: string; checkout_url: string; status: string }>("/v1/orders", {
     method: "POST",
-    headers: { "X-Idempotency-Key": `${p.inscripcionId}-${Date.now()}` },
+    headers: { "X-Idempotency-Key": crypto.randomUUID() },
     body: JSON.stringify({
-      items: [{ id: p.inscripcionId, title: p.titulo, description: p.descripcion, category_id: "services", quantity: 1, currency_id: "MXN", unit_price: p.monto }],
-      payer: p.correo ? { email: p.correo } : undefined,
+      type: "online",
+      processing_mode: "manual",
+      total_amount: monto,
       external_reference: p.inscripcionId,
-      notification_url: `${sitio}/api/mercadopago/webhook`,
-      back_urls: { success: `${sitio}/pago/resultado`, pending: `${sitio}/pago/resultado`, failure: `${sitio}/pago/resultado` },
-      auto_return: "approved",
-      statement_descriptor: "40 YRD",
-      expires: true,
-      expiration_date_to: vence,
-      date_of_expiration: vence,
+      description: p.descripcion.slice(0, 250),
+      expiration_time: vigencia,
+      payer: p.correo ? { email: p.correo } : undefined,
+      items: [{ title: p.titulo.slice(0, 250), unit_price: monto, quantity: 1, external_code: p.inscripcionId.slice(0, 30), description: p.descripcion.slice(0, 250), category_id: "services" }],
+      config: {
+        statement_descriptor: "40 YRD",
+        default_payment_due_date: vigencia,
+        online: { success_url: regreso, pending_url: regreso, failure_url: regreso, auto_return: "approved" },
+      },
     }),
   });
-  return pref;
 }
 
-type PagoMP = {
-  id: number; status: string; status_detail: string; external_reference: string | null;
-  transaction_amount: number; payment_type_id: string; payment_method_id: string; currency_id: string;
+type PagoOrden = { id?: string | number; status?: string; status_detail?: string; amount?: string; paid_amount?: string; payment_method?: { id?: string; type?: string } };
+type OrdenMP = {
+  id: string; status: string; status_detail: string; external_reference: string | null; total_amount: string; total_paid_amount?: string; currency?: string;
+  transactions?: { payments?: PagoOrden[] };
 };
 
 /**
- * Consulta el pago directamente en Mercado Pago (nunca se confía en lo que diga el aviso)
- * y actualiza la inscripción. Al quedar aprobado sale el correo de confirmación.
+ * Consulta la order directamente en Mercado Pago (nunca se confía en lo que diga el aviso o la URL)
+ * y actualiza la inscripción. Al quedar pagada sale el correo de confirmación.
  */
-export async function procesarPago(mpPagoId: string): Promise<{ estado: string; inscripcionId: string | null }> {
-  const p = await mp<PagoMP>(`/v1/payments/${encodeURIComponent(mpPagoId)}`);
-  const inscripcionId = p.external_reference;
-  if (!inscripcionId) return { estado: p.status, inscripcionId: null };
+export async function procesarOrden(ordenId: string): Promise<{ estado: string; inscripcionId: string | null }> {
+  const o = await mp<OrdenMP>(`/v1/orders/${encodeURIComponent(ordenId)}`);
+  const estado = estadoDeOrden(o.status);
+  const inscripcionId = o.external_reference;
+  if (!inscripcionId) return { estado, inscripcionId: null };
   const sb = supabaseAdmin();
   const { data: ins } = await sb.from("inscripciones").select("id, estado_pago, precio_aplicado").eq("id", inscripcionId).maybeSingle();
-  if (!ins) return { estado: p.status, inscripcionId: null };
+  if (!ins) return { estado, inscripcionId: null };
 
+  const pago = o.transactions?.payments?.[0];
   await sb.from("pagos").upsert({
-    inscripcion_id: ins.id, mp_pago_id: String(p.id), estado: p.status, estado_detalle: p.status_detail,
-    metodo: p.payment_type_id, medio: p.payment_method_id, monto: p.transaction_amount, actualizado_en: new Date().toISOString(),
+    inscripcion_id: ins.id, mp_pago_id: o.id, preferencia_id: o.id, estado: o.status, estado_detalle: o.status_detail,
+    metodo: pago?.payment_method?.type ?? null, medio: pago?.payment_method?.id ?? null, monto: Number(o.total_amount), actualizado_en: new Date().toISOString(),
   }, { onConflict: "mp_pago_id" });
 
-  const montoOk = p.currency_id === "MXN" && Number(p.transaction_amount) + 0.01 >= Number(ins.precio_aplicado ?? 0);
-  if (p.status === "approved" && montoOk && ins.estado_pago !== "Pagado") {
+  const montoOk = (o.currency ?? "MXN") === "MXN" && Number(o.total_amount) + 0.01 >= Number(ins.precio_aplicado ?? 0);
+  if (estado === "approved" && montoOk && ins.estado_pago !== "Pagado") {
     await sb.from("inscripciones").update({ estado_pago: "Pagado" }).eq("id", ins.id);
-    await sb.from("auditoria").insert({ accion: "pago_en_linea", tabla: "inscripciones", registro_id: ins.id, despues: { mp_pago_id: String(p.id), monto: p.transaction_amount, metodo: p.payment_type_id } });
+    await sb.from("auditoria").insert({ accion: "pago_en_linea", tabla: "inscripciones", registro_id: ins.id, despues: { mp_orden_id: o.id, monto: o.total_amount, metodo: pago?.payment_method?.type ?? null } });
     await enviarConfirmacionInscripcion(ins.id);
-  } else if ((p.status === "refunded" || p.status === "charged_back") && ins.estado_pago === "Pagado") {
+  } else if (estado === "refunded" && ins.estado_pago === "Pagado") {
     await sb.from("inscripciones").update({ estado_pago: "Reembolsado" }).eq("id", ins.id);
-    await sb.from("auditoria").insert({ accion: "pago_reembolsado_mp", tabla: "inscripciones", registro_id: ins.id, despues: { mp_pago_id: String(p.id), estado: p.status } });
+    await sb.from("auditoria").insert({ accion: "pago_reembolsado_mp", tabla: "inscripciones", registro_id: ins.id, despues: { mp_orden_id: o.id, estado: o.status } });
   }
-  return { estado: p.status, inscripcionId: ins.id };
+  return { estado, inscripcionId: ins.id };
 }
 
 /**
  * Firma del aviso de Mercado Pago (encabezado x-signature "ts=…,v1=…").
  * Plantilla: id:<data.id>;request-id:<x-request-id>;ts:<ts>;  con HMAC-SHA256 y la clave secreta.
- * Sin MP_WEBHOOK_SECRET se acepta el aviso, porque de todos modos el pago se consulta en Mercado Pago.
+ * Sin MP_WEBHOOK_SECRET se acepta el aviso, porque de todos modos la order se consulta en Mercado Pago.
  */
 export function firmaValida(firma: string | null, requestId: string | null, dataId: string) {
   const secreto = process.env.MP_WEBHOOK_SECRET;

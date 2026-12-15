@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { usuarioActual } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { auditar } from "@/lib/auditoria";
-import { crearPreferencia, leerPaseDePago, mpConfigurado } from "@/lib/mercadoPago";
+import { crearOrden, leerPaseDePago, mpConfigurado } from "@/lib/mercadoPago";
 import { combinesParaAtleta } from "@/lib/inscripcionEnLinea";
 
 export type EstadoPago = { error?: string } | undefined;
@@ -48,7 +48,7 @@ export async function pagarInscripcion(_: EstadoPago, form: FormData): Promise<E
   const { data: a } = await sb.from("atletas").select("nombre_completo, correo").eq("id", atletaId).single();
   let url: string;
   try {
-    const pref = await crearPreferencia({
+    const orden = await crearOrden({
       inscripcionId: ins.id,
       titulo: `Inscripción ${opcion.nombre}`,
       descripcion: `${a?.nombre_completo ?? "Atleta"} · ${opcion.sede}, ${opcion.ciudad} · ${opcion.fecha}`,
@@ -56,8 +56,8 @@ export async function pagarInscripcion(_: EstadoPago, form: FormData): Promise<E
       correo: a?.correo ?? null,
       cierra: opcion.cierra,
     });
-    await sb.from("pagos").insert({ inscripcion_id: ins.id, preferencia_id: pref.id, estado: "creado", monto: opcion.monto });
-    url = process.env.MP_ACCESS_TOKEN?.startsWith("TEST-") ? pref.sandbox_init_point : pref.init_point;
+    await sb.from("pagos").insert({ inscripcion_id: ins.id, preferencia_id: orden.id, mp_pago_id: orden.id, estado: orden.status ?? "created", monto: opcion.monto });
+    url = orden.checkout_url;
   } catch (e) {
     console.error(e);
     return { error: "Mercado Pago no respondió. Intenta de nuevo en unos minutos." };
