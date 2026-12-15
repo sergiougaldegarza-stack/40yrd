@@ -33,6 +33,6 @@ footer{margin-top:12px;font-size:11px;color:#475569}@media print{.barra{display:
 <div class="barra"><button onclick="print()">🖨 Imprimir o guardar PDF</button><span>Para el registro del día: folio, nombre completo y grupo.</span></div>
 <main><header><b>40 YRD · COMBINE</b><h1>${esc(c.nombre)} · Grupos</h1><p>${esc(c.folio)} · ${esc(c.sede ?? "")} · ${esc(c.fecha ?? "")}${c.hora_inicio ? ` · ${esc(String(c.hora_inicio).slice(0, 5))}` : ""}</p></header>
 <div class="gs">${bloques || "<p>Aún no hay grupos guardados.</p>"}</div>
-<footer>Ubica tu grupo por tu folio. Al llegar, regístrate y busca la lona de tu grupo. Llega 30 minutos antes con ropa deportiva, cleats y agua.</footer></main></body></html>`;
+<footer>Ubica tu grupo por tu folio. Al llegar, regístrate y busca la lona de tu grupo. Llega 1 hora antes con ropa deportiva, cleats y agua.</footer></main></body></html>`;
   return new NextResponse(html, { headers: { "content-type": "text/html; charset=utf-8" } });
 }

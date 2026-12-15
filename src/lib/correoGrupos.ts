@@ -16,7 +16,7 @@ export function htmlGrupos(d: DatosGrupos, para: FilaGrupo, sitio = urlSitio()) 
   const corto = para.nombre.trim().split(/\s+/)[0] ?? para.nombre;
   const f = new Intl.DateTimeFormat("es-MX", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${d.fecha}T12:00:00Z`));
   const hora = d.hora ? String(d.hora).slice(0, 5) : null;
-  const llegada = hora ? (() => { const [h, m] = hora.split(":").map(Number); const t = h * 60 + m - 30; return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`; })() : null;
+  const llegada = hora ? (() => { const [h, m] = hora.split(":").map(Number); const t = h * 60 + m - 60; return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`; })() : null;
   return `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#0b1222">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b1222;font-family:Inter,'Segoe UI',Arial,sans-serif;color:#f8fafc"><tr><td align="center" style="padding:28px 12px">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;background:#0f172a;border:1px solid #1f2a44;border-radius:18px;overflow:hidden">
@@ -30,7 +30,7 @@ export function htmlGrupos(d: DatosGrupos, para: FilaGrupo, sitio = urlSitio()) 
    <p style="margin:12px 0 0;color:#cbd5e1;font-size:15px;line-height:1.55"><b style="color:#f8fafc">${esc(d.combine)}</b> · ${esc(f)}${hora ? ` · inicio ${hora}` : ""}<br>${esc(d.sede)}, ${esc(d.ciudad)}</p>
  </td></tr>
  <tr><td style="padding:16px 32px 4px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#1e293b;border:1px solid #334155;border-radius:14px"><tr>
-   <td style="padding:14px 16px;font-size:14px;color:#e2e8f0;line-height:1.6">⏰ Llega ${llegada ? `a las <b>${llegada}</b> (30 min antes)` : "30 minutos antes"} para registrarte.<br>🚩 Al llegar, busca la lona de tu grupo.<br>🎒 Trae ropa deportiva, cleats y agua.</td>
+   <td style="padding:14px 16px;font-size:14px;color:#e2e8f0;line-height:1.6">⏰ Llega ${llegada ? `a las <b>${llegada}</b> (1 hora antes)` : "1 hora antes"} para registrarte.<br>🚩 Al llegar, busca la lona de tu grupo.<br>🎒 Trae ropa deportiva, cleats y agua.</td>
  </tr></table></td></tr>
  <tr><td style="padding:16px 32px 22px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#111c33;border:1px solid #00c795;border-radius:14px"><tr>
    <td style="padding:16px 18px"><div style="font-size:10px;letter-spacing:.16em;color:#94a3b8">FOLIO DE INSCRIPCIÓN</div><div style="font-size:30px;font-weight:900;font-style:italic;color:#f8fafc">#${String(para.folio).padStart(2, "0")}</div><div style="font-size:14px;color:#cbd5e1">${esc(para.nombre)}</div></td>
