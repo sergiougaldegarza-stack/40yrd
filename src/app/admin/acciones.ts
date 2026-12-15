@@ -11,6 +11,11 @@ import { parseIntento } from "@/lib/scoring";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { enviarCorreo, plantillaCorreo, urlSitio } from "@/lib/correo";
 import { enviarConfirmacionInscripcion } from "@/lib/correoConfirmacion";
+import { enviarResultadosOficiales } from "@/lib/correoResultados";
+import { CLAVE_VALIDA, normalizarClave } from "@/lib/fieldRecord";
+import { hoyMx } from "@/lib/fechaMx";
+import { generarGrupos, type ConfigGrupos } from "@/lib/fieldGrupos";
+import { enviarListaGrupos } from "@/lib/correoGrupos";
 import { normalizarHighlights } from "@/lib/highlights";
 import { leerListaSede } from "@/lib/precioInscripcion";
 
@@ -163,12 +168,9 @@ export async function publicar(form: FormData) {
     // Talent Card: guarda quién entró al TOP 25 con este Combine (registro permanente).
     const { data: nuevosTop } = await sb.rpc("registrar_top25");
     await auditar({ usuario_id: u.id, accion: "publicar", tabla: "combines", registro_id: combineId, despues: { evaluaciones: evs.length, nuevos_top25: nuevosTop ?? 0 } });
-    for (const e of evs) {
-      const a = e.atletas as unknown as { correo: string; nombre_completo: string; consentimiento_path: string | null; consentimientos: { tipo: string; revocado_en: string | null }[] | null };
-      if (!a || !tieneConsentimiento(a)) continue;
-      await enviarCorreo(a.correo, "Resultados del Combine publicados",
-        plantillaCorreo("¡Resultados publicados!", `Ya están publicados los resultados de <b>${a.nombre_completo}</b> en 40 YRD.`, { texto: "Ver perfil", url: `${urlSitio()}/atletas/${e.atleta_id}` }));
-    }
+    // Correo "Resultados Oficiales" (Checo 2026-12-14): solo a quien tiene consentimiento (perfil público).
+    const conConsentimiento = evs.filter((e) => { const a = e.atletas as unknown as Parameters<typeof tieneConsentimiento>[0] | null; return !!a && tieneConsentimiento(a); });
+    await enviarResultadosOficiales(conConsentimiento.map((e) => e.id));
   }
   revalidatePath("/", "layout");
   redirect(`/admin/combines/${combineId}?aviso=publicadas&n=${evs?.length ?? 0}`);
@@ -368,4 +370,86 @@ export async function guardarListaSede(_: EstadoAccion, form: FormData): Promise
   await auditar({ usuario_id: u.id, accion: "lista_equipo_sede", tabla: "combine_lista_sede", registro_id: combineId, despues: { jugadores: lista.length } });
   revalidatePath(`/admin/combines/${combineId}`);
   return { ok: `Lista del equipo sede guardada: ${lista.length} jugadores.` };
+}
+
+// ------------------------------------------------------------ Field Record (captura en sitio)
+export async function configurarFieldRecord(_: EstadoAccion, form: FormData): Promise<EstadoAccion> {
+  const u = await requiereRol("admin_general", "admin_combine");
+  const combineId = String(form.get("combine_id"));
+  const accion = String(form.get("accion"));
+  const sb = supabaseAdmin();
+  const { data: c } = await sb.from("combines").select("admin_combine_id").eq("id", combineId).single();
+  if (u.rol === "admin_combine" && c?.admin_combine_id !== u.id) return { error: "Este Combine no está a tu cargo." };
+  let cambios;
+  if (accion === "apagar") cambios = { field_record: false, field_codigo: null, field_codigo_fecha: null };
+  else {
+    const clave = normalizarClave(String(form.get("clave") ?? ""));
+    if (!CLAVE_VALIDA.test(clave)) return { error: "La clave debe tener 7 letras o números, por ejemplo QRO2026." };
+    const { data: otro } = await sb.from("combines").select("id").eq("field_record", true).eq("field_codigo", clave).neq("id", combineId).limit(1).maybeSingle();
+    if (otro) return { error: "Esa clave ya la usa otro Combine activo. Elige otra." };
+    cambios = { field_record: true, field_codigo: clave, field_codigo_fecha: hoyMx() };
+  }
+  await sb.from("combines").update(cambios).eq("id", combineId);
+  await auditar({ usuario_id: u.id, accion: accion === "apagar" ? "field_record_apagar" : "field_record_clave", tabla: "combines", registro_id: combineId });
+  revalidatePath(`/admin/combines/${combineId}`);
+  revalidatePath("/", "layout");
+  return { ok: accion === "apagar" ? "Field Record apagado." : "Clave del día guardada." };
+}
+
+// ------------------------------------------------------------ Field Record · grupos de rotación
+async function combineACargo(combineId: string) {
+  const u = await requiereRol("admin_general", "admin_combine");
+  const { data: c } = await supabaseAdmin().from("combines").select("admin_combine_id").eq("id", combineId).single();
+  if (u.rol === "admin_combine" && c?.admin_combine_id !== u.id) return null;
+  return u;
+}
+
+/** Guarda la configuración de grupos y asigna a cada inscrito pagado su grupo (reemplaza ajustes previos). */
+export async function guardarGrupos(_: EstadoAccion, form: FormData): Promise<EstadoAccion> {
+  const combineId = String(form.get("combine_id"));
+  const u = await combineACargo(combineId);
+  if (!u) return { error: "Este Combine no está a tu cargo." };
+  let cfg: ConfigGrupos;
+  try {
+    cfg = JSON.parse(String(form.get("config")));
+  } catch {
+    return { error: "Configuración no válida." };
+  }
+  cfg.grupos = (cfg.grupos ?? []).filter((g) => g.posiciones.length > 0).map((g, k) => ({ nombre: `G${k + 1}`, posiciones: g.posiciones }));
+  cfg.tope = cfg.tope && cfg.tope > 0 ? Math.floor(cfg.tope) : null;
+  if (!cfg.grupos.length) return { error: "Marca al menos una posición en un grupo." };
+  const sb = supabaseAdmin();
+  const { data: ins } = await sb.from("inscripciones").select("id, folio_atleta, atletas(posicion_principal)").eq("combine_id", combineId).eq("estado_pago", "Pagado");
+  const asign = generarGrupos(cfg, (ins ?? []).map((i) => ({ id: i.id, folio: i.folio_atleta, posicion: (i.atletas as unknown as { posicion_principal: string }).posicion_principal })));
+  await sb.from("combines").update({ field_grupos: cfg }).eq("id", combineId);
+  const porGrupo = new Map<string, string[]>();
+  for (const [id, g] of asign) porGrupo.set(g, [...(porGrupo.get(g) ?? []), id]);
+  await Promise.all([...porGrupo].map(([g, ids]) => sb.from("inscripciones").update({ grupo: g }).in("id", ids)));
+  await auditar({ usuario_id: u.id, accion: "field_grupos", tabla: "combines", registro_id: combineId });
+  revalidatePath(`/admin/combines/${combineId}`);
+  return { ok: `Grupos guardados: ${porGrupo.size} grupo${porGrupo.size === 1 ? "" : "s"}.` };
+}
+
+/** Mueve a un atleta de grupo a mano. */
+export async function moverGrupo(combineId: string, inscripcionId: string, grupo: string) {
+  const u = await combineACargo(combineId);
+  if (!u) return { error: "Este Combine no está a tu cargo." };
+  await supabaseAdmin().from("inscripciones").update({ grupo: grupo || null }).eq("id", inscripcionId).eq("combine_id", combineId);
+  revalidatePath(`/admin/combines/${combineId}`);
+  return { ok: true };
+}
+
+/** Envía a cada inscrito pagado un correo con su folio, su nombre y su grupo. */
+export async function enviarGrupos(_: EstadoAccion, form: FormData): Promise<EstadoAccion> {
+  const combineId = String(form.get("combine_id"));
+  const u = await combineACargo(combineId);
+  if (!u) return { error: "Este Combine no está a tu cargo." };
+  const sb = supabaseAdmin();
+  const { data: c } = await sb.from("combines").select("field_grupos").eq("id", combineId).single();
+  if (!c?.field_grupos) return { error: "Primero guarda los grupos." };
+  const r = await enviarListaGrupos(combineId);
+  await sb.from("combines").update({ field_grupos: { ...c.field_grupos, enviado_en: new Date().toISOString(), enviados: r.enviados } }).eq("id", combineId);
+  await auditar({ usuario_id: u.id, accion: "field_grupos_enviar", tabla: "combines", registro_id: combineId });
+  revalidatePath(`/admin/combines/${combineId}`);
+  return r.errores ? { error: `Enviados ${r.enviados}; ${r.errores} sin correo válido o con error.` } : { ok: `Aviso de grupo enviado a ${r.enviados} inscritos.` };
 }
