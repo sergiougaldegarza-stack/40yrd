@@ -10,6 +10,12 @@ import { FormFieldRecord } from "./FormFieldRecord";
 import { EditorGrupos } from "./EditorGrupos";
 import { sugerirClave } from "@/lib/fieldRecord";
 import { EnlaceEvaluacion, FormCarga, FormDrills, FormInscribir } from "./Formularios";
+import { FormPagoEnLinea } from "./FormPagoEnLinea";
+import { fechaCierre } from "@/lib/precioInscripcion";
+import { mpConfigurado } from "@/lib/mercadoPago";
+
+const dinero = (n: number | null | undefined) => n == null ? "—" : new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(Number(n));
+const nombreMetodo: Record<string, string> = { credit_card: "Tarjeta crédito", debit_card: "Tarjeta débito", ticket: "Efectivo (OXXO/tienda)", bank_transfer: "Transferencia SPEI", account_money: "Saldo Mercado Pago" };
 
 const nombreEstado: Record<string, string> = { borrador: "Borrador", enviada: "Enviada", publicada: "Publicada" };
 const colorCaptura: Record<string, string> = { LISTO: "text-excelente", "LISTO CON AVISOS": "text-normal", REVISAR: "text-bajo" };
@@ -23,11 +29,24 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
   if (!c) notFound();
   if (u.rol === "admin_combine" && c.admin_combine_id !== u.id) notFound();
   const [{ data: ins }, { data: evs }, { data: drs }, { data: pos }] = await Promise.all([
-    sb.from("inscripciones").select(`id, folio_atleta, estado_pago, grupo, confirmacion_enviada_en, atletas(nombre_completo, numero_documento, posicion_principal, consentimiento_path, ${SELECT_CONSENTIMIENTO})`).eq("combine_id", id).order("folio_atleta"),
+    sb.from("inscripciones").select(`id, folio_atleta, estado_pago, grupo, confirmacion_enviada_en, precio_aplicado, descuento_sede, pagos(estado, metodo, monto, actualizado_en), atletas(nombre_completo, numero_documento, equipo_id, posicion_principal, consentimiento_path, ${SELECT_CONSENTIMIENTO})`).eq("combine_id", id).order("folio_atleta"),
     sb.from("evaluaciones").select(`id, estado, estado_captura, alertas, puntuacion, estrellas, completa, folio_atleta, atletas(nombre_completo, consentimiento_path, ${SELECT_CONSENTIMIENTO})`).eq("combine_id", id).order("folio_atleta"),
     sb.from("drills_evaluaciones").select("id, folio_atleta, grupo, drills_total, drills_marcados, promedio, estrellas, estado, atletas(nombre_completo)").eq("combine_id", id).order("folio_atleta"),
     sb.from("posiciones").select("codigo").order("orden"),
   ]);
+  const esGeneral = u.rol === "admin_general";
+  const [{ data: listaSede }, { data: equipos }] = esGeneral
+    ? await Promise.all([
+        sb.from("combine_lista_sede").select("numero_documento, nombre").eq("combine_id", id).order("creado_en"),
+        sb.from("equipos").select("id, nombre, ligas(nombre)").eq("aprobado", true).order("nombre"),
+      ])
+    : [{ data: [] }, { data: [] }];
+  const enLista = new Set((listaSede ?? []).map((l) => l.numero_documento));
+  type Pg = { estado: string; metodo: string | null; monto: number | null; actualizado_en: string };
+  const ultimoPago = (p: Pg[] | null) => (p ?? []).filter((x) => x.estado !== "creado").sort((a, b) => b.actualizado_en.localeCompare(a.actualizado_en))[0];
+  const pagadas = (ins ?? []).filter((i) => i.estado_pago === "Pagado");
+  const cobrado = pagadas.reduce((s, i) => s + Number(i.precio_aplicado ?? 0), 0);
+  const conDescuento = (ins ?? []).filter((i) => i.descuento_sede);
   const drills = drs ?? [];
   const drillsBorrador = drills.filter((d) => d.estado === "borrador").length;
   const drillsEnviados = drills.filter((d) => d.estado === "enviada").length;
@@ -35,7 +54,7 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
   const enRevisar = lista.filter((e) => e.estado === "borrador" && e.estado_captura === "REVISAR").length;
   const borradores = lista.filter((e) => e.estado === "borrador").length;
   const enviadas = lista.filter((e) => e.estado === "enviada").length;
-  type At = { nombre_completo: string; numero_documento?: string; posicion_principal?: string; consentimiento_path: string | null; consentimientos?: { tipo: string; revocado_en: string | null }[] | null };
+  type At = { nombre_completo: string; numero_documento?: string; equipo_id?: number | null; posicion_principal?: string; consentimiento_path: string | null; consentimientos?: { tipo: string; revocado_en: string | null }[] | null };
 
   return (
     <>
@@ -48,12 +67,12 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
 
       <section className="tarjeta mb-6 p-5">
         <h2 className="titulo mb-1 text-sm">1 · Inscritos ({ins?.length ?? 0})</h2>
-        <p className="mb-3 text-xs text-suave">El atleta necesita su Pre-registro. El pago se anota a mano mientras no haya cobro en línea.</p>
+        <p className="mb-3 text-xs text-suave">El atleta necesita su Pre-registro. Los pagos en línea (Mercado Pago) se marcan solos como Pagado; aquí puedes anotar a mano transferencias directas o casos especiales.</p>
         <FormInscribir combineId={id} />
         {(ins ?? []).length > 0 && (
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="text-left text-suave"><tr><th className="py-2">Folio</th><th>Atleta</th><th>Posición</th><th>Consentimiento</th><th>Pago</th><th>Confirmación</th></tr></thead>
+              <thead className="text-left text-suave"><tr><th className="py-2">Folio</th><th>Atleta</th><th>Posición</th><th>Consentimiento</th><th>Precio</th><th>Pago</th><th>Confirmación</th></tr></thead>
               <tbody>
                 {(ins ?? []).map((i) => {
                   const a = i.atletas as unknown as At;
@@ -61,6 +80,10 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
                     <tr key={i.id} className="border-t border-borde">
                       <td className="num py-2">{i.folio_atleta}</td><td>{a.nombre_completo}</td><td>{a.posicion_principal}</td>
                       <td className={tieneConsentimiento(a) ? "text-excelente" : "text-normal"}>{enLinea(a) ? "En línea" : a.consentimiento_path ? "Hoja física" : "Falta"}</td>
+                      <td className="text-xs">
+                        <span className="num">{dinero(i.precio_aplicado)}</span>{i.descuento_sede && <span className="chip ml-1">Sede</span>}
+                        {(() => { const p = ultimoPago(i.pagos as Pg[]); return p ? <span className="block text-suave">MP · {nombreMetodo[p.metodo ?? ""] ?? p.metodo} · {p.estado === "approved" ? "aprobado" : p.estado === "pending" ? "pendiente" : p.estado}</span> : null; })()}
+                      </td>
                       <td>
                         <form action={cambiarPago} className="flex gap-1">
                           <input type="hidden" name="inscripcion_id" value={i.id} />
@@ -101,6 +124,37 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
             return { inscripcionId: i.id, folio: i.folio_atleta, nombre: a.nombre_completo, posicion: a.posicion_principal ?? "", grupo: i.grupo ?? null };
           })} />
       </section>
+
+      {esGeneral && (
+        <section className="tarjeta mb-6 p-5" style={{ borderTop: "3px solid var(--color-oro)" }}>
+          <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="titulo text-sm">Pago en línea · Mercado Pago</h2>
+            <span className={`chip ${c.inscripciones_abiertas ? "" : "opacity-60"}`}>{c.inscripciones_abiertas ? "Inscripciones abiertas" : "Inscripciones cerradas"}</span>
+          </div>
+          {!mpConfigurado() && <div className="my-2"><Aviso>Falta conectar la cuenta de Mercado Pago (llaves en Vercel). Mientras tanto el botón Pagar no aparece a los atletas.</Aviso></div>}
+          {!c.publicado && <p className="mb-2 text-xs text-normal">Este Combine no está publicado en el calendario: los atletas no lo verán aunque abras inscripciones.</p>}
+          <p className="mb-4 text-xs text-suave">Los atletas pagan desde el final del Pre-registro o desde Mi perfil con tarjeta, transferencia SPEI o efectivo en OXXO y tiendas. Al acreditarse, la inscripción pasa sola a Pagado y sale el correo de confirmación. Nunca se aceptan inscripciones el mismo día del evento.</p>
+          <FormPagoEnLinea
+            combineId={id}
+            c={c}
+            cierraPorOmision={fecha(fechaCierre({ fecha: c.fecha, inscripcion_cierra: null }))}
+            equipos={(equipos ?? []).map((e) => ({ id: e.id, nombre: e.nombre, liga: (e.ligas as unknown as { nombre: string } | null)?.nombre ?? "" }))}
+            lista={(listaSede ?? []).map((l) => (l.nombre ? `${l.numero_documento}, ${l.nombre}` : l.numero_documento)).join("\n")}
+          />
+          <div className="mt-5 border-t border-borde pt-4">
+            <h3 className="titulo mb-2 text-xs">Cierre de cuentas</h3>
+            <p className="num text-sm">Pagados: <b>{pagadas.length}</b>{c.cupo ? ` de ${c.cupo} lugares` : ""} · Cobrado: <b>{dinero(cobrado)}</b> · Con precio de equipo sede: <b>{conDescuento.length}</b></p>
+            {conDescuento.length > 0 && (
+              <table className="mt-2 w-full text-xs">
+                <thead className="text-left text-suave"><tr><th className="py-1">Folio</th><th>Atleta</th><th>Precio</th><th>Validación contra la lista</th></tr></thead>
+                <tbody>{conDescuento.map((i) => { const a = i.atletas as unknown as At; const ok = enLista.has(a.numero_documento ?? "") && a.equipo_id === c.equipo_sede_id; return (
+                  <tr key={i.id} className="border-t border-borde"><td className="num py-1">{i.folio_atleta}</td><td>{a.nombre_completo}</td><td className="num">{dinero(i.precio_aplicado)}</td><td className={ok ? "text-excelente" : "text-bajo"}>{ok ? "✓ En la lista del equipo sede" : "⚠ Ya no está en la lista o cambió de equipo: revisar"}</td></tr>
+                ); })}</tbody>
+              </table>
+            )}
+          </div>
+        </section>
+      )}
 
       <section className="tarjeta mb-6 p-5">
         <h2 className="titulo mb-1 text-sm">2 · Plantilla de captura</h2>

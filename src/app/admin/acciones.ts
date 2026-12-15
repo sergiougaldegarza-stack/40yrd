@@ -17,6 +17,7 @@ import { hoyMx } from "@/lib/fechaMx";
 import { generarGrupos, type ConfigGrupos } from "@/lib/fieldGrupos";
 import { enviarListaGrupos } from "@/lib/correoGrupos";
 import { normalizarHighlights } from "@/lib/highlights";
+import { leerListaSede } from "@/lib/precioInscripcion";
 
 export type EstadoAccion = { error?: string; ok?: string; filas?: ResultadoCarga[] } | undefined;
 
@@ -332,6 +333,43 @@ export async function publicarDrills(form: FormData) {
   await auditar({ usuario_id: u.id, accion: "publicar_drills", tabla: "combines", registro_id: combineId, despues: { atletas: data?.length ?? 0 } });
   revalidatePath("/", "layout");
   redirect(`/admin/combines/${combineId}?aviso=drills_publicados&n=${data?.length ?? 0}`);
+}
+
+// ------------------------------------------------------------ Pago en línea (solo Admin General)
+export async function guardarVentaEnLinea(_: EstadoAccion, form: FormData): Promise<EstadoAccion> {
+  const u = await requiereRol("admin_general");
+  const combineId = String(form.get("combine_id"));
+  const g = (k: string) => String(form.get(k) ?? "").trim() || null;
+  const precio = g("precio") ? Number(g("precio")) : null;
+  const pct = g("descuento_sede_pct") ? Number(g("descuento_sede_pct")) : 20;
+  const abiertas = form.get("inscripciones_abiertas") === "on";
+  if (precio != null && (!Number.isFinite(precio) || precio < 0)) return { error: "Precio no válido." };
+  if (!Number.isFinite(pct) || pct < 0 || pct > 100) return { error: "El descuento debe estar entre 0 y 100%." };
+  if (abiertas && !precio) return { error: "Para abrir inscripciones primero pon el precio." };
+  const cambios = {
+    precio, inscripciones_abiertas: abiertas, inscripcion_cierra: g("inscripcion_cierra"),
+    equipo_sede_id: g("equipo_sede_id") ? Number(g("equipo_sede_id")) : null, descuento_sede_pct: pct,
+  };
+  const { error } = await supabaseAdmin().from("combines").update(cambios).eq("id", combineId);
+  if (error) return { error: "No se pudo guardar." };
+  await auditar({ usuario_id: u.id, accion: "configurar_pago_en_linea", tabla: "combines", registro_id: combineId, despues: cambios });
+  revalidatePath(`/admin/combines/${combineId}`);
+  return { ok: abiertas ? "Guardado. Las inscripciones en línea están ABIERTAS." : "Guardado. Inscripciones en línea cerradas." };
+}
+
+export async function guardarListaSede(_: EstadoAccion, form: FormData): Promise<EstadoAccion> {
+  const u = await requiereRol("admin_general");
+  const combineId = String(form.get("combine_id"));
+  const lista = leerListaSede(String(form.get("lista") ?? ""));
+  const sb = supabaseAdmin();
+  await sb.from("combine_lista_sede").delete().eq("combine_id", combineId);
+  if (lista.length) {
+    const { error } = await sb.from("combine_lista_sede").insert(lista.map((l) => ({ ...l, combine_id: combineId })));
+    if (error) return { error: "No se pudo guardar la lista." };
+  }
+  await auditar({ usuario_id: u.id, accion: "lista_equipo_sede", tabla: "combine_lista_sede", registro_id: combineId, despues: { jugadores: lista.length } });
+  revalidatePath(`/admin/combines/${combineId}`);
+  return { ok: `Lista del equipo sede guardada: ${lista.length} jugadores.` };
 }
 
 // ------------------------------------------------------------ Field Record (captura en sitio)
