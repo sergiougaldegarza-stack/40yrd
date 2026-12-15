@@ -122,7 +122,7 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
                       <td>
                         <form action={cambiarPago} className="flex gap-1">
                           <input type="hidden" name="inscripcion_id" value={i.id} />
-                          <select name="pago" defaultValue={i.estado_pago} className="campo min-h-9 py-1 text-xs">{["Pendiente", "Por validar", "Pagado", "Reembolsado", "Perdido"].map((p) => <option key={p}>{p}</option>)}</select>
+                          <select key={i.estado_pago} name="pago" defaultValue={i.estado_pago} className="campo min-h-9 py-1 text-xs">{["Pendiente", "Por validar", "Pagado", "Reembolsado", "Perdido"].map((p) => <option key={p}>{p}</option>)}</select>
                           <button className="text-xs text-marca">Guardar</button>
                         </form>
                       </td>
