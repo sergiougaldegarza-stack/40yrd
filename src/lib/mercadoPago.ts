@@ -28,7 +28,8 @@ async function mp<T>(ruta: string, init: RequestInit = {}): Promise<T> {
 export async function crearPreferencia(p: {
   inscripcionId: string; titulo: string; descripcion: string; monto: number; correo: string | null; cierra: string;
 }) {
-  const sitio = urlSitio();
+  // En la vista previa de Vercel, Mercado Pago debe regresar y avisar a la misma vista previa (no a 40yrd.mx).
+  const sitio = process.env.VERCEL_ENV === "preview" && process.env.VERCEL_BRANCH_URL ? `https://${process.env.VERCEL_BRANCH_URL}` : urlSitio();
   // Vence al final del día de cierre (hora de CDMX); OXXO/tiendas no pueden pagarse después.
   const vence = `${p.cierra}T23:59:59.000-06:00`;
   const pref = await mp<{ id: string; init_point: string; sandbox_init_point: string }>("/checkout/preferences", {
