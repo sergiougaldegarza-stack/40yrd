@@ -27,6 +27,9 @@ export function Filtros({ v, total, ligas, categorias, equipos, posiciones }: {
     espera.current = setTimeout(() => ir({ nombre: t }), ya ? 0 : 450);
   };
   const deLiga = (xs: Op[]) => xs.filter((x) => !v.liga || String(x.liga_id) === v.liga);
+  // Sin liga elegida, varias ligas tienen categorías con el mismo nombre (JUVENIL, BANTAM…): se muestran con su liga.
+  const nombreLiga = new Map(ligas.map((l) => [l.id, l.nombre]));
+  const etiquetaCategoria = (x: Op) => (v.liga ? x.nombre : `${x.nombre} · ${nombreLiga.get(x.liga_id ?? 0) ?? ""}`);
   const hay = v.nombre || v.liga || v.categoria || v.equipo || v.posicion;
   const sel = "campo appearance-auto";
   return (
@@ -47,7 +50,7 @@ export function Filtros({ v, total, ligas, categorias, equipos, posiciones }: {
           <option value="">Todos los equipos</option>{deLiga(equipos).map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}
         </select>
         <select aria-label="Categoría" value={v.categoria} onChange={(e) => ir({ categoria: e.target.value })} className={sel}>
-          <option value="">Todas las categorías</option>{deLiga(categorias).map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}
+          <option value="">Todas las categorías</option>{deLiga(categorias).map((x) => <option key={x.id} value={x.id}>{etiquetaCategoria(x)}</option>)}
         </select>
         <select aria-label="Posición" value={v.posicion} onChange={(e) => ir({ posicion: e.target.value })} className={sel}>
           <option value="">Todas las posiciones</option>{posiciones.map((p) => <option key={p.codigo} value={p.codigo}>{p.codigo.replace("OL_", "OL ")} · {p.nombre}</option>)}
