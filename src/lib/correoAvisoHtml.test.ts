@@ -21,8 +21,10 @@ describe("aviso de nuevo Combine", () => {
     expect(h).not.toContain("<b>Pérez");
     const p = htmlAviso({ ...d, tipo: "primero", mejor: null }, "https://40yrd.mx");
     expect(asuntoAviso({ ...d, tipo: "primero" })).toContain("Aparta tu lugar");
-    expect(p).toContain("PAGAR MI LUGAR");
+    expect(p).toContain("INSCRIBIRME");
+    expect(p).toContain("YA HAY UN COMBINE EN QUERÉTARO");
+    expect(h).toContain("Efectivo en OXXO");
     expect(p).toContain("$1,600");
-    expect(p).toContain("80 lugares");
+    expect(p).not.toContain("Cupo limitado");
   });
 });

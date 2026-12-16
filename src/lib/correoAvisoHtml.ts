@@ -29,7 +29,7 @@ const primerNombre = (n: string) => n.trim().split(/\s+/)[0] ?? n;
 export function asuntoAviso(d: Pick<DatosAviso, "tipo" | "combine">) {
   return d.tipo === "repite"
     ? `🔁 Nuevo Combine en ${d.combine.ciudad} · ${fechaCorta(d.combine.fecha)} · Mejora tus marcas`
-    : `📣 Ya hay Combine en ${d.combine.ciudad} · ${fechaCorta(d.combine.fecha)} · Aparta tu lugar`;
+    : `📣 Ya hay un Combine en ${d.combine.ciudad} · ${fechaCorta(d.combine.fecha)} · Aparta tu lugar`;
 }
 
 export function htmlAviso(d: DatosAviso, sitio: string) {
@@ -41,8 +41,8 @@ export function htmlAviso(d: DatosAviso, sitio: string) {
   const estrellas = (n: number) => "★".repeat(n) + `<span style="color:#334155">${"★".repeat(Math.max(0, 5 - n))}</span>`;
 
   const insignia = repite
-    ? `<div style="display:inline-block;background:rgba(0,199,149,.15);color:#00c795;font-size:11px;font-weight:800;letter-spacing:.16em;padding:5px 10px;border-radius:999px">🔁 NUEVO COMBINE · ${esc(c.ciudad.toUpperCase())}</div>`
-    : `<div style="display:inline-block;background:rgba(245,197,66,.15);color:#f5c542;font-size:11px;font-weight:800;letter-spacing:.16em;padding:5px 10px;border-radius:999px">📣 YA HAY COMBINE EN ${esc(c.ciudad.toUpperCase())}</div>`;
+    ? `<div style="display:inline-block;background:rgba(0,199,149,.15);color:#00c795;font-size:11px;font-weight:800;letter-spacing:.16em;padding:5px 10px;border-radius:999px">📣 YA HAY UN COMBINE EN ${esc(c.ciudad.toUpperCase())}</div>`
+    : `<div style="display:inline-block;background:rgba(245,197,66,.15);color:#f5c542;font-size:11px;font-weight:800;letter-spacing:.16em;padding:5px 10px;border-radius:999px">📣 YA HAY UN COMBINE EN ${esc(c.ciudad.toUpperCase())}</div>`;
   const titulo = repite
     ? `¡VUELVE A MEDIRTE,<br><span style="color:#00c795">${esc(corto)}!</span>`
     : `¡APARTA TU LUGAR,<br><span style="color:#00c795">${esc(corto)}!</span>`;
@@ -76,14 +76,13 @@ export function htmlAviso(d: DatosAviso, sitio: string) {
       <td width="33%" style="padding-left:6px"><div style="background:#1e293b;border:1px solid #334155;border-radius:12px;padding:10px;text-align:center"><div style="font-size:22px">🏦</div><div style="font-size:12px;font-weight:700;margin-top:2px">Transferencia</div></div></td>
     </tr></table></td></tr>`;
 
-  const cupo = `<tr><td style="padding:14px 32px 4px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:rgba(245,197,66,.1);border:1px solid rgba(245,197,66,.45);border-radius:12px"><tr><td style="padding:12px 16px;font-size:14px;color:#fde68a"><b>⚡ Cupo limitado${c.cupo ? `: ${c.cupo} lugares` : ""}.</b> <span style="color:#e2e8f0">Tu lugar queda apartado al pagar. No hay inscripciones el mismo día del evento.</span></td></tr></table></td></tr>`;
 
   const pruebas = repite ? "" : `<tr><td style="padding:18px 32px 4px">
       <div style="font-size:12px;letter-spacing:.16em;color:#00c795;font-weight:800">LAS PRUEBAS</div>
       <div style="margin-top:8px;font-size:13px;color:#cbd5e1;line-height:1.8">⚡ 10 yrd y 40 yrd Dash &nbsp;·&nbsp; 〰 20 yrd Shuttle &nbsp;·&nbsp; 🔺 3 Cone Drill &nbsp;·&nbsp; 🔥 Vertical y Broad Jump &nbsp;·&nbsp; 🏋 Bench Press &nbsp;·&nbsp; 🏈 Position Drills</div>
     </td></tr>`;
 
-  const boton = repite ? "INSCRIBIRME" : "PAGAR MI LUGAR";
+  const boton = "INSCRIBIRME";
   return `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#0b1222">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b1222;font-family:Inter,'Segoe UI',Arial,sans-serif;color:#f8fafc"><tr><td align="center" style="padding:28px 12px">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;background:#0f172a;border:1px solid #1f2a44;border-radius:18px;overflow:hidden">
@@ -98,8 +97,7 @@ export function htmlAviso(d: DatosAviso, sitio: string) {
  </td></tr>
  ${reto}
  ${evento}
- ${cupo}
- ${repite ? "" : formasPago}
+ ${formasPago}
  ${pruebas}
  <tr><td align="center" style="padding:24px 32px 8px">
    <a href="${sitio}/mi-perfil" style="display:inline-block;background:#00c795;color:#0f172a;font-weight:900;font-size:15px;padding:14px 26px;border-radius:10px;text-decoration:none;letter-spacing:.02em">${boton}</a>
