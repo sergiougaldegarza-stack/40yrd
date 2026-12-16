@@ -8,7 +8,8 @@ import { cambiarPago, enviarAPublicacion, reenviarConfirmacion, enviarDrills, pu
 import { EstrellasDrills } from "@/components/EstrellasDrills";
 import { FormFieldRecord } from "./FormFieldRecord";
 import { EditorGrupos } from "./EditorGrupos";
-import { sugerirClave } from "@/lib/fieldRecord";
+import { claveDebil, rutaEnlaceStaff, sugerirClave } from "@/lib/fieldRecord";
+import { hoyMx } from "@/lib/fechaMx";
 import { EnlaceEvaluacion, FormCarga, FormDrills, FormInscribir } from "./Formularios";
 import { FormPagoEnLinea } from "./FormPagoEnLinea";
 import { fechaCierre } from "@/lib/precioInscripcion";
@@ -79,8 +80,8 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
         <p className="mb-3 text-xs text-suave">El atleta necesita su Pre-registro. Los pagos con Mercado Pago se marcan solos como Pagado. Las transferencias directas llegan con su comprobante para que las confirmes aquí.</p>
         {porValidar.length > 0 && (
           <div className="mb-4 rounded-xl border border-normal/50 bg-normal/10 p-4">
-            <h3 className="mb-2 text-sm font-bold">🧾 Transferencias por validar ({porValidar.length})</h3>
-            <p className="mb-2 text-xs text-suave">Revisa que el depósito esté en tu cuenta por el monto exacto y con el folio como concepto. Al confirmar, sale el correo de confirmación.</p>
+            <h3 className="mb-2 text-sm font-bold">🧾 Pagos por validar · transferencia y OXXO ({porValidar.length})</h3>
+            <p className="mb-2 text-xs text-suave">Transferencia: revisa que el depósito esté en tu cuenta por el monto exacto y con el folio como concepto. OXXO: revisa el pago en tu panel de Mercado Pago (si ya se acreditó, se marca Pagado solo). Al confirmar, sale el correo de confirmación.</p>
             {porValidar.map((i) => {
               const a = i.atletas as unknown as At;
               return (
@@ -88,6 +89,7 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
                   <span className="num whitespace-nowrap">{c.folio}-{String(i.folio_atleta).padStart(3, "0")}</span>
                   <span className="min-w-40 flex-1">{a.nombre_completo}</span>
                   <span className="num">{dinero(i.precio_aplicado)}</span>
+                  <span className="chip">{i.metodo_pago === "mercadopago" ? "OXXO · ticket" : "Transferencia"}</span>
                   <span className="text-xs text-suave">{i.comprobante_en ? `Subido ${fecha(i.comprobante_en)}` : ""}</span>
                   {urlsComprobante.get(i.id) && <a href={urlsComprobante.get(i.id)} target="_blank" rel="noreferrer" className="text-marca">Ver comprobante</a>}
                   <form action={cambiarPago}><input type="hidden" name="inscripcion_id" value={i.id} /><input type="hidden" name="pago" value="Pagado" /><button className="btn btn-marca min-h-8 px-3 py-1 text-xs">✓ Confirmar pago</button></form>
@@ -112,6 +114,7 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
                       <td className="text-xs">
                         <span className="num">{dinero(i.precio_aplicado)}</span>{i.descuento_sede && <span className="chip ml-1">Sede</span>}
                         {(() => { const p = ultimoPago(i.pagos as Pg[]); return p ? <span className="block text-suave">MP · {nombreMetodo[p.metodo ?? ""] ?? p.metodo} · {p.estado === "approved" ? "aprobado" : p.estado === "pending" ? "pendiente" : p.estado}</span> : null; })()}
+                        {i.metodo_pago === "mercadopago" && urlsComprobante.get(i.id) && <span className="block"><a href={urlsComprobante.get(i.id)} target="_blank" rel="noreferrer" className="text-marca">ticket OXXO</a></span>}
                         {i.metodo_pago === "transferencia" && (
                           <span className="block text-suave">
                             Transferencia{i.estado_pago === "Pendiente" && i.apartado_hasta ? (i.apartado_hasta > ahoraIso ? ` · apartado hasta ${fecha(i.apartado_hasta)}` : " · apartado vencido") : ""}
@@ -149,8 +152,10 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
           <h2 className="titulo text-sm">Field Record · captura en sitio</h2>
           {c.field_record && <span className="chip">Activo · resultados en vivo</span>}
         </div>
-        <p className="mb-3 text-xs text-suave">Tú entras con <b>Abrir Field Record</b>. El staff entra en las tabletas en <b>40yrd.mx/field</b> con la clave del día, sin usuario. Cada captura se ve al momento en el perfil del atleta; al Publicar se cierra. Cambiar la clave desconecta las tabletas.</p>
-        <FormFieldRecord combineId={id} activo={!!c.field_record && !!c.field_codigo} clave={c.field_codigo} sugerida={sugerirClave(c.ciudad)} />
+        <p className="mb-3 text-xs text-suave">Tú entras con <b>Abrir Field Record</b>. El staff entra en las tabletas o en su celular con el <b>QR del staff</b>, o en <b>40yrd.mx/field</b> con la clave del día, sin usuario. Cada captura se ve al momento en el perfil del atleta; al Publicar se cierra. Cambiar la clave desconecta las tabletas.</p>
+        <FormFieldRecord combineId={id} activo={!!c.field_record && !!c.field_codigo} clave={c.field_codigo && !claveDebil(c.field_codigo) ? c.field_codigo : null} sugerida={sugerirClave()}
+          enlaceStaff={c.field_record && c.field_codigo ? rutaEnlaceStaff(id, c.field_codigo) : null}
+          claveDeHoy={[c.field_codigo_fecha, c.fecha].includes(hoyMx())} />
         <h3 className="titulo mb-1 mt-6 text-sm">Grupos de rotación · pruebas físicas</h3>
         <p className="mb-3 text-xs text-suave">Los grupos se arman con la regla de quién va con quién; puedes ajustarlos. Cada estación verá estos grupos arriba de su lista.</p>
         <EditorGrupos combineId={id} ordenPos={(pos ?? []).map((p) => p.codigo)} guardada={c.field_grupos ?? null}

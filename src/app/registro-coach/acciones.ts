@@ -1,5 +1,6 @@
 "use server";
 import { auditar } from "@/lib/auditoria";
+import { frenoActivo, pareceBot } from "@/lib/freno";
 import { enviarCorreo, plantillaCorreo, urlSitio } from "@/lib/correo";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { esquemaCoach } from "@/lib/validacion";
@@ -11,6 +12,8 @@ const TIPOS_CREDENCIAL: Record<string, string> = { "application/pdf": "pdf", "im
 
 /** Registro de Coach (Checo 2026-12-14): queda Pendiente hasta que el Admin General lo aprueba. */
 export async function registrarCoach(_: EstadoCoach, form: FormData): Promise<EstadoCoach> {
+  if (pareceBot(form)) return { error: "No pudimos enviar el formulario. Espera unos segundos e intenta de nuevo." };
+  if (await frenoActivo("registro_coach", 5, 60)) return { error: "Se hicieron muchos registros desde esta conexión. Intenta de nuevo en una hora." };
   const r = esquemaCoach.safeParse(Object.fromEntries(form.entries()));
   if (!r.success) {
     const errores: Record<string, string> = {};

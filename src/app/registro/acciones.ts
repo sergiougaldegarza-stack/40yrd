@@ -2,6 +2,7 @@
 import { validarLigaEquipo } from "@/lib/ligas";
 import { correoInternoAtleta } from "@/lib/auth";
 import { auditar } from "@/lib/auditoria";
+import { frenoActivo, pareceBot } from "@/lib/freno";
 import { enviarCorreo, plantillaCorreo, urlSitio } from "@/lib/correo";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { esquemaPreregistro } from "@/lib/validacion";
@@ -15,6 +16,9 @@ export type EstadoRegistro = { errores?: Record<string, string>; error?: string;
 const VERSION_LEGAL = "borrador-2026-12"; // cambia cuando el abogado apruebe los textos
 
 export async function preRegistrar(_: EstadoRegistro, form: FormData): Promise<EstadoRegistro> {
+  // Frenos contra bots: trampa invisible + tiempo mínimo, y máximo de registros por conexión (un coach puede registrar a su equipo).
+  if (pareceBot(form)) return { error: "No pudimos enviar el formulario. Espera unos segundos e intenta de nuevo." };
+  if (await frenoActivo("pre_registro", 15, 60)) return { error: "Se hicieron muchos registros desde esta conexión. Intenta de nuevo en una hora o escríbenos a contacto@40yrd.mx." };
   const crudo: Record<string, FormDataEntryValue> = Object.fromEntries(form.entries());
   // Un solo consentimiento integral (Checo, 2026-12-09): cubre todos los permisos.
   if (crudo.acepta_todo === "on")

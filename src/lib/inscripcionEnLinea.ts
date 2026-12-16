@@ -7,6 +7,8 @@ export interface OpcionCombine {
   id: string; nombre: string; ciudad: string; sede: string; fecha: string; hora_inicio: string | null;
   cierra: string; monto: number; precio_lista: number; descuento: boolean; lleno: boolean;
   estado: "sin_inscripcion" | "pendiente" | "por_validar" | "pagado";
+  /** Hasta cuándo tiene apartado su lugar (transferencia o pago con Mercado Pago en curso). */
+  apartado_hasta: string | null;
   /** Si eligió transferencia: concepto (folio de inscripción) y hasta cuándo se le aparta el lugar. */
   transferencia: { concepto: string; apartado_hasta: string | null } | null;
 }
@@ -49,6 +51,7 @@ export async function combinesParaAtleta(atletaId: string): Promise<OpcionCombin
       cierra: fechaCierre(c), monto, precio_lista: Number(c.precio), descuento,
       lleno: !!c.cupo && (ocupados.get(c.id) ?? 0) >= c.cupo,
       estado: ep === "Pagado" ? "pagado" : ep === "Por validar" ? "por_validar" : ep ? "pendiente" : "sin_inscripcion",
+      apartado_hasta: ins?.apartado_hasta ?? null,
       transferencia: ins?.metodo_pago === "transferencia" ? { concepto: conceptoTransferencia(c.folio, ins.folio_atleta), apartado_hasta: ins.apartado_hasta } : null,
     };
   });

@@ -5,6 +5,7 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 import { auditar } from "@/lib/auditoria";
 import { crearOrden, leerPaseDePago, mpConfigurado } from "@/lib/mercadoPago";
 import { combinesParaAtleta, type OpcionCombine } from "@/lib/inscripcionEnLinea";
+import { diasVigenciaPago } from "@/lib/mercadoPagoEstados";
 import { datosTransferencia, HORAS_APARTADO } from "@/lib/transferencia";
 
 export type EstadoPago = { error?: string } | undefined;
@@ -63,7 +64,13 @@ export async function pagarInscripcion(_: EstadoPago, form: FormData): Promise<E
   if ("error" in r) return { error: r.error };
   const { atletaId, usuarioId, opcion, ins } = r;
   const sb = supabaseAdmin();
-  await sb.from("inscripciones").update({ metodo_pago: "mercadopago", apartado_hasta: null }).eq("id", ins.id).eq("estado_pago", "Pendiente");
+  // El pago en curso (también OXXO o SPEI, que tardan en acreditarse) aparta el lugar para que no haya sobrecupo.
+  const ahora = Date.now();
+  const vigente = opcion.apartado_hasta && new Date(opcion.apartado_hasta).getTime() > ahora ? opcion.apartado_hasta : null;
+  if (!vigente && opcion.lleno) return { error: "El cupo está lleno. Escríbenos a contacto@40yrd.mx y te avisamos si se libera un lugar." };
+  const dias = diasVigenciaPago(opcion.cierra, vigente, ahora);
+  const hasta = vigente ?? new Date(ahora + dias * 86_400_000).toISOString();
+  await sb.from("inscripciones").update({ metodo_pago: "mercadopago", apartado_hasta: hasta }).eq("id", ins.id).eq("estado_pago", "Pendiente");
 
   const { data: a } = await sb.from("atletas").select("nombre_completo, correo").eq("id", atletaId).single();
   let url: string;
@@ -74,7 +81,7 @@ export async function pagarInscripcion(_: EstadoPago, form: FormData): Promise<E
       descripcion: `${a?.nombre_completo ?? "Atleta"} · ${opcion.sede}, ${opcion.ciudad} · ${opcion.fecha}`,
       monto: opcion.monto,
       correo: a?.correo ?? null,
-      cierra: opcion.cierra,
+      dias,
     });
     await sb.from("pagos").insert({ inscripcion_id: ins.id, preferencia_id: orden.id, mp_pago_id: orden.id, estado: orden.status ?? "created", monto: opcion.monto });
     url = orden.checkout_url;
@@ -110,7 +117,7 @@ export async function elegirTransferencia(_: EstadoTransferencia, form: FormData
 
 const TIPOS_COMPROBANTE: Record<string, string> = { "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic" };
 
-/** El atleta sube la foto o PDF de su comprobante; la inscripción pasa a "Por validar" y el Admin la confirma. */
+/** El atleta sube la foto o PDF de su comprobante (transferencia) o de su ticket (OXXO); pasa a "Por validar" y el Admin la confirma. Si Mercado Pago acredita antes, queda Pagado solo. */
 export async function subirComprobante(prev: EstadoTransferencia, form: FormData): Promise<EstadoTransferencia> {
   const quien = await atletaQuePaga(form);
   if ("error" in quien) return { ...prev, error: quien.error };
@@ -121,7 +128,8 @@ export async function subirComprobante(prev: EstadoTransferencia, form: FormData
   if (archivo.size > 5 * 1024 * 1024) return { ...prev, error: "El archivo pesa más de 5 MB." };
   const sb = supabaseAdmin();
   const { data: ins } = await sb.from("inscripciones").select("id, estado_pago, metodo_pago").eq("combine_id", String(form.get("combine_id") ?? "")).eq("atleta_id", quien.atletaId).maybeSingle();
-  if (!ins || ins.metodo_pago !== "transferencia") return { ...prev, error: "Primero elige pagar por transferencia." };
+  // Transferencia directa, o ticket de OXXO de un pago iniciado con Mercado Pago (Checo 2026-12-16).
+  if (!ins || !ins.metodo_pago) return { ...prev, error: "Primero genera tu código de OXXO o elige pagar por transferencia." };
   if (ins.estado_pago === "Pagado") return { ...prev, error: "Tu pago ya está confirmado." };
   const path = `${ins.id}/comprobante-${Date.now()}.${ext}`;
   const { error } = await sb.storage.from("comprobantes").upload(path, archivo, { contentType: archivo.type });

@@ -6,6 +6,22 @@ export function diasHastaCierre(cierra: string, ahora = Date.now()) {
   return Math.max(1, Math.ceil((fin - ahora) / 86_400_000));
 }
 
+/** Días que Mercado Pago recomienda dejar para pagar en efectivo (OXXO) o SPEI. */
+export const DIAS_APARTADO_MP = 3;
+
+/**
+ * Vigencia del pago con Mercado Pago, en días: hasta 3 días (lo que MP recomienda para OXXO) sin pasar del cierre.
+ * Si ya hay un lugar apartado vigente, la nueva order no lo alarga.
+ */
+export function diasVigenciaPago(cierra: string, apartadoHasta: string | null, ahora = Date.now()) {
+  let dias = Math.min(DIAS_APARTADO_MP, diasHastaCierre(cierra, ahora));
+  if (apartadoHasta) {
+    const resta = new Date(apartadoHasta).getTime() - ahora;
+    if (resta > 0) dias = Math.min(dias, Math.max(1, Math.ceil(resta / 86_400_000)));
+  }
+  return dias;
+}
+
 /** Estado de la order de MP → estado que usamos (approved, pending, in_process, rejected, cancelado, refunded). */
 export function estadoDeOrden(status: string) {
   if (status === "processed") return "approved"; // incluye partially_refunded: la inscripción sigue pagada

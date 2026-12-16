@@ -3,7 +3,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { urlSitio } from "@/lib/correo";
 import { enviarConfirmacionInscripcion } from "@/lib/correoConfirmacion";
-import { diasHastaCierre, estadoDeOrden } from "@/lib/mercadoPagoEstados";
+import { estadoDeOrden } from "@/lib/mercadoPagoEstados";
 
 /**
  * Pago en línea con Mercado Pago Checkout Pro (vía Orders API).
@@ -31,12 +31,12 @@ async function mp<T>(ruta: string, init: RequestInit = {}): Promise<T> {
  * Los avisos (webhooks) se configuran en el panel de MP: evento "Order", URL de prueba = vista previa, producción = 40yrd.mx.
  */
 export async function crearOrden(p: {
-  inscripcionId: string; titulo: string; descripcion: string; monto: number; correo: string | null; cierra: string;
+  inscripcionId: string; titulo: string; descripcion: string; monto: number; correo: string | null; dias: number;
 }) {
   // En la vista previa de Vercel, Mercado Pago debe regresar a la misma vista previa (no a 40yrd.mx).
   const sitio = process.env.VERCEL_ENV === "preview" && process.env.VERCEL_BRANCH_URL ? `https://${process.env.VERCEL_BRANCH_URL}` : urlSitio();
-  // Se puede pagar (también OXXO/tiendas) solo hasta el cierre de inscripciones.
-  const vigencia = `P${diasHastaCierre(p.cierra)}D`;
+  // Se puede pagar (también OXXO/tiendas) mientras el lugar está apartado: máximo 3 días y nunca después del cierre.
+  const vigencia = `P${p.dias}D`;
   const monto = p.monto.toFixed(2);
   const regreso = `${sitio}/pago/resultado`;
   return mp<{ id: string; checkout_url: string; status: string }>("/v1/orders", {
@@ -91,6 +91,9 @@ export async function procesarOrden(ordenId: string): Promise<{ estado: string; 
     await sb.from("inscripciones").update({ estado_pago: "Pagado" }).eq("id", ins.id);
     await sb.from("auditoria").insert({ accion: "pago_en_linea", tabla: "inscripciones", registro_id: ins.id, despues: { mp_orden_id: o.id, monto: o.total_amount, metodo: pago?.payment_method?.type ?? null } });
     await enviarConfirmacionInscripcion(ins.id);
+  } else if (estado === "cancelado" && ins.estado_pago === "Pendiente") {
+    // La order venció o se canceló sin pago: se libera el lugar apartado.
+    await sb.from("inscripciones").update({ apartado_hasta: null }).eq("id", ins.id).eq("estado_pago", "Pendiente").eq("metodo_pago", "mercadopago");
   } else if (estado === "refunded" && ins.estado_pago === "Pagado") {
     await sb.from("inscripciones").update({ estado_pago: "Reembolsado" }).eq("id", ins.id);
     await sb.from("auditoria").insert({ accion: "pago_reembolsado_mp", tabla: "inscripciones", registro_id: ins.id, despues: { mp_orden_id: o.id, estado: o.status } });

@@ -6,6 +6,7 @@ import { PUESTOS_COACH } from "@/lib/validacion";
 import { registrarCoach } from "./acciones";
 import { Aviso } from "@/components/ui";
 import { CampoContrasena } from "@/components/CampoContrasena";
+import { CamposAntiBot } from "@/components/CamposAntiBot";
 
 function Campo({ nombre, etiqueta, error, children }: { nombre: string; etiqueta: string; error?: string; children: React.ReactNode }) {
   return (
@@ -34,6 +35,7 @@ export function FormularioCoach() {
 
   return (
     <form className="flex flex-col gap-6" onSubmit={(ev) => { ev.preventDefault(); const datos = new FormData(ev.currentTarget); startTransition(() => accion(datos)); }}>
+        <CamposAntiBot />
       <fieldset className="tarjeta grid gap-4 p-5 md:grid-cols-2">
         <legend className="titulo px-1 text-sm text-marca">Tus datos</legend>
         <div className="md:col-span-2"><Campo nombre="nombre" etiqueta="Nombre completo" error={e.nombre}><input id="nombre" name="nombre" className="campo" required maxLength={150} /></Campo></div>

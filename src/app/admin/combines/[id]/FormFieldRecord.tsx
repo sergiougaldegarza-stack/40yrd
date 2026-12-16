@@ -1,9 +1,10 @@
 "use client";
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
+import QRCode from "qrcode";
 import { configurarFieldRecord } from "../../acciones";
 import { Aviso } from "@/components/ui";
 
-export function FormFieldRecord({ combineId, activo, clave, sugerida }: { combineId: string; activo: boolean; clave: string | null; sugerida: string }) {
+export function FormFieldRecord({ combineId, activo, clave, sugerida, enlaceStaff, claveDeHoy }: { combineId: string; activo: boolean; clave: string | null; sugerida: string; enlaceStaff: string | null; claveDeHoy: boolean }) {
   const [estado, accion, pendiente] = useActionState(configurarFieldRecord, undefined);
   return (
     <div className="flex flex-col gap-3">
@@ -27,8 +28,39 @@ export function FormFieldRecord({ combineId, activo, clave, sugerida }: { combin
           </form>
         )}
       </div>
+      {activo && !claveDeHoy && <Aviso tipo="error">La clave no es de hoy: la clave y el QR solo funcionan el día en que se guardan o el día del Combine. Presiona <b>Cambiar clave</b> para activarla hoy (puedes dejar la misma).</Aviso>}
+      {activo && enlaceStaff && claveDeHoy && <EnlaceStaff ruta={enlaceStaff} />}
       {estado?.error && <Aviso tipo="error">{estado.error}</Aviso>}
       {estado?.ok && <Aviso tipo="ok">{estado.ok}</Aviso>}
+    </div>
+  );
+}
+
+/** QR y enlace para que el staff entre desde su celular o tableta sin teclear la clave (Checo 2026-12-16). */
+function EnlaceStaff({ ruta }: { ruta: string }) {
+  const [url, setUrl] = useState("");
+  const [qr, setQr] = useState<string | null>(null);
+  const [copiado, setCopiado] = useState(false);
+  useEffect(() => {
+    const u = `${window.location.origin}${ruta}`;
+    QRCode.toDataURL(u, { margin: 1, width: 360, color: { dark: "#0f172a", light: "#ffffff" } })
+      .then((q) => { setUrl(u); setQr(q); })
+      .catch(() => { setUrl(u); setQr(null); });
+  }, [ruta]);
+  return (
+    <div className="flex flex-wrap items-center gap-4 rounded-lg border border-borde p-3">
+      {/* eslint-disable-next-line @next/next/no-img-element -- QR generado en el navegador */}
+      {qr && <img src={qr} alt="QR del staff para entrar al Field Record" width={140} height={140} className="rounded bg-white" />}
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <p className="text-sm"><b>QR del staff.</b> <span className="text-suave">Escanéalo con el celular o la tableta y entra directo a elegir estación. Sirve solo hoy; si cambias la clave o apagas el Field Record, deja de funcionar. No lo publiques en redes.</span></p>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="btn btn-sec" disabled={!url}
+            onClick={() => navigator.clipboard.writeText(url).then(() => { setCopiado(true); setTimeout(() => setCopiado(false), 2000); })}>
+            {copiado ? "✓ Enlace copiado" : "Copiar enlace"}
+          </button>
+          {qr && <a href={qr} download="qr-staff-field-record.png" className="btn btn-sec">Descargar QR</a>}
+        </div>
+      </div>
     </div>
   );
 }

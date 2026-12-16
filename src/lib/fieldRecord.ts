@@ -10,12 +10,19 @@ import { estacion, revisarEnvio, type EnvioEstacion, type Valor } from "@/lib/fi
 
 /** Acceso de las tabletas: código del día del Combine. No cierra sesión ni se bloquea durante el evento. */
 const COOKIE = "field_record";
-/** Clave del día: 7 letras o números que escribe el Admin (Checo: "por ejemplo QRO2026"). */
+/** Clave del día: 7 letras o números que escribe el Admin. */
 export const CLAVE_VALIDA = /^[A-Z0-9]{7}$/;
 export const normalizarClave = (t: string) => t.trim().toUpperCase().replace(/\s+/g, "");
-/** Sugerencia: 3 letras de la ciudad + 4 números al azar (más difícil de adivinar que el año). */
-export const sugerirClave = (ciudad: string) =>
-  (ciudad.normalize("NFD").replace(/[^A-Za-z]/g, "").toUpperCase() + "XXX").slice(0, 3) + String(randomInt(10000)).padStart(4, "0");
+/** Claves fáciles de adivinar que no se aceptan: ciudad + año (QRO2026) o un solo carácter repetido. */
+export const claveDebil = (clave: string) => /^[A-Z]{3}(19|20)\d\d$/.test(clave) || /^(.)\1+$/.test(clave) || !/[A-Z]/.test(clave) || !/\d/.test(clave);
+/** Sugerencia al azar, sin caracteres que se confunden (0/O, 1/I/L): más de 20 mil millones de combinaciones. */
+const ALFABETO = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+export function sugerirClave(): string {
+  for (;;) {
+    const c = Array.from({ length: 7 }, () => ALFABETO[randomInt(ALFABETO.length)]).join("");
+    if (!claveDebil(c)) return c;
+  }
+}
 
 const firmar = (texto: string) => createHmac("sha256", process.env.SUPABASE_SECRET_KEY ?? "").update(`field:${texto}`).digest("base64url");
 
@@ -39,6 +46,22 @@ export async function entrarConCodigo(codigo: string, combineId?: string): Promi
   const valor = `${c.id}.${c.field_codigo}`;
   (await cookies()).set(COOKIE, `${valor}.${firmar(valor)}`, { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 36 * 3600 });
   return { combineId: c.id, nombre: c.nombre, folio: c.folio, fecha: c.fecha };
+}
+
+/**
+ * Enlace del staff (Checo 2026-12-16): abre el Field Record desde el celular sin teclear la clave.
+ * La firma va amarrada a la clave actual: si el Admin cambia la clave o apaga el Field Record, el enlace deja de servir.
+ * Igual que la clave, solo funciona el día del Combine.
+ */
+export const rutaEnlaceStaff = (combineId: string, clave: string) => `/field/staff/${combineId}.${firmar(`staff:${combineId}.${clave}`)}`;
+export async function entrarConEnlaceStaff(token: string): Promise<AccesoField | null> {
+  const [id, firma] = token.split(".");
+  if (!id || !firma || !/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const { data } = await supabaseAdmin().from("combines").select("field_record, field_codigo").eq("id", id).maybeSingle();
+  if (!data?.field_record || !data.field_codigo) return null;
+  const a = Buffer.from(firmar(`staff:${id}.${data.field_codigo}`)), b = Buffer.from(firma);
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+  return entrarConCodigo(data.field_codigo, id);
 }
 
 /** Tableta con acceso vigente, o null. Se revisa contra la base en cada uso: cambiar el código desconecta. */

@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { correoInternoAtleta } from "@/lib/auth";
 import { auditar } from "@/lib/auditoria";
+import { frenoActivo, pareceBot } from "@/lib/freno";
 import { enviarCorreo, plantillaCorreo, urlSitio } from "@/lib/correo";
 import { supabaseAdmin, supabaseServidor } from "@/lib/supabase/server";
 
@@ -50,12 +51,19 @@ export async function salir() {
 export async function recuperar(_: Estado, form: FormData): Promise<Estado> {
   const usuario = String(form.get("usuario") ?? "").trim();
   const neutro = { ok: "Si existe una cuenta asociada, recibirás instrucciones para recuperar el acceso." };
-  if (!usuario) return neutro;
+  if (!usuario || pareceBot(form)) return neutro;
+  // Máximo 5 solicitudes por hora desde una conexión, para que nadie llene de correos la bandeja de otra persona.
+  if (await frenoActivo("recuperacion_intento", 5, 60)) return neutro;
+  await auditar({ accion: "recuperacion_intento", registro_id: usuario.slice(0, 60) });
   const admin = supabaseAdmin();
   const email = correoDeAcceso(usuario);
   const { data } = await admin.auth.admin.generateLink({ type: "recovery", email });
   if (!data?.user) return neutro;
   const { data: u } = await admin.from("usuarios").select("correo_contacto").eq("id", data.user.id).single();
+  // Y máximo 3 correos por hora a una misma cuenta.
+  const desde = new Date(Date.now() - 3600_000).toISOString();
+  const { count } = await admin.from("auditoria").select("id", { count: "exact", head: true }).eq("accion", "recuperacion_solicitada").eq("usuario_id", data.user.id).gte("creado_en", desde);
+  if ((count ?? 0) >= 3) return neutro;
   if (u?.correo_contacto) {
     const url = `${urlSitio()}/auth/confirmar?token_hash=${data.properties.hashed_token}&type=recovery`;
     await enviarCorreo(u.correo_contacto, "Recupera tu acceso a 40 YRD",

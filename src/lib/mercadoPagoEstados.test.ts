@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { diasHastaCierre, estadoDeOrden } from "./mercadoPagoEstados";
+import { diasHastaCierre, diasVigenciaPago, estadoDeOrden } from "./mercadoPagoEstados";
 
 describe("Mercado Pago · Orders", () => {
   it("traduce estados de la order", () => {
@@ -15,5 +15,12 @@ describe("Mercado Pago · Orders", () => {
     expect(diasHastaCierre("2026-12-18", ahora)).toBe(4);
     expect(diasHastaCierre("2026-12-15", ahora)).toBe(1);
     expect(diasHastaCierre("2026-12-10", ahora)).toBe(1);
+  });
+  it("el pago aparta el lugar máximo 3 días, sin pasar del cierre ni alargar un apartado", () => {
+    const ahora = new Date("2026-12-15T10:00:00-06:00").getTime();
+    expect(diasVigenciaPago("2026-12-30", null, ahora)).toBe(3);
+    expect(diasVigenciaPago("2026-12-16", null, ahora)).toBe(2);
+    expect(diasVigenciaPago("2026-12-30", "2026-12-16T08:00:00-06:00", ahora)).toBe(1);
+    expect(diasVigenciaPago("2026-12-30", "2026-12-01T08:00:00-06:00", ahora)).toBe(3);
   });
 });
