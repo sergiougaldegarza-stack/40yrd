@@ -1,6 +1,6 @@
 "use client";
 import { useActionState, useState } from "react";
-import { Copy, CreditCard, Landmark, Store, Upload } from "lucide-react";
+import { ChevronDown, Copy, CreditCard, Landmark, Store, Upload } from "lucide-react";
 import { elegirTransferencia, pagarInscripcion, subirComprobante } from "@/app/pago/acciones";
 import type { OpcionCombine } from "@/lib/inscripcionEnLinea";
 import type { DatosParaTransferir } from "@/app/pago/acciones";
@@ -49,11 +49,11 @@ function Copiar({ v, grande }: { v: string; grande?: boolean }) {
 }
 
 /** Transferencia en 3 pasos (Checo 2026-12-16: "la gente no lee", pantalla simple). */
-function PanelTransferencia({ c, pase, d, onCambiar }: { c: OpcionCombine; pase?: string; d: DatosParaTransferir; onCambiar?: () => void }) {
+function PanelTransferencia({ c, pase, d }: { c: OpcionCombine; pase?: string; d: DatosParaTransferir }) {
   const [subida, subir, subiendo] = useActionState(subirComprobante, undefined);
   if (subida?.subido) return <p className="tarjeta mt-2 w-full p-4 text-base font-semibold text-excelente">✓ Recibimos tu comprobante. Te avisamos por correo.</p>;
   return (
-    <div className="mt-2 flex w-full flex-col gap-5 rounded-xl border border-marca/40 bg-marca/5 p-4">
+    <div className="flex w-full flex-col gap-5 rounded-xl border border-marca/40 bg-marca/5 p-4">
       <Paso n={1} titulo={`Transfiere ${dinero(d.monto)}`}>
         <div className="flex flex-col items-start gap-1 text-sm">
           <span className="text-suave">CLABE</span>
@@ -75,53 +75,76 @@ function PanelTransferencia({ c, pase, d, onCambiar }: { c: OpcionCombine; pase?
       </Paso>
       <p className="flex flex-wrap items-center justify-between gap-2 border-t border-borde pt-3 text-xs text-suave">
         <span>Lugar apartado hasta el <b className="text-texto">{hora(d.apartado_hasta)}</b></span>
-        {onCambiar && <button type="button" onClick={onCambiar} className="text-marca underline">Cambiar forma de pago</button>}
       </p>
     </div>
   );
 }
 
-/** Botón grande de forma de pago. */
-function BotonForma({ icono: I, titulo, sub, pendiente, ...p }: { icono: typeof CreditCard; titulo: string; sub: string; pendiente?: boolean } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
+/** Botón grande de forma de pago (se despliega su información abajo). */
+function BotonForma({ icono: I, titulo, sub, abierto, pendiente, ...p }: { icono: typeof CreditCard; titulo: string; sub: string; abierto?: boolean; pendiente?: boolean } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button {...p} disabled={pendiente} className="flex w-full items-center gap-3 rounded-xl border-2 border-marca bg-marca/10 px-4 py-3 text-left hover:bg-marca/20 disabled:opacity-60">
+    <button {...p} disabled={pendiente} aria-expanded={abierto}
+      className={`flex w-full items-center gap-3 rounded-xl border-2 px-4 py-3 text-left disabled:opacity-60 ${abierto ? "border-marca bg-marca/20" : "border-marca/60 bg-marca/5 hover:bg-marca/15"}`}>
       <I size={28} className="shrink-0 text-marca" />
-      <span><span className="block text-base font-black">{pendiente ? "Un momento…" : titulo}</span><span className="block text-xs text-suave">{sub}</span></span>
+      <span className="flex-1"><span className="block text-base font-black">{pendiente ? "Un momento…" : titulo}</span><span className="block text-xs text-suave">{sub}</span></span>
+      <ChevronDown size={20} className={`shrink-0 text-marca transition-transform ${abierto ? "rotate-180" : ""}`} />
     </button>
   );
 }
 
+/** Información desplegada de Tarjeta u OXXO: pasos cortos y el botón que abre Mercado Pago. */
+function PanelMercadoPago({ c, pase, pasos, boton }: { c: OpcionCombine; pase?: string; pasos: string[]; boton: string }) {
+  const [estado, pagar, abriendo] = useActionState(pagarInscripcion, undefined);
+  return (
+    <form action={pagar} className="flex flex-col gap-3 rounded-xl border border-marca/40 bg-marca/5 p-4">
+      <input type="hidden" name="combine_id" value={c.id} />
+      {pase && <input type="hidden" name="pase" value={pase} />}
+      {pasos.map((t, k) => (
+        <p key={t} className="flex items-center gap-3 text-base font-semibold">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-marca text-sm font-black text-fondo">{k + 1}</span>{t}
+        </p>
+      ))}
+      <button className="btn btn-marca self-start px-6 text-base" disabled={abriendo}>{abriendo ? "Abriendo Mercado Pago…" : boton}</button>
+      {estado?.error && <p className="text-xs text-bajo">{estado.error}</p>}
+    </form>
+  );
+}
+
+type Forma = "tarjeta" | "oxxo" | "transf";
+
+/** 3 botones grandes desplegables (Checo 2026-12-16): Tarjeta, OXXO y Transferencia. Solo la transferencia lleva comprobante. */
 function Pago({ c, pase, mp, transf }: { c: OpcionCombine; pase?: string; mp: boolean; transf: boolean }) {
-  const [estadoMp, pagarMp, abriendo] = useActionState(pagarInscripcion, undefined);
   const [datos, pedir, pidiendo] = useActionState(elegirTransferencia, undefined);
-  const [cambiar, setCambiar] = useState(false);
+  const [abierto, setAbierto] = useState<Forma | null>(null);
   if (c.estado === "pagado") return <p className="chip mt-2">✓ Inscrito y pagado</p>;
   if (c.estado === "por_validar") return <p className="mt-2 text-base font-semibold text-normal">⏳ Recibimos tu comprobante. Te avisamos por correo.</p>;
   if (c.lleno && c.estado === "sin_inscripcion") return <p className="mt-2 text-base font-semibold text-normal">Cupo lleno</p>;
-  // Eligió transferencia: solo los 3 pasos, sin el botón de Mercado Pago.
-  if (datos?.datos && !cambiar) return <PanelTransferencia c={c} pase={pase} d={datos.datos} onCambiar={mp ? () => setCambiar(true) : undefined} />;
-  const enProceso = c.estado === "pendiente" && !c.transferencia && !estadoMp?.error;
+  const alternar = (f: Forma) => setAbierto((a) => (a === f ? null : f));
+  const enProceso = c.estado === "pendiente" && !c.transferencia;
   return (
     <div className="mt-2 flex w-full flex-col gap-2">
       {enProceso && <p className="rounded-lg border border-normal/50 bg-normal/10 p-3 text-sm font-semibold text-normal">⏳ Tu pago está en proceso. Si pagaste en OXXO, se confirma solo: no tienes que hacer nada.</p>}
-      <div className="grid gap-2 sm:grid-cols-2">
-        {mp && (
-          <form action={pagarMp}>
+      {mp && (
+        <>
+          <BotonForma type="button" icono={CreditCard} titulo="Pagar con tarjeta" sub="Crédito o débito · Mercado Pago" abierto={abierto === "tarjeta"} onClick={() => alternar("tarjeta")} />
+          {abierto === "tarjeta" && <PanelMercadoPago c={c} pase={pase} boton={`Pagar ${dinero(c.monto)}`} pasos={["Pagas en la página segura de Mercado Pago", "Tu lugar queda confirmado al instante"]} />}
+          <BotonForma type="button" icono={Store} titulo="Pagar en OXXO" sub="En efectivo · sin comprobante" abierto={abierto === "oxxo"} onClick={() => alternar("oxxo")} />
+          {abierto === "oxxo" && <PanelMercadoPago c={c} pase={pase} boton="Generar mi código de pago" pasos={["Genera tu código y elige OXXO", `Paga ${dinero(c.monto)} en caja con ese código`, "Listo: se confirma solo, no subes nada"]} />}
+        </>
+      )}
+      {transf && (
+        <>
+          <form action={pedir} onSubmit={() => setAbierto("transf")}>
             <input type="hidden" name="combine_id" value={c.id} />
             {pase && <input type="hidden" name="pase" value={pase} />}
-            <BotonForma icono={CreditCard} titulo="Tarjeta u OXXO" sub="Con Mercado Pago" pendiente={abriendo} />
+            {abierto === "transf"
+              ? <BotonForma type="button" icono={Landmark} titulo="Pagar por transferencia" sub="Sin comisión · sube tu comprobante" abierto pendiente={pidiendo} onClick={() => setAbierto(null)} />
+              : <BotonForma icono={Landmark} titulo="Pagar por transferencia" sub="Sin comisión · sube tu comprobante" pendiente={pidiendo} />}
           </form>
-        )}
-        {transf && (
-          <form action={pedir}>
-            <input type="hidden" name="combine_id" value={c.id} />
-            {pase && <input type="hidden" name="pase" value={pase} />}
-            <BotonForma icono={Landmark} titulo="Transferencia" sub="Sin comisión" pendiente={pidiendo} />
-          </form>
-        )}
-      </div>
-      {estadoMp?.error && <p className="text-xs text-bajo">{estadoMp.error}</p>}
-      {datos?.error && <p className="text-xs text-bajo">{datos.error}</p>}
+          {abierto === "transf" && datos?.datos && <PanelTransferencia c={c} pase={pase} d={datos.datos} />}
+          {datos?.error && <p className="text-xs text-bajo">{datos.error}</p>}
+        </>
+      )}
     </div>
   );
 }
