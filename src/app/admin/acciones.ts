@@ -12,7 +12,7 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 import { enviarCorreo, plantillaCorreo, urlSitio } from "@/lib/correo";
 import { enviarConfirmacionInscripcion } from "@/lib/correoConfirmacion";
 import { enviarResultadosOficiales } from "@/lib/correoResultados";
-import { CLAVE_VALIDA, normalizarClave } from "@/lib/fieldRecord";
+import { CLAVE_VALIDA, claveDebil, normalizarClave } from "@/lib/fieldRecord";
 import { hoyMx } from "@/lib/fechaMx";
 import { generarGrupos, type ConfigGrupos } from "@/lib/fieldGrupos";
 import { enviarListaGrupos } from "@/lib/correoGrupos";
@@ -384,7 +384,8 @@ export async function configurarFieldRecord(_: EstadoAccion, form: FormData): Pr
   if (accion === "apagar") cambios = { field_record: false, field_codigo: null, field_codigo_fecha: null };
   else {
     const clave = normalizarClave(String(form.get("clave") ?? ""));
-    if (!CLAVE_VALIDA.test(clave)) return { error: "La clave debe tener 7 letras o números, por ejemplo QRO2026." };
+    if (!CLAVE_VALIDA.test(clave)) return { error: "La clave debe tener 7 letras o números." };
+    if (claveDebil(clave)) return { error: "Esa clave es fácil de adivinar (por ejemplo, ciudad + año). Usa la sugerida o mezcla letras y números al azar." };
     const { data: otro } = await sb.from("combines").select("id").eq("field_record", true).eq("field_codigo", clave).neq("id", combineId).limit(1).maybeSingle();
     if (otro) return { error: "Esa clave ya la usa otro Combine activo. Elige otra." };
     cambios = { field_record: true, field_codigo: clave, field_codigo_fecha: hoyMx() };

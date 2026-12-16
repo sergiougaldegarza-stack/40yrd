@@ -7,6 +7,7 @@ import { Aviso } from "@/components/ui";
 import { edadEn } from "@/lib/validacion";
 import { CampoContrasena } from "@/components/CampoContrasena";
 import { InscribirCombine } from "@/components/InscribirCombine";
+import { CamposAntiBot } from "@/components/CamposAntiBot";
 
 type Cat = { id: number; liga_id: number; nombre: string };
 interface Props {
@@ -61,6 +62,7 @@ export function FormularioRegistro({ ligas, categorias, equipos, posiciones }: P
         startTransition(() => accion(datos));
       }}
     >
+        <CamposAntiBot />
       <fieldset className="tarjeta grid gap-4 p-5 md:grid-cols-2">
         <legend className="titulo px-1 text-sm text-marca">Datos del atleta</legend>
         <div className="md:col-span-2"><Campo nombre="nombre_completo" etiqueta="Nombre completo" error={e.nombre_completo}><input id="nombre_completo" name="nombre_completo" className="campo" required maxLength={150} /></Campo></div>

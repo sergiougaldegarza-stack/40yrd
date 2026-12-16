@@ -78,7 +78,7 @@ function BotonPagar({ c, pase, transf }: { c: OpcionCombine; pase?: string; tran
       <input type="hidden" name="combine_id" value={c.id} />
       {pase && <input type="hidden" name="pase" value={pase} />}
       <button className="btn btn-marca min-w-40" disabled={pendiente}>{pendiente ? "Abriendo Mercado Pago…" : `Pagar ${dinero(c.monto)}${transf ? " con Mercado Pago" : ""}`}</button>
-      {c.estado === "pendiente" && !c.transferencia && !estado?.error && <span className="text-xs text-normal">Pago pendiente. Si ya pagaste en OXXO o por SPEI, se confirma solo al acreditarse.</span>}
+      {c.estado === "pendiente" && !c.transferencia && !estado?.error && <span className="text-xs text-normal">Pago pendiente. Si ya pagaste en OXXO o por SPEI, se confirma solo al acreditarse.{c.apartado_hasta && new Date(c.apartado_hasta) > new Date() ? <> Tu lugar está apartado hasta el <b>{hora(c.apartado_hasta)}</b>.</> : null}</span>}
       {estado?.error && <span className="max-w-xs text-right text-xs text-bajo">{estado.error}</span>}
     </form>
   );

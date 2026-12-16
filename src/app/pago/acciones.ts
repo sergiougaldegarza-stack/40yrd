@@ -5,6 +5,7 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 import { auditar } from "@/lib/auditoria";
 import { crearOrden, leerPaseDePago, mpConfigurado } from "@/lib/mercadoPago";
 import { combinesParaAtleta, type OpcionCombine } from "@/lib/inscripcionEnLinea";
+import { diasVigenciaPago } from "@/lib/mercadoPagoEstados";
 import { datosTransferencia, HORAS_APARTADO } from "@/lib/transferencia";
 
 export type EstadoPago = { error?: string } | undefined;
@@ -63,7 +64,13 @@ export async function pagarInscripcion(_: EstadoPago, form: FormData): Promise<E
   if ("error" in r) return { error: r.error };
   const { atletaId, usuarioId, opcion, ins } = r;
   const sb = supabaseAdmin();
-  await sb.from("inscripciones").update({ metodo_pago: "mercadopago", apartado_hasta: null }).eq("id", ins.id).eq("estado_pago", "Pendiente");
+  // El pago en curso (también OXXO o SPEI, que tardan en acreditarse) aparta el lugar para que no haya sobrecupo.
+  const ahora = Date.now();
+  const vigente = opcion.apartado_hasta && new Date(opcion.apartado_hasta).getTime() > ahora ? opcion.apartado_hasta : null;
+  if (!vigente && opcion.lleno) return { error: "El cupo está lleno. Escríbenos a contacto@40yrd.mx y te avisamos si se libera un lugar." };
+  const dias = diasVigenciaPago(opcion.cierra, vigente, ahora);
+  const hasta = vigente ?? new Date(ahora + dias * 86_400_000).toISOString();
+  await sb.from("inscripciones").update({ metodo_pago: "mercadopago", apartado_hasta: hasta }).eq("id", ins.id).eq("estado_pago", "Pendiente");
 
   const { data: a } = await sb.from("atletas").select("nombre_completo, correo").eq("id", atletaId).single();
   let url: string;
@@ -74,7 +81,7 @@ export async function pagarInscripcion(_: EstadoPago, form: FormData): Promise<E
       descripcion: `${a?.nombre_completo ?? "Atleta"} · ${opcion.sede}, ${opcion.ciudad} · ${opcion.fecha}`,
       monto: opcion.monto,
       correo: a?.correo ?? null,
-      cierra: opcion.cierra,
+      dias,
     });
     await sb.from("pagos").insert({ inscripcion_id: ins.id, preferencia_id: orden.id, mp_pago_id: orden.id, estado: orden.status ?? "created", monto: opcion.monto });
     url = orden.checkout_url;
