@@ -4,7 +4,7 @@ import QRCode from "qrcode";
 import { configurarFieldRecord } from "../../acciones";
 import { Aviso } from "@/components/ui";
 
-export function FormFieldRecord({ combineId, activo, clave, sugerida, enlaceStaff }: { combineId: string; activo: boolean; clave: string | null; sugerida: string; enlaceStaff: string | null }) {
+export function FormFieldRecord({ combineId, activo, clave, sugerida, enlaceStaff, claveDeHoy }: { combineId: string; activo: boolean; clave: string | null; sugerida: string; enlaceStaff: string | null; claveDeHoy: boolean }) {
   const [estado, accion, pendiente] = useActionState(configurarFieldRecord, undefined);
   return (
     <div className="flex flex-col gap-3">
@@ -28,7 +28,8 @@ export function FormFieldRecord({ combineId, activo, clave, sugerida, enlaceStaf
           </form>
         )}
       </div>
-      {activo && enlaceStaff && <EnlaceStaff ruta={enlaceStaff} />}
+      {activo && !claveDeHoy && <Aviso tipo="error">La clave no es de hoy: la clave y el QR solo funcionan el día en que se guardan o el día del Combine. Presiona <b>Cambiar clave</b> para activarla hoy (puedes dejar la misma).</Aviso>}
+      {activo && enlaceStaff && claveDeHoy && <EnlaceStaff ruta={enlaceStaff} />}
       {estado?.error && <Aviso tipo="error">{estado.error}</Aviso>}
       {estado?.ok && <Aviso tipo="ok">{estado.ok}</Aviso>}
     </div>

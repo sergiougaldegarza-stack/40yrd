@@ -9,6 +9,7 @@ import { EstrellasDrills } from "@/components/EstrellasDrills";
 import { FormFieldRecord } from "./FormFieldRecord";
 import { EditorGrupos } from "./EditorGrupos";
 import { rutaEnlaceStaff, sugerirClave } from "@/lib/fieldRecord";
+import { hoyMx } from "@/lib/fechaMx";
 import { EnlaceEvaluacion, FormCarga, FormDrills, FormInscribir } from "./Formularios";
 import { FormPagoEnLinea } from "./FormPagoEnLinea";
 import { fechaCierre } from "@/lib/precioInscripcion";
@@ -151,7 +152,8 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
         </div>
         <p className="mb-3 text-xs text-suave">Tú entras con <b>Abrir Field Record</b>. El staff entra en las tabletas o en su celular con el <b>QR del staff</b>, o en <b>40yrd.mx/field</b> con la clave del día, sin usuario. Cada captura se ve al momento en el perfil del atleta; al Publicar se cierra. Cambiar la clave desconecta las tabletas.</p>
         <FormFieldRecord combineId={id} activo={!!c.field_record && !!c.field_codigo} clave={c.field_codigo} sugerida={sugerirClave()}
-          enlaceStaff={c.field_record && c.field_codigo ? rutaEnlaceStaff(id, c.field_codigo) : null} />
+          enlaceStaff={c.field_record && c.field_codigo ? rutaEnlaceStaff(id, c.field_codigo) : null}
+          claveDeHoy={[c.field_codigo_fecha, c.fecha].includes(hoyMx())} />
         <h3 className="titulo mb-1 mt-6 text-sm">Grupos de rotación · pruebas físicas</h3>
         <p className="mb-3 text-xs text-suave">Los grupos se arman con la regla de quién va con quién; puedes ajustarlos. Cada estación verá estos grupos arriba de su lista.</p>
         <EditorGrupos combineId={id} ordenPos={(pos ?? []).map((p) => p.codigo)} guardada={c.field_grupos ?? null}
