@@ -31,3 +31,29 @@ export function plantillaCorreo(titulo: string, texto: string, boton?: { texto: 
 }
 
 export const urlSitio = () => process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+
+/**
+ * Envío masivo (avisos a todos los registrados): usa el envío por lotes de Resend,
+ * hasta 100 correos por llamada. Devuelve cuántos correos aceptó Resend.
+ */
+export async function enviarLote(correos: { para: string[]; asunto: string; html: string }[]): Promise<number> {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) {
+    for (const c of correos) console.log(`[correo sin enviar] Para: ${c.para} · ${c.asunto}`);
+    return 0;
+  }
+  const from = process.env.CORREO_REMITENTE ?? "40 YRD <onboarding@resend.dev>";
+  let aceptados = 0;
+  for (let i = 0; i < correos.length; i += 100) {
+    const lote = correos.slice(i, i + 100).map((c) => ({ from, to: c.para, subject: c.asunto, html: c.html }));
+    const r = await fetch("https://api.resend.com/emails/batch", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify(lote),
+    });
+    if (r.ok) aceptados += lote.length;
+    else console.error("No se pudo enviar el lote de correos", r.status, await r.text());
+    if (i + 100 < correos.length) await new Promise((ok) => setTimeout(ok, 600)); // límite de Resend por segundo
+  }
+  return aceptados;
+}

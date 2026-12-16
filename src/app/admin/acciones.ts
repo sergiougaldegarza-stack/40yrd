@@ -16,6 +16,7 @@ import { CLAVE_VALIDA, claveDebil, normalizarClave } from "@/lib/fieldRecord";
 import { hoyMx } from "@/lib/fechaMx";
 import { generarGrupos, type ConfigGrupos } from "@/lib/fieldGrupos";
 import { enviarListaGrupos } from "@/lib/correoGrupos";
+import { enviarAvisoCombine, enviarPruebaAviso } from "@/lib/correoAvisoCombine";
 import { normalizarHighlights } from "@/lib/highlights";
 import { leerListaSede } from "@/lib/precioInscripcion";
 
@@ -453,4 +454,25 @@ export async function enviarGrupos(_: EstadoAccion, form: FormData): Promise<Est
   await auditar({ usuario_id: u.id, accion: "field_grupos_enviar", tabla: "combines", registro_id: combineId });
   revalidatePath(`/admin/combines/${combineId}`);
   return r.errores ? { error: `Enviados ${r.enviados}; ${r.errores} sin correo válido o con error.` } : { ok: `Aviso de grupo enviado a ${r.enviados} inscritos.` };
+}
+
+// ------------------------------------------------------------ Aviso de nuevo Combine (solo Admin General)
+export async function probarAvisoCombine(_: EstadoAccion, form: FormData): Promise<EstadoAccion> {
+  const u = await requiereRol("admin_general");
+  const combineId = String(form.get("combine_id"));
+  const { data: yo } = await supabaseAdmin().from("usuarios").select("correo_contacto").eq("id", u.id).single();
+  if (!yo?.correo_contacto) return { error: "Tu usuario no tiene correo de contacto." };
+  const n = await enviarPruebaAviso(combineId, yo.correo_contacto, u.nombre);
+  return n === 2 ? { ok: `Te enviamos las 2 versiones de prueba a ${yo.correo_contacto}.` } : { error: "No se pudo enviar la prueba. ¿El Combine ya tiene precio?" };
+}
+
+export async function enviarAvisoATodos(_: EstadoAccion, form: FormData): Promise<EstadoAccion> {
+  const u = await requiereRol("admin_general");
+  const combineId = String(form.get("combine_id"));
+  if (form.get("confirmo") !== "on") return { error: "Marca la casilla para confirmar el envío." };
+  const r = await enviarAvisoCombine(combineId, u.id);
+  if (r.error) return { error: r.error };
+  await auditar({ usuario_id: u.id, accion: "enviar_aviso_combine", tabla: "combines", registro_id: combineId, despues: r });
+  revalidatePath(`/admin/combines/${combineId}`);
+  return { ok: `Aviso enviado: ${r.repite} atletas que ya vivieron un Combine y ${r.primero} Pre-registros.` };
 }

@@ -12,6 +12,8 @@ import { claveDebil, rutaEnlaceStaff, sugerirClave } from "@/lib/fieldRecord";
 import { hoyMx } from "@/lib/fechaMx";
 import { EnlaceEvaluacion, FormCarga, FormDrills, FormInscribir } from "./Formularios";
 import { FormPagoEnLinea } from "./FormPagoEnLinea";
+import { FormAvisoCombine } from "./FormAvisoCombine";
+import { destinatariosAviso } from "@/lib/correoAvisoCombine";
 import { fechaCierre } from "@/lib/precioInscripcion";
 import { mpConfigurado } from "@/lib/mercadoPago";
 
@@ -43,6 +45,7 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
       ])
     : [{ data: [] }, { data: [] }];
   const enLista = new Set((listaSede ?? []).map((l) => l.numero_documento));
+  const avisoLista = esGeneral && !c.aviso_enviado_en ? (await destinatariosAviso(id)).lista : [];
   type Pg = { estado: string; metodo: string | null; monto: number | null; actualizado_en: string };
   const ultimoPago = (p: Pg[] | null) => (p ?? []).filter((x) => x.estado !== "creado").sort((a, b) => b.actualizado_en.localeCompare(a.actualizado_en))[0];
   const pagadas = (ins ?? []).filter((i) => i.estado_pago === "Pagado");
@@ -193,6 +196,15 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
               </table>
             )}
           </div>
+        </section>
+      )}
+
+      {esGeneral && (
+        <section className="tarjeta mb-6 p-5" style={{ borderTop: "3px solid var(--color-marca)" }}>
+          <h2 className="titulo mb-1 text-sm">Aviso de nuevo Combine · correo a todos los registrados</h2>
+          <p className="mb-4 text-xs text-suave">Sale una sola vez por Combine a los atletas que aceptaron avisos en su Pre-registro (y a su tutor si es menor). Quien ya está inscrito en este Combine no lo recibe.</p>
+          <FormAvisoCombine combineId={id} listo={!!(c.publicado && c.inscripciones_abiertas && c.precio)} enviadoEn={c.aviso_enviado_en ?? null}
+            repite={avisoLista.filter((d) => d.datos.tipo === "repite").length} primero={avisoLista.filter((d) => d.datos.tipo === "primero").length} />
         </section>
       )}
 
