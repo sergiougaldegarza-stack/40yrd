@@ -48,10 +48,23 @@ function Copiar({ v, grande }: { v: string; grande?: boolean }) {
   );
 }
 
+/** Subir comprobante (transferencia) o foto del ticket (OXXO); la inscripción pasa a "Por validar". */
+function SubirComprobante({ c, pase, boton = "Subir" }: { c: OpcionCombine; pase?: string; boton?: string }) {
+  const [subida, subir, subiendo] = useActionState(subirComprobante, undefined);
+  if (subida?.subido) return <p className="text-base font-semibold text-excelente">✓ Recibido. Lo validamos y te avisamos por correo.</p>;
+  return (
+    <form action={subir} className="flex flex-wrap items-center gap-2">
+      <input type="hidden" name="combine_id" value={c.id} />
+      {pase && <input type="hidden" name="pase" value={pase} />}
+      <input type="file" name="comprobante" accept="image/*,application/pdf" required className="max-w-full text-xs" />
+      <button className="btn btn-marca" disabled={subiendo}><Upload size={14} className="mr-1 inline" />{subiendo ? "Subiendo…" : boton}</button>
+      {subida?.error && <p className="w-full text-xs text-bajo">{subida.error}</p>}
+    </form>
+  );
+}
+
 /** Transferencia en 3 pasos (Checo 2026-12-16: "la gente no lee", pantalla simple). */
 function PanelTransferencia({ c, pase, d }: { c: OpcionCombine; pase?: string; d: DatosParaTransferir }) {
-  const [subida, subir, subiendo] = useActionState(subirComprobante, undefined);
-  if (subida?.subido) return <p className="tarjeta mt-2 w-full p-4 text-base font-semibold text-excelente">✓ Recibimos tu comprobante. Te avisamos por correo.</p>;
   return (
     <div className="flex w-full flex-col gap-5 rounded-xl border border-marca/40 bg-marca/5 p-4">
       <Paso n={1} titulo={`Transfiere ${dinero(d.monto)}`}>
@@ -65,17 +78,30 @@ function PanelTransferencia({ c, pase, d }: { c: OpcionCombine; pase?: string; d
         <Copiar v={d.concepto} grande />
       </Paso>
       <Paso n={3} titulo="Sube tu comprobante">
-        <form action={subir} className="flex flex-wrap items-center gap-2">
+        <SubirComprobante c={c} pase={pase} />
+      </Paso>
+      <p className="border-t border-borde pt-3 text-xs text-suave">Lugar apartado hasta el <b className="text-texto">{hora(d.apartado_hasta)}</b></p>
+    </div>
+  );
+}
+
+/** OXXO (Checo 2026-12-16): genera el código en Mercado Pago, paga en caja y sube la foto del ticket. */
+function PanelOxxo({ c, pase }: { c: OpcionCombine; pase?: string }) {
+  const [estado, pagar, abriendo] = useActionState(pagarInscripcion, undefined);
+  return (
+    <div className="flex w-full flex-col gap-5 rounded-xl border border-marca/40 bg-marca/5 p-4">
+      <Paso n={1} titulo="Genera tu código de pago">
+        <form action={pagar} className="flex flex-col items-start gap-1">
           <input type="hidden" name="combine_id" value={c.id} />
           {pase && <input type="hidden" name="pase" value={pase} />}
-          <input type="file" name="comprobante" accept="image/*,application/pdf" required className="max-w-full text-xs" />
-          <button className="btn btn-marca" disabled={subiendo}><Upload size={14} className="mr-1 inline" />{subiendo ? "Subiendo…" : "Subir"}</button>
-          {subida?.error && <p className="w-full text-xs text-bajo">{subida.error}</p>}
+          <button className="btn btn-marca px-5" disabled={abriendo}>{abriendo ? "Abriendo Mercado Pago…" : "Generar código (elige OXXO)"}</button>
+          {estado?.error && <p className="text-xs text-bajo">{estado.error}</p>}
         </form>
       </Paso>
-      <p className="flex flex-wrap items-center justify-between gap-2 border-t border-borde pt-3 text-xs text-suave">
-        <span>Lugar apartado hasta el <b className="text-texto">{hora(d.apartado_hasta)}</b></span>
-      </p>
+      <Paso n={2} titulo={`Paga ${dinero(c.monto)} en caja con ese código`}><span className="text-sm text-suave">En OXXO o la tienda que elijas.</span></Paso>
+      <Paso n={3} titulo="Sube la foto de tu ticket">
+        <SubirComprobante c={c} pase={pase} />
+      </Paso>
     </div>
   );
 }
@@ -112,24 +138,24 @@ function PanelMercadoPago({ c, pase, pasos, boton }: { c: OpcionCombine; pase?: 
 
 type Forma = "tarjeta" | "oxxo" | "transf";
 
-/** 3 botones grandes desplegables (Checo 2026-12-16): Tarjeta, OXXO y Transferencia. Solo la transferencia lleva comprobante. */
+/** 3 botones grandes desplegables (Checo 2026-12-16): Tarjeta, OXXO y Transferencia. OXXO y transferencia suben comprobante. */
 function Pago({ c, pase, mp, transf }: { c: OpcionCombine; pase?: string; mp: boolean; transf: boolean }) {
   const [datos, pedir, pidiendo] = useActionState(elegirTransferencia, undefined);
   const [abierto, setAbierto] = useState<Forma | null>(null);
   if (c.estado === "pagado") return <p className="chip mt-2">✓ Inscrito y pagado</p>;
-  if (c.estado === "por_validar") return <p className="mt-2 text-base font-semibold text-normal">⏳ Recibimos tu comprobante. Te avisamos por correo.</p>;
+  if (c.estado === "por_validar") return <p className="mt-2 text-base font-semibold text-normal">⏳ Recibimos tu comprobante. Lo validamos y te avisamos por correo.</p>;
   if (c.lleno && c.estado === "sin_inscripcion") return <p className="mt-2 text-base font-semibold text-normal">Cupo lleno</p>;
   const alternar = (f: Forma) => setAbierto((a) => (a === f ? null : f));
   const enProceso = c.estado === "pendiente" && !c.transferencia;
   return (
     <div className="mt-2 flex w-full flex-col gap-2">
-      {enProceso && <p className="rounded-lg border border-normal/50 bg-normal/10 p-3 text-sm font-semibold text-normal">⏳ Tu pago está en proceso. Si pagaste en OXXO, se confirma solo: no tienes que hacer nada.</p>}
+      {enProceso && <p className="rounded-lg border border-normal/50 bg-normal/10 p-3 text-sm font-semibold text-normal">⏳ Tu pago está en proceso. Si ya pagaste en OXXO, abre &quot;Pagar en OXXO&quot; y sube la foto de tu ticket.</p>}
       {mp && (
         <>
           <BotonForma type="button" icono={CreditCard} titulo="Pagar con tarjeta" sub="Crédito o débito · Mercado Pago" abierto={abierto === "tarjeta"} onClick={() => alternar("tarjeta")} />
           {abierto === "tarjeta" && <PanelMercadoPago c={c} pase={pase} boton={`Pagar ${dinero(c.monto)}`} pasos={["Pagas en la página segura de Mercado Pago", "Tu lugar queda confirmado al instante"]} />}
-          <BotonForma type="button" icono={Store} titulo="Pagar en OXXO" sub="En efectivo · sin comprobante" abierto={abierto === "oxxo"} onClick={() => alternar("oxxo")} />
-          {abierto === "oxxo" && <PanelMercadoPago c={c} pase={pase} boton="Generar mi código de pago" pasos={["Genera tu código y elige OXXO", `Paga ${dinero(c.monto)} en caja con ese código`, "Listo: se confirma solo, no subes nada"]} />}
+          <BotonForma type="button" icono={Store} titulo="Pagar en OXXO" sub="En efectivo · sube tu ticket" abierto={abierto === "oxxo"} onClick={() => alternar("oxxo")} />
+          {abierto === "oxxo" && <PanelOxxo c={c} pase={pase} />}
         </>
       )}
       {transf && (
