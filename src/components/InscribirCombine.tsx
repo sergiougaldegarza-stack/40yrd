@@ -59,6 +59,9 @@ function PanelTransferencia({ c, pase }: { c: OpcionCombine; pase?: string }) {
       <Dato k="CLABE" v={d.clabe} copiar />
       <Dato k="Monto exacto" v={dinero(d.monto)} />
       <Dato k="Concepto (tu folio)" v={d.concepto} copiar />
+      <p className="mt-2 rounded-lg border-2 border-oro bg-oro/10 p-2 text-sm">
+        <b>Importante:</b> escribe tu folio <b className="num">{d.concepto}</b> en el <b>concepto o referencia</b> de tu transferencia. Así sabemos que el pago es tuyo y lo confirmamos más rápido.
+      </p>
       <form action={subir} className="mt-3 flex flex-wrap items-center gap-2">
         <input type="hidden" name="combine_id" value={c.id} />
         {pase && <input type="hidden" name="pase" value={pase} />}
