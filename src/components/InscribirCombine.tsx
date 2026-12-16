@@ -3,6 +3,7 @@ import { useActionState, useState } from "react";
 import { Copy, CreditCard, Landmark, Store, Upload } from "lucide-react";
 import { elegirTransferencia, pagarInscripcion, subirComprobante } from "@/app/pago/acciones";
 import type { OpcionCombine } from "@/lib/inscripcionEnLinea";
+import type { DatosParaTransferir } from "@/app/pago/acciones";
 
 const dinero = (n: number) => new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: n % 1 ? 2 : 0 }).format(n);
 const dia = (f: string) => new Intl.DateTimeFormat("es-MX", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${f}T12:00:00Z`));
@@ -37,39 +38,35 @@ function Dato({ k, v, copiar }: { k: string; v: string; copiar?: boolean }) {
   );
 }
 
-/** Panel de transferencia: datos de la cuenta, monto, concepto y subir comprobante. */
-function PanelTransferencia({ c, pase }: { c: OpcionCombine; pase?: string }) {
-  const [datos, pedir, pidiendo] = useActionState(elegirTransferencia, undefined);
+/** Panel de transferencia (Checo 2026-12-16): datos para transferir desde la banca electrónica y, aparte, la carga del comprobante. */
+function PanelTransferencia({ c, pase, d, onMercadoPago }: { c: OpcionCombine; pase?: string; d: DatosParaTransferir; onMercadoPago?: () => void }) {
   const [subida, subir, subiendo] = useActionState(subirComprobante, undefined);
-  if (subida?.subido) return <p className="tarjeta mt-2 p-3 text-sm text-excelente">✓ Recibimos tu comprobante. Lo validamos y te llega el correo de confirmación.</p>;
-  if (!datos?.datos) return (
-    <form action={pedir} className="flex flex-col items-end gap-1">
-      <input type="hidden" name="combine_id" value={c.id} />
-      {pase && <input type="hidden" name="pase" value={pase} />}
-      <button className="btn min-w-40 border border-marca text-marca" disabled={pidiendo}>{pidiendo ? "Apartando…" : c.transferencia ? "Ver datos para transferir" : "Pagar por transferencia"}</button>
-      {datos?.error && <span className="max-w-xs text-right text-xs text-bajo">{datos.error}</span>}
-    </form>
-  );
-  const d = datos.datos;
+  if (subida?.subido) return <p className="tarjeta mt-2 w-full p-3 text-sm text-excelente">✓ Recibimos tu comprobante. Lo validamos y te llega el correo de confirmación.</p>;
   return (
-    <div className="mt-2 w-full rounded-xl border border-marca/40 bg-marca/5 p-4">
-      <p className="mb-2 text-sm"><b>Transferencia directa, sin comisión.</b> <span className="text-suave">Tu lugar está apartado hasta el <b className="text-texto">{hora(d.apartado_hasta)}</b> Sube tu comprobante antes de esa hora.</span></p>
-      <Dato k="Banco" v={d.banco} />
-      <Dato k="Titular" v={d.titular} />
-      <Dato k="CLABE" v={d.clabe} copiar />
-      <Dato k="Monto exacto" v={dinero(d.monto)} />
-      <Dato k="Concepto (tu folio)" v={d.concepto} copiar />
-      <p className="mt-2 rounded-lg border-2 border-oro bg-oro/10 p-2 text-sm">
-        <b>Importante:</b> escribe tu folio <b className="num">{d.concepto}</b> en el <b>concepto o referencia</b> de tu transferencia. Así sabemos que el pago es tuyo y lo confirmamos más rápido.
-      </p>
-      <form action={subir} className="mt-3 flex flex-wrap items-center gap-2">
+    <div className="mt-2 flex w-full flex-col gap-3">
+      <div className="rounded-xl border border-marca/40 bg-marca/5 p-4">
+        <p className="mb-2 text-sm"><b>Transferencia directa, sin comisiones.</b> <span className="text-suave">Tu lugar está apartado, sube tu comprobante para quedar registrado.</span></p>
+        <Dato k="Banco" v={d.banco} />
+        <Dato k="Titular" v={d.titular} />
+        <Dato k="CLABE" v={d.clabe} copiar />
+        <Dato k="Monto exacto" v={dinero(d.monto)} />
+        <Dato k="Concepto (tu folio)" v={d.concepto} copiar />
+        <p className="mt-2 rounded-lg border-2 border-oro bg-oro/10 p-2 text-sm">
+          <b>Importante:</b> escribe tu folio <b className="num">{d.concepto}</b> en el <b>concepto o referencia</b> de tu transferencia. Así sabemos que el pago es tuyo y lo confirmamos más rápido.
+        </p>
+      </div>
+      <form action={subir} className="rounded-xl border border-borde p-4">
+        <p className="mb-1 text-sm font-semibold">¿Ya transferiste? Sube tu comprobante</p>
+        <p className="mb-3 text-xs text-suave">Foto o PDF, máximo 5 MB. Súbelo antes del <b className="text-texto">{hora(d.apartado_hasta)}</b> para no perder tu lugar. Validamos tu pago y te llega el correo de confirmación.</p>
         <input type="hidden" name="combine_id" value={c.id} />
         {pase && <input type="hidden" name="pase" value={pase} />}
-        <input type="file" name="comprobante" accept="image/*,application/pdf" required className="text-xs" />
-        <button className="btn btn-marca" disabled={subiendo}><Upload size={14} className="mr-1 inline" />{subiendo ? "Subiendo…" : "Subir comprobante"}</button>
-        {subida?.error && <span className="w-full text-xs text-bajo">{subida.error}</span>}
+        <div className="flex flex-wrap items-center gap-2">
+          <input type="file" name="comprobante" accept="image/*,application/pdf" required className="text-xs" />
+          <button className="btn btn-marca" disabled={subiendo}><Upload size={14} className="mr-1 inline" />{subiendo ? "Subiendo…" : "Subir comprobante"}</button>
+        </div>
+        {subida?.error && <p className="mt-2 text-xs text-bajo">{subida.error}</p>}
       </form>
-      <p className="mt-2 text-xs text-suave">Foto o PDF, máximo 5 MB. Validamos tu pago en la plataforma y te llega el correo de confirmación.</p>
+      {onMercadoPago && <button type="button" onClick={onMercadoPago} className="self-start text-xs text-marca underline">¿Prefieres pagar con tarjeta u OXXO? Pagar con Mercado Pago</button>}
     </div>
   );
 }
@@ -81,20 +78,31 @@ function BotonPagar({ c, pase, transf }: { c: OpcionCombine; pase?: string; tran
       <input type="hidden" name="combine_id" value={c.id} />
       {pase && <input type="hidden" name="pase" value={pase} />}
       <button className="btn btn-marca min-w-40" disabled={pendiente}>{pendiente ? "Abriendo Mercado Pago…" : `Pagar ${dinero(c.monto)}${transf ? " con Mercado Pago" : ""}`}</button>
-      {c.estado === "pendiente" && !c.transferencia && !estado?.error && <span className="text-xs text-normal">Pago pendiente. Si ya pagaste en OXXO o por SPEI, se confirma solo al acreditarse.{c.apartado_hasta && new Date(c.apartado_hasta) > new Date() ? <> Tu lugar está apartado hasta el <b>{hora(c.apartado_hasta)}</b></> : null}</span>}
+      {c.estado === "pendiente" && !c.transferencia && !estado?.error && <span className="max-w-sm text-right text-xs text-normal">Pago pendiente de confirmar. Si ya pagaste en OXXO o por SPEI, Mercado Pago nos avisa y tu pago se acredita solo, sin subir comprobante.</span>}
       {estado?.error && <span className="max-w-xs text-right text-xs text-bajo">{estado.error}</span>}
     </form>
   );
 }
 
 function Pago({ c, pase, mp, transf }: { c: OpcionCombine; pase?: string; mp: boolean; transf: boolean }) {
+  const [datos, pedir, pidiendo] = useActionState(elegirTransferencia, undefined);
+  const [verMp, setVerMp] = useState(false);
   if (c.estado === "pagado") return <span className="chip">✓ Inscrito y pagado</span>;
   if (c.estado === "por_validar") return <span className="text-sm text-normal">Comprobante recibido · validando tu pago</span>;
   if (c.lleno && c.estado === "sin_inscripcion") return <span className="text-sm text-normal">Cupo lleno</span>;
+  // Eligió transferencia: el cuadro queda solo, abajo del Combine, sin el botón de Mercado Pago.
+  if (datos?.datos && !verMp) return <PanelTransferencia c={c} pase={pase} d={datos.datos} onMercadoPago={mp ? () => setVerMp(true) : undefined} />;
   return (
     <div className="flex flex-col items-end gap-2">
       {mp && <BotonPagar c={c} pase={pase} transf={transf} />}
-      {transf && <PanelTransferencia c={c} pase={pase} />}
+      {transf && (
+        <form action={pedir} className="flex flex-col items-end gap-1">
+          <input type="hidden" name="combine_id" value={c.id} />
+          {pase && <input type="hidden" name="pase" value={pase} />}
+          <button className="btn min-w-40 border border-marca text-marca" disabled={pidiendo}>{pidiendo ? "Apartando…" : c.transferencia ? "Ver datos para transferir" : "Pagar por transferencia"}</button>
+          {datos?.error && <span className="max-w-xs text-right text-xs text-bajo">{datos.error}</span>}
+        </form>
+      )}
     </div>
   );
 }
