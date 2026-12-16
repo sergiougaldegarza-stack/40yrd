@@ -48,6 +48,22 @@ export async function entrarConCodigo(codigo: string, combineId?: string): Promi
   return { combineId: c.id, nombre: c.nombre, folio: c.folio, fecha: c.fecha };
 }
 
+/**
+ * Enlace del staff (Checo 2026-12-16): abre el Field Record desde el celular sin teclear la clave.
+ * La firma va amarrada a la clave actual: si el Admin cambia la clave o apaga el Field Record, el enlace deja de servir.
+ * Igual que la clave, solo funciona el día del Combine.
+ */
+export const rutaEnlaceStaff = (combineId: string, clave: string) => `/field/staff/${combineId}.${firmar(`staff:${combineId}.${clave}`)}`;
+export async function entrarConEnlaceStaff(token: string): Promise<AccesoField | null> {
+  const [id, firma] = token.split(".");
+  if (!id || !firma || !/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const { data } = await supabaseAdmin().from("combines").select("field_record, field_codigo").eq("id", id).maybeSingle();
+  if (!data?.field_record || !data.field_codigo) return null;
+  const a = Buffer.from(firmar(`staff:${id}.${data.field_codigo}`)), b = Buffer.from(firma);
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+  return entrarConCodigo(data.field_codigo, id);
+}
+
 /** Tableta con acceso vigente, o null. Se revisa contra la base en cada uso: cambiar el código desconecta. */
 export async function accesoField(): Promise<AccesoField | null> {
   const v = (await cookies()).get(COOKIE)?.value;
