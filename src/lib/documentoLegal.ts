@@ -398,14 +398,14 @@ export const DOCUMENTO_LEGAL: BloqueLegal[] = [
 },
 {
 "t": "p",
-"v": "Los datos se conservan solo mientras sean necesarios para las finalidades informadas y las obligaciones legales. El plazo general es de 3 años, con posibilidad de ampliarlo; los datos fiscales siguen el plazo que fija la ley. A validar con el abogado:"
+"v": "Los datos se conservan solo mientras sean necesarios para las finalidades informadas y las obligaciones legales. El plazo general es de 3 años, con posibilidad de ampliarlo; los datos fiscales siguen el plazo que fija la ley. Plazos por tipo de dato:"
 },
 {
 "t": "tabla",
 "v": [
 [
 "Datos",
-"Plazo propuesto"
+"Plazo"
 ],
 [
 "Perfil, medidas, resultados e historial deportivo",
@@ -605,7 +605,7 @@ export const DOCUMENTO_LEGAL: BloqueLegal[] = [
 ],
 [
 "LFPDPPP (DOF 20-mar-2025)",
-"Artículos 2 (definiciones), 5 a 13 (principios y consentimiento; art. 8 datos sensibles), 14 a 16 (aviso de privacidad), 18 a 20 (seguridad y confidencialidad), 21 a 31 (derechos ARCO y plazos), 35 y 36 (transferencias). Cotejo preliminar; confirmar con el abogado",
+"Artículos 2 (definiciones), 5 a 13 (principios y consentimiento; art. 8 datos sensibles), 14 a 16 (aviso de privacidad), 18 a 20 (seguridad y confidencialidad), 21 a 31 (derechos ARCO y plazos), 35 y 36 (transferencias).",
 "Principios, consentimiento, aviso de privacidad, seguridad, derechos ARCO y transferencias"
 ],
 [

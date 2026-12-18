@@ -1,12 +1,10 @@
 -- Aceptación de las Reglas para Coaches (Parte V del documento legal v1.0). Una vez por versión,
--- antes de la primera descarga de Coach Data o el primer mensaje. Bitácora: coach, versión, fecha y hora, IP y dispositivo.
+-- antes de la primera descarga de Coach Data o el primer mensaje. Bitácora: coach, versión, texto, fecha y hora. Sin IP ni dispositivo (Checo y abogado, 2026-12-18).
 create table if not exists aceptaciones_reglas_coach (
   id uuid primary key default gen_random_uuid(),
   usuario_id uuid not null references usuarios (id) on delete cascade,
   version text not null,
   texto text not null,
-  ip text,
-  dispositivo text,
   aceptado_en timestamptz not null default now(),
   unique (usuario_id, version)
 );

@@ -17,7 +17,7 @@ export default async function Coaches() {
     sb.from("coaches").select("usuario_id, nombre, correo, pais, ciudad, organizacion, puesto, credencial_path, correo_confirmado_en, creado_en, revisado_en, motivo_rechazo, usuarios(estado)").order("creado_en", { ascending: false }),
     sb.from("descargas_coach_data").select("id, rol, num_atletas, ip, creado_en, usuarios(nombre, correo_contacto), combines(folio, nombre)").order("creado_en", { ascending: false }).limit(200),
     sb.from("mensajes_coach").select("id, texto, contacto, correo_enviado, creado_en, usuarios(nombre), atletas(nombre_completo)").order("creado_en", { ascending: false }).limit(200),
-    sb.from("aceptaciones_reglas_coach").select("id, version, ip, aceptado_en, usuarios(nombre, correo_contacto)").order("aceptado_en", { ascending: false }).limit(200),
+    sb.from("aceptaciones_reglas_coach").select("id, version, aceptado_en, usuarios(nombre, correo_contacto)").order("aceptado_en", { ascending: false }).limit(200),
   ]);
   const lista = (coaches ?? []).map((c) => ({ ...c, estado: (c.usuarios as unknown as { estado: string } | null)?.estado ?? "pendiente" }));
   // Enlaces temporales (10 min) a las credenciales privadas
@@ -61,7 +61,7 @@ export default async function Coaches() {
       {(aceptaciones ?? []).length === 0 ? <p className="text-sm text-suave">Ningún coach ha aceptado las Reglas todavía.</p> : (
         <div className="tarjeta overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="text-xs uppercase text-suave"><tr><th className="p-3">Cuándo</th><th className="p-3">Coach</th><th className="p-3">Versión</th><th className="p-3">IP</th></tr></thead>
+            <thead className="text-xs uppercase text-suave"><tr><th className="p-3">Cuándo</th><th className="p-3">Coach</th><th className="p-3">Versión</th></tr></thead>
             <tbody>
               {(aceptaciones ?? []).map((x) => {
                 const quien = x.usuarios as unknown as { nombre: string; correo_contacto: string } | null;
@@ -70,7 +70,6 @@ export default async function Coaches() {
                     <td className="num p-3 whitespace-nowrap">{hora(x.aceptado_en)}</td>
                     <td className="p-3">{quien?.nombre} <span className="text-xs text-suave">· {quien?.correo_contacto}</span></td>
                     <td className="num p-3">{x.version}</td>
-                    <td className="num p-3 text-xs text-suave">{x.ip ?? "—"}</td>
                   </tr>
                 );
               })}
