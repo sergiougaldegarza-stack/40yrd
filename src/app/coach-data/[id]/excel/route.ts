@@ -4,11 +4,13 @@ import { usuarioActual } from "@/lib/auth";
 import { auditar } from "@/lib/auditoria";
 import { excelCoachData } from "@/lib/coachData";
 import { supabaseAdmin } from "@/lib/supabase/server";
+import { aceptoReglasCoach } from "@/lib/reglasCoach";
 
 /** Descarga de Coach Data: solo coaches aprobados y el Admin General. Cada descarga queda en la bitácora. */
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
   const u = await usuarioActual();
   if (!u || u.estado !== "activo" || (u.rol !== "coach" && u.rol !== "admin_general")) return new NextResponse("No autorizado", { status: 403 });
+  if (!(await aceptoReglasCoach(u))) return new NextResponse("Primero acepta las Reglas para Coaches en Coach Data.", { status: 403 });
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) return new NextResponse("Combine no válido", { status: 400 });
   const xls = await excelCoachData(id);

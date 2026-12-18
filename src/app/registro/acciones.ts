@@ -1,4 +1,5 @@
 "use server";
+import { VERSION_LEGAL } from "@/lib/documentoLegal";
 import { validarLigaEquipo } from "@/lib/ligas";
 import { correoInternoAtleta } from "@/lib/auth";
 import { auditar } from "@/lib/auditoria";
@@ -13,7 +14,6 @@ import { combinesParaAtleta, type OpcionCombine } from "@/lib/inscripcionEnLinea
 
 export type EstadoRegistro = { errores?: Record<string, string>; error?: string; ok?: boolean; correo?: string; pase?: string; combines?: OpcionCombine[]; mp?: boolean; transf?: boolean } | undefined;
 
-const VERSION_LEGAL = "borrador-2026-12"; // cambia cuando el abogado apruebe los textos
 
 export async function preRegistrar(_: EstadoRegistro, form: FormData): Promise<EstadoRegistro> {
   // Frenos contra bots: trampa invisible + tiempo mínimo, y máximo de registros por conexión (un coach puede registrar a su equipo).
