@@ -30,6 +30,8 @@ export interface FilaCaptura {
   observaciones: string | null;
   /** Motivo obligatorio si alguna prueba queda sin dato (vacía o NR). Se publica solo como "SD" (Checo 2026-12-11). */
   motivo_sd?: string | null;
+  /** false = menor de 15 el día del Combine: no hace Bench Press (Checo 2026-12-18). */
+  bench_aplica?: boolean;
 }
 
 /** Motivos de prueba sin dato (lista de la plantilla, columna Motivo_SD). */
@@ -56,9 +58,10 @@ export function alertasFila(f: FilaCaptura, duplicados: Set<string>, confirmados
   if (f.peso == null) al.push("Falta peso");
   if ([f.estatura_pies, f.estatura_pulg, f.brazo, f.mano, f.wingspan].some((v) => v == null)) al.push("Ficha Combine incompleta");
 
+  const conBench = f.bench_aplica !== false;
   const faltan = (Object.values(f.intentos) as Intento[][]).filter(sinValor).length +
-    (!esNR([f.bench[0].carga, f.bench[1].carga]) && f.bench.every((b) => typeof b.reps !== "number") ? 1 : 0);
-  const nrs = (Object.values(f.intentos) as Intento[][]).filter(esNR).length + (esNR([f.bench[0].carga, f.bench[0].reps, f.bench[1].carga, f.bench[1].reps]) ? 1 : 0);
+    (conBench && !esNR([f.bench[0].carga, f.bench[1].carga]) && f.bench.every((b) => typeof b.reps !== "number") ? 1 : 0);
+  const nrs = (Object.values(f.intentos) as Intento[][]).filter(esNR).length + (conBench && esNR([f.bench[0].carga, f.bench[0].reps, f.bench[1].carga, f.bench[1].reps]) ? 1 : 0);
   if (faltan + nrs > 0) {
     if (!f.motivo_sd) al.push(`${faltan + nrs} pruebas sin dato: elige el motivo (Motivo_SD)`);
     else al.push(`Aviso: ${faltan + nrs} pruebas SD (${f.motivo_sd})`);
@@ -82,8 +85,9 @@ export function alertasFila(f: FilaCaptura, duplicados: Set<string>, confirmados
   const vert = f.intentos.VERTICAL_JUMP.map(num).filter((x): x is number => x != null);
   const broad = f.intentos.BROAD_JUMP.map(num).filter((x): x is number => x != null);
   if (vert.some((v) => v > 60) || (broad.length > 0 && Math.max(...broad) < 20)) al.push("Revisar unidades de salto");
-  if (f.bench.some((b) => (typeof b.carga === "number") !== (typeof b.reps === "number"))) al.push("Bench incompleto");
-  if (f.peso != null) {
+  if (!conBench && f.bench.some((b) => typeof b.carga === "number" || typeof b.reps === "number")) al.push("Aviso: menor de 15, el Bench no cuenta");
+  if (conBench && f.bench.some((b) => (typeof b.carga === "number") !== (typeof b.reps === "number"))) al.push("Bench incompleto");
+  if (conBench && f.peso != null) {
     const ref = divisionPorPeso(f.peso).cargaRef;
     if (f.bench.some((b) => typeof b.carga === "number" && b.carga !== ref)) al.push("Aviso: carga distinta a su división");
   }
@@ -100,7 +104,7 @@ export function estadoFila(alertas: string[]): EstadoFila {
 export function capturasDe(f: FilaCaptura): CapturaPrueba[] {
   return [
     ...(Object.entries(f.intentos) as [CodigoPrueba, Intento[]][]).map(([codigo, intentos]) => ({ codigo, intentos })),
-    { codigo: "BENCH_PRESS", bench: f.bench },
+    ...(f.bench_aplica === false ? [] : [{ codigo: "BENCH_PRESS" as const, bench: f.bench }]),
   ];
 }
 
@@ -115,7 +119,7 @@ export function calcularFila(f: FilaCaptura, estandares: Map<string, { id: numbe
     const r = f.motivo_sd && p.faltante ? { ...p, faltante: false, nr: true, nivel: "NR" as const, mejor: null, porcentaje: 0 } : p;
     return { ...r, estandar_id: est.id, estandar_valor: est.valor };
   });
-  return resumirEvaluacion(pruebas);
+  return resumirEvaluacion(pruebas, { benchAplica: f.bench_aplica !== false });
 }
 
 export const estaturaDeFila = (f: FilaCaptura) =>

@@ -2,7 +2,7 @@ import "server-only";
 import { SELECT_CONSENTIMIENTO, tieneConsentimiento } from "./consentimiento";
 import { supabaseAdmin } from "./supabase/server";
 import { alertasFila, calcularFila, estadoFila, estaturaDeFila, type FilaCaptura } from "./captura";
-import { type CodigoPrueba, type Intento, POSICIONES } from "./scoring";
+import { aplicaBench, type CodigoPrueba, type Intento, POSICIONES } from "./scoring";
 
 type Admin = ReturnType<typeof supabaseAdmin>;
 
@@ -25,13 +25,17 @@ export interface ResultadoCarga {
 export async function guardarFila(sb: Admin, combineId: string, f: FilaCaptura, usuarioId: string,
   estandares: Map<string, { id: number; valor: number }>, duplicados: Set<string>, confirmados: string[] = []): Promise<ResultadoCarga> {
   const base = { fila: f.fila, folio: f.folio, nombre: f.nombre, documento: f.numero_documento, guardada: false };
-  const { data: atleta } = await sb.from("atletas").select(`id, consentimiento_path, liga_id, categoria_id, equipo_id, activo, ${SELECT_CONSENTIMIENTO}`).eq("numero_documento", f.numero_documento).maybeSingle();
+  const { data: atleta } = await sb.from("atletas").select(`id, consentimiento_path, liga_id, categoria_id, equipo_id, activo, fecha_nacimiento, ${SELECT_CONSENTIMIENTO}`).eq("numero_documento", f.numero_documento).maybeSingle();
   if (!atleta) return { ...base, estado: "REVISAR", alertas: ["Atleta sin Pre-registro en la plataforma (revisa el documento)"] };
   if (!atleta.activo) return { ...base, estado: "REVISAR", alertas: ["El atleta está desactivado"] };
 
   const { data: previa } = await sb.from("evaluaciones").select("id, estado").eq("atleta_id", atleta.id).eq("combine_id", combineId).maybeSingle();
   if (previa && previa.estado !== "borrador")
     return { ...base, estado: previa.estado === "publicada" ? "Publicada" : "Enviada", alertas: ["Ya se envió a publicación: no se modifica"] };
+
+  // Bench Press solo desde 15 años cumplidos el día del Combine (Checo 2026-12-18).
+  const { data: comb } = await sb.from("combines").select("fecha").eq("id", combineId).maybeSingle();
+  f.bench_aplica = aplicaBench(atleta.fecha_nacimiento, comb?.fecha);
 
   // El consentimiento real es el que está cargado en la plataforma
   f.consentimiento = tieneConsentimiento(atleta) ? "Sí" : "No";
@@ -86,10 +90,10 @@ export async function guardarFila(sb: Admin, combineId: string, f: FilaCaptura, 
 /** Reconstruye la fila de captura desde lo guardado, para corregir en pantalla. */
 export async function filaDesdeEvaluacion(sb: Admin, evaluacionId: string): Promise<{ fila: FilaCaptura; combineId: string; confirmados: string[] } | null> {
   const { data: ev } = await sb.from("evaluaciones")
-    .select(`*, atletas(numero_documento, tipo_documento, nombre_completo, consentimiento_path, ${SELECT_CONSENTIMIENTO}), fichas_combine(*), resultados(*)`)
+    .select(`*, atletas(numero_documento, tipo_documento, nombre_completo, consentimiento_path, fecha_nacimiento, ${SELECT_CONSENTIMIENTO}), combines(fecha), fichas_combine(*), resultados(*)`)
     .eq("id", evaluacionId).maybeSingle();
   if (!ev) return null;
-  const a = ev.atletas as { numero_documento: string; tipo_documento: string; nombre_completo: string; consentimiento_path: string | null; consentimientos: { tipo: string; revocado_en: string | null }[] | null };
+  const a = ev.atletas as { numero_documento: string; tipo_documento: string; nombre_completo: string; consentimiento_path: string | null; fecha_nacimiento: string | null; consentimientos: { tipo: string; revocado_en: string | null }[] | null };
   const fi = ev.fichas_combine as { estatura_pulg: number; peso_lb: number; brazo_pulg: number | null; mano_pulg: number | null; wingspan_pulg: number | null } | null;
   const res = (ev.resultados ?? []) as { prueba_codigo: string; intento1: string | null; intento2: string | null; bench_carga1: string | null; bench_reps1: string | null; bench_carga2: string | null; bench_reps2: string | null }[];
   const pi = (v: string | null): Intento => (v == null ? null : v === "F" || v === "NR" ? v : Number(v));
@@ -110,6 +114,7 @@ export async function filaDesdeEvaluacion(sb: Admin, evaluacionId: string): Prom
       bench: [{ carga: pi(b?.bench_carga1 ?? null), reps: pi(b?.bench_reps1 ?? null) }, { carga: pi(b?.bench_carga2 ?? null), reps: pi(b?.bench_reps2 ?? null) }],
       observaciones: ev.observaciones,
       motivo_sd: ev.motivo_sd ?? null,
+      bench_aplica: aplicaBench(a.fecha_nacimiento, (ev.combines as { fecha: string } | null)?.fecha),
     },
   };
 }

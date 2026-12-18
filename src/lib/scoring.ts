@@ -194,6 +194,25 @@ export interface ResumenEvaluacion {
   porArea: Record<Area, number | null>; // solo informativa
 }
 
+/**
+ * Bench Press solo para Juvenil (Checo 2026-12-18): se hace a partir de los 15 años cumplidos el día del Combine.
+ * Para menores de 15 no se hace: la puntuación se calcula con las otras 6 pruebas y pueden llegar a 5 estrellas.
+ */
+export const EDAD_MINIMA_BENCH = 15;
+
+/** Edad cumplida en una fecha (ambas "AAAA-MM-DD"). */
+export function edadEnFecha(nacimiento: string, fecha: string): number {
+  const [an, mn, dn] = nacimiento.slice(0, 10).split("-").map(Number);
+  const [af, mf, df] = fecha.slice(0, 10).split("-").map(Number);
+  return af - an - (mf < mn || (mf === mn && df < dn) ? 1 : 0);
+}
+
+/** ¿Le toca el Bench Press? Sin fecha de nacimiento se asume que sí (regla anterior). */
+export function aplicaBench(nacimiento: string | null | undefined, fechaCombine: string | null | undefined): boolean {
+  if (!nacimiento || !fechaCombine) return true;
+  return edadEnFecha(nacimiento, fechaCombine) >= EDAD_MINIMA_BENCH;
+}
+
 export function estrellasDe(puntuacion: number): 1 | 2 | 3 | 4 | 5 {
   if (puntuacion >= 85) return 5;
   if (puntuacion >= 70) return 4;
@@ -207,17 +226,19 @@ export function estrellasDe(puntuacion: number): 1 | 2 | 3 | 4 | 5 {
  * promedio de 7 pruebas, NR = 0; si no hizo el Bench se divide entre 6.
  * Estrellas solo por la puntuación overall (Checo 2026-12-11); levantar 225 lb es el distintivo
  * "Club 225", aparte. Quien no hace el Bench tiene máximo 4 estrellas.
+ * Menores de 15 (benchAplica = false): el Bench no existe para ellos; se promedian 6 pruebas y no hay tope de 4.
  */
-export function resumirEvaluacion(pruebas: ResultadoPrueba[]): ResumenEvaluacion {
+export function resumirEvaluacion(todas: ResultadoPrueba[], { benchAplica = true }: { benchAplica?: boolean } = {}): ResumenEvaluacion {
+  const pruebas = benchAplica ? todas : todas.filter((p) => p.codigo !== "BENCH_PRESS");
   const bench = pruebas.find((p) => p.codigo === "BENCH_PRESS");
   const benchHecho = !!bench && !bench.nr && !bench.faltante;
   const levanto225 = !!bench?.levanto225;
   const cuentan = pruebas.filter((p) => !(p.codigo === "BENCH_PRESS" && p.nr));
-  const divisor = bench?.nr ? 6 : 7;
+  const divisor = !benchAplica || bench?.nr ? 6 : 7;
   const suma = cuentan.reduce((s, p) => s + (p.nr ? 0 : p.porcentaje), 0);
   const puntuacion = r2(suma / divisor);
   let estrellas = estrellasDe(puntuacion);
-  if (estrellas === 5 && !benchHecho) estrellas = 4;
+  if (estrellas === 5 && benchAplica && !benchHecho) estrellas = 4;
 
   const porArea = {} as Record<Area, number | null>;
   for (const area of ["Velocidad", "Agilidad", "Fuerza", "Potencia"] as Area[]) {
@@ -227,7 +248,7 @@ export function resumirEvaluacion(pruebas: ResultadoPrueba[]): ResumenEvaluacion
 
   return {
     pruebas,
-    completa: PRUEBAS.every((c) => pruebas.some((p) => p.codigo === c && !p.faltante)),
+    completa: PRUEBAS.filter((c) => benchAplica || c !== "BENCH_PRESS").every((c) => pruebas.some((p) => p.codigo === c && !p.faltante)),
     puntuacion,
     estrellas,
     numNR: pruebas.filter((p) => p.nr).length,

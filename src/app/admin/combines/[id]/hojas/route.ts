@@ -1,3 +1,4 @@
+import { aplicaBench } from "@/lib/scoring";
 import { NextResponse, type NextRequest } from "next/server";
 import { usuarioActual } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/server";
@@ -15,13 +16,13 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   const { data: c } = await sb.from("combines").select("nombre, folio, fecha, sede, admin_combine_id").eq("id", id).maybeSingle();
   if (!c || (u.rol === "admin_combine" && c.admin_combine_id !== u.id)) return NextResponse.redirect(new URL("/admin/combines", req.url));
   const [{ data: ins }, { data: pos }] = await Promise.all([
-    sb.from("inscripciones").select("folio_atleta, grupo, atletas(nombre_completo, posicion_principal)").eq("combine_id", id).eq("estado_pago", "Pagado"),
+    sb.from("inscripciones").select("folio_atleta, grupo, atletas(nombre_completo, posicion_principal, fecha_nacimiento)").eq("combine_id", id).eq("estado_pago", "Pagado"),
     sb.from("posiciones").select("codigo, orden"),
   ]);
   const orden = new Map((pos ?? []).map((p) => [p.codigo, p.orden as number]));
   const atletas = (ins ?? []).map((i) => {
-    const a = i.atletas as unknown as { nombre_completo: string; posicion_principal: string };
-    return { folio: i.folio_atleta as number, nombre: a.nombre_completo, posicion: a.posicion_principal, grupo: (i.grupo as string | null) ?? SIN_GRUPO };
+    const a = i.atletas as unknown as { nombre_completo: string; posicion_principal: string; fecha_nacimiento: string | null };
+    return { folio: i.folio_atleta as number, nombre: a.nombre_completo, posicion: a.posicion_principal, grupo: (i.grupo as string | null) ?? SIN_GRUPO, bench: aplicaBench(a.fecha_nacimiento, c.fecha) };
   }).sort((x, y) => (orden.get(x.posicion) ?? 99) - (orden.get(y.posicion) ?? 99) || x.folio - y.folio);
   const grupos = ordenarGrupos(atletas.map((a) => a.grupo));
   const soloEst = req.nextUrl.searchParams.get("estacion");
@@ -29,7 +30,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   const hojas: string[] = [];
   for (const e of ESTACIONES.filter((x) => !soloEst || x.codigo === soloEst)) {
     const bloques = e.codigo === "medidas" ? [{ g: "Todos", l: [...atletas].sort((a, b) => a.folio - b.folio) }] : grupos.map((g) => ({ g, l: atletas.filter((a) => a.grupo === g) }));
-    for (const { g, l } of bloques) {
+    for (const { g, l: todos } of bloques) {
+      const l = e.codigo === "bench" ? todos.filter((a) => a.bench) : todos; // Bench solo 15 años o más
       if (!l.length) continue;
       const caps = e.dosCapturas ? [1, 2] : [1];
       const cab = caps.flatMap((n) => e.campos.map((k) => `<th>${e.dosCapturas ? `C${n} · ` : ""}${esc(k.etiqueta)}<small>${k.unidad}</small></th>`)).join("");
