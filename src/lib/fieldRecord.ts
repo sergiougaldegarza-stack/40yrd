@@ -4,7 +4,7 @@ import { cookies, headers } from "next/headers";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { filaDesdeEvaluacion, guardarFila, mapaEstandares } from "@/lib/evaluaciones";
 import type { FilaCaptura } from "@/lib/captura";
-import type { CodigoPrueba, Intento } from "@/lib/scoring";
+import { aplicaBench, type CodigoPrueba, type Intento } from "@/lib/scoring";
 import { hoyMx } from "@/lib/fechaMx";
 import { estacion, revisarEnvio, type EnvioEstacion, type Valor } from "@/lib/fieldEstaciones";
 
@@ -82,7 +82,7 @@ export interface AtletaLista { atletaId: string; folio: number; nombre: string; 
 export async function listaEstacion(combineId: string, codigoEstacion: string): Promise<AtletaLista[]> {
   const sb = supabaseAdmin();
   const [{ data: ins }, { data: pos }, { data: caps }] = await Promise.all([
-    sb.from("inscripciones").select("folio_atleta, atleta_id, grupo, atletas(nombre_completo, posicion_principal)").eq("combine_id", combineId).eq("estado_pago", "Pagado"),
+    sb.from("inscripciones").select("folio_atleta, atleta_id, grupo, atletas(nombre_completo, posicion_principal, fecha_nacimiento), combines(fecha)").eq("combine_id", combineId).eq("estado_pago", "Pagado"),
     sb.from("posiciones").select("codigo, orden"),
     sb.from("field_capturas").select("atleta_id, datos").eq("combine_id", combineId).eq("estacion", codigoEstacion).order("creado_en", { ascending: false }),
   ]);
@@ -90,6 +90,8 @@ export async function listaEstacion(combineId: string, codigoEstacion: string): 
   const hechos = new Map<string, EnvioEstacion>();
   for (const c of caps ?? []) if (!hechos.has(c.atleta_id)) hechos.set(c.atleta_id, c.datos as EnvioEstacion);
   return (ins ?? [])
+    // Bench Press solo para 15 años o más el día del Combine (Checo 2026-12-18).
+    .filter((i) => codigoEstacion !== "bench" || aplicaBench((i.atletas as unknown as { fecha_nacimiento: string | null }).fecha_nacimiento, (i.combines as unknown as { fecha: string } | null)?.fecha))
     .map((i) => {
       const a = i.atletas as unknown as { nombre_completo: string; posicion_principal: string };
       return { atletaId: i.atleta_id, folio: i.folio_atleta, nombre: a.nombre_completo, posicion: a.posicion_principal, grupo: (i.grupo as string | null) ?? null, capturado: hechos.has(i.atleta_id), ultimo: hechos.get(i.atleta_id) ?? null };
@@ -163,7 +165,10 @@ export async function guardarEstacion(acceso: AccesoField, codigoEstacion: strin
   // Motivo de "sin dato": se fija solo cuando ya no quedan pruebas pendientes, para que las que aún
   // no se hacen no cuenten como 0 durante el evento.
   if (env.sinDato) f.motivo_sd = env.sinDato;
-  const pendientes = (Object.values(f.intentos) as Intento[][]).some((p) => p.every((x) => x == null)) || f.bench.every((b) => b.carga == null && b.reps == null);
+  const { data: at } = await sb.from("atletas").select("fecha_nacimiento").eq("id", atletaId).maybeSingle();
+  const { data: cb } = await sb.from("combines").select("fecha").eq("id", combineId).maybeSingle();
+  const conBench = aplicaBench(at?.fecha_nacimiento, cb?.fecha);
+  const pendientes = (Object.values(f.intentos) as Intento[][]).some((p) => p.every((x) => x == null)) || (conBench && f.bench.every((b) => b.carga == null && b.reps == null));
   const motivoGuardado = f.motivo_sd;
   if (pendientes) f.motivo_sd = null;
 

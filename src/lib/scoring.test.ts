@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { divisionPorPeso, puntuarPrueba, resumirEvaluacion, textoAPulgadas, type CodigoPrueba, type ResultadoPrueba } from "./scoring";
+import { aplicaBench, divisionPorPeso, edadEnFecha, puntuarPrueba, resumirEvaluacion, textoAPulgadas, type CodigoPrueba, type ResultadoPrueba } from "./scoring";
 
 const fake = (codigo: CodigoPrueba, porcentaje: number, extra: Partial<ResultadoPrueba> = {}): ResultadoPrueba => ({
   codigo, nr: false, faltante: false, mejor: 1, porcentaje, nivel: "Normal", estandarSuperado: false, ...extra,
@@ -88,4 +88,31 @@ describe("puntuación acumulada y estrellas", () => {
 it("convierte pies y pulgadas", () => {
   expect(textoAPulgadas(`10'05"`)).toBe(125);
   expect(textoAPulgadas(`8'06"`)).toBe(102);
+});
+
+describe("Bench Press solo desde 15 años (Checo 2026-12-18)", () => {
+  const prueba = (codigo: string, porcentaje: number, extra = {}) => ({ codigo, porcentaje, nivel: "Excelente", nr: false, faltante: false, mejor: 1, ...extra }) as unknown as ResultadoPrueba;
+  const seis = ["10Y_SPLIT", "40Y_DASH", "20Y_SHUTTLE", "3CONE_DRILL", "VERTICAL_JUMP", "BROAD_JUMP"].map((c) => prueba(c, 90));
+
+  it("edad cumplida el día del Combine", () => {
+    expect(edadEnFecha("2012-02-14", "2027-02-13")).toBe(14);
+    expect(edadEnFecha("2012-02-14", "2027-02-14")).toBe(15);
+    expect(aplicaBench("2012-02-14", "2027-02-13")).toBe(false);
+    expect(aplicaBench("2012-02-14", "2027-02-14")).toBe(true);
+    expect(aplicaBench(null, "2027-02-14")).toBe(true);
+  });
+
+  it("menor de 15: 6 pruebas, completa sin Bench y puede llegar a 5 estrellas", () => {
+    const r = resumirEvaluacion([...seis, prueba("BENCH_PRESS", 0, { faltante: true })], { benchAplica: false });
+    expect(r.puntuacion).toBe(90);
+    expect(r.estrellas).toBe(5);
+    expect(r.completa).toBe(true);
+    expect(r.pruebas.some((p) => p.codigo === "BENCH_PRESS")).toBe(false);
+  });
+
+  it("15 o más sin Bench: sigue el tope de 4 estrellas", () => {
+    const r = resumirEvaluacion([...seis, prueba("BENCH_PRESS", 0, { nr: true, nivel: "NR" })]);
+    expect(r.puntuacion).toBe(90);
+    expect(r.estrellas).toBe(4);
+  });
 });
