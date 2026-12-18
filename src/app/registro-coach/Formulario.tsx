@@ -1,7 +1,7 @@
 "use client";
 import { startTransition, useActionState, useRef, useState } from "react";
 import { FileText } from "lucide-react";
-import { FECHA_LEGAL, partesLegales, TITULO_LEGAL } from "@/lib/documentoLegal";
+import { DOCUMENTO_LEGAL, FECHA_LEGAL, TITULO_LEGAL } from "@/lib/documentoLegal";
 import { DocumentoLegal } from "@/components/DocumentoLegal";
 import { PUESTOS_COACH } from "@/lib/validacion";
 import { registrarCoach } from "./acciones";
@@ -84,7 +84,7 @@ export function FormularioCoach() {
               <p className="mt-1 text-xs text-suave">Versión 1.0 · {FECHA_LEGAL} · También en <a href="/privacidad" target="_blank" className="text-marca underline">40yrd.mx/privacidad</a></p>
             </div>
             <div className="barra-fina flex flex-col gap-3 overflow-y-auto p-5 text-sm">
-              <DocumentoLegal compacto bloques={partesLegales("Parte I", "Parte II", "Parte III", "Parte IV", "Parte V")} />
+              <DocumentoLegal compacto bloques={DOCUMENTO_LEGAL} />
             </div>
             <div className="border-t border-borde p-4">
               <button type="button" onClick={() => dialogo.current?.close()} className="btn btn-marca w-full">He leído el documento · Cerrar</button>
