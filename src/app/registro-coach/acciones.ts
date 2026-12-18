@@ -1,5 +1,5 @@
 "use server";
-import { VERSION_LEGAL } from "@/lib/documentoLegal";
+import { TEXTO_CASILLA_COACH, VERSION_LEGAL } from "@/lib/documentoLegal";
 import { auditar } from "@/lib/auditoria";
 import { frenoActivo, pareceBot } from "@/lib/freno";
 import { enviarCorreo, plantillaCorreo, urlSitio } from "@/lib/correo";
@@ -49,6 +49,10 @@ export async function registrarCoach(_: EstadoCoach, form: FormData): Promise<Es
     return { error: "No pudimos guardar tu solicitud. Revisa tus datos e intenta de nuevo." };
   }
   await auditar({ usuario_id: uid, accion: "registro_coach", tabla: "coaches", registro_id: uid });
+  // Una sola casilla (Checo 2026-12-18): al registrarse acepta todo el documento, incluidas las Reglas para Coaches.
+  const { error: eReglas } = await admin.from("aceptaciones_reglas_coach").insert({ usuario_id: uid, version: VERSION_LEGAL, texto: TEXTO_CASILLA_COACH });
+  if (eReglas) console.error(eReglas);
+  else await auditar({ usuario_id: uid, accion: "acepta_reglas_coach", tabla: "aceptaciones_reglas_coach", registro_id: uid, despues: { version: VERSION_LEGAL, en: "registro" } });
 
   // Verificación por correo (Checo 2026-12-14): enlace de un solo uso al correo registrado
   const { data: link } = await admin.auth.admin.generateLink({ type: "magiclink", email: d.correo });

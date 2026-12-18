@@ -16,6 +16,9 @@ export const TEXTO_CASILLA_PREREGISTRO = "He leído y acepto el Consentimiento i
 /** Texto de aceptación de las Reglas para Coaches (Parte V). */
 export const TEXTO_ACEPTACION_COACH = "Leí y acepto las Reglas para Coaches de 40 YRD. Usaré la información de los atletas solo para fines deportivos, la mantendré segura y confidencial, y no la venderé ni la compartiré fuera de los usos permitidos.";
 
+/** Casilla única del registro de Coach: acepta todo el documento, incluidas las Reglas para Coaches (Checo 2026-12-18). */
+export const TEXTO_CASILLA_COACH = `Leí y acepto el Aviso de Privacidad, los Términos y Condiciones y las Reglas para Coaches de 40 YRD. ${TEXTO_ACEPTACION_COACH.replace(/^Leí y acepto las Reglas para Coaches de 40 YRD\. /, "")}`;
+
 export const DOCUMENTO_LEGAL: BloqueLegal[] = [
 {
 "t": "h2",

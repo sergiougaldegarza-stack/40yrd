@@ -1,7 +1,7 @@
 "use client";
 import { startTransition, useActionState, useRef, useState } from "react";
 import { FileText } from "lucide-react";
-import { DOCUMENTO_LEGAL, FECHA_LEGAL, TITULO_LEGAL } from "@/lib/documentoLegal";
+import { DOCUMENTO_LEGAL, FECHA_LEGAL, TEXTO_CASILLA_COACH, TITULO_LEGAL } from "@/lib/documentoLegal";
 import { DocumentoLegal } from "@/components/DocumentoLegal";
 import { PUESTOS_COACH } from "@/lib/validacion";
 import { registrarCoach } from "./acciones";
@@ -67,12 +67,12 @@ export function FormularioCoach() {
       <fieldset className="tarjeta flex flex-col gap-3 p-5 text-sm">
         <legend className="titulo px-1 text-sm text-marca">Consentimiento</legend>
         <button type="button" onClick={() => dialogo.current?.showModal()} className="btn btn-sec w-fit">
-          <FileText size={16} aria-hidden /> {leido ? "Volver a leer" : "Leer"} los Términos y el Aviso de Privacidad
+          <FileText size={16} aria-hidden /> {leido ? "Volver a leer" : "Leer"} el documento legal completo
         </button>
         <label className={`flex items-start gap-3 ${leido ? "" : "opacity-50"}`}>
           <input type="checkbox" name="acepta_todo" required disabled={!leido} className="mt-1 h-5 w-5 shrink-0 accent-[#00c795]" />
           <span>
-            Acepto el Aviso de Privacidad y los Términos y Condiciones de 40 YRD. Antes de mi primera descarga de Coach Data aceptaré también las Reglas para Coaches (Parte V).
+            {TEXTO_CASILLA_COACH}
             {!leido && <span className="block text-xs text-suave">Primero abre y lee el documento para poder marcar la casilla.</span>}
             {e.acepta_todo && <span className="block text-xs text-bajo">{e.acepta_todo}</span>}
           </span>

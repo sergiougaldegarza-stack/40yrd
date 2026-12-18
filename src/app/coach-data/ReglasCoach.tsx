@@ -13,7 +13,7 @@ export function ReglasCoach() {
   return (
     <form action={accion} className="mb-4 rounded-2xl border border-marca/45 bg-marca/5 p-5">
       <h2 className="font-bold">📋 Reglas para Coaches</h2>
-      <p className="mt-1 text-sm text-suave">Antes de descargar Coach Data o escribir a un atleta, lee y acepta las Reglas. Se aceptan una sola vez.</p>
+      <p className="mt-1 text-sm text-suave">Tu cuenta se creó antes de las Reglas para Coaches. Léelas y acéptalas una sola vez para descargar Coach Data o escribir a un atleta.</p>
       <button type="button" onClick={() => dialogo.current?.showModal()} className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-marca underline">
         <FileText size={16} aria-hidden /> {leido ? "Volver a leer" : "Leer"} las Reglas para Coaches
       </button>
