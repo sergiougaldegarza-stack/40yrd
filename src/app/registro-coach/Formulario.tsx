@@ -1,7 +1,8 @@
 "use client";
 import { startTransition, useActionState, useRef, useState } from "react";
 import { FileText } from "lucide-react";
-import { AVISO_PROVISIONAL, SECCIONES_LEGALES, TITULO_LEGAL } from "@/lib/textoLegal";
+import { FECHA_LEGAL, partesLegales, TITULO_LEGAL } from "@/lib/documentoLegal";
+import { DocumentoLegal } from "@/components/DocumentoLegal";
 import { PUESTOS_COACH } from "@/lib/validacion";
 import { registrarCoach } from "./acciones";
 import { Aviso } from "@/components/ui";
@@ -71,7 +72,7 @@ export function FormularioCoach() {
         <label className={`flex items-start gap-3 ${leido ? "" : "opacity-50"}`}>
           <input type="checkbox" name="acepta_todo" required disabled={!leido} className="mt-1 h-5 w-5 shrink-0 accent-[#00c795]" />
           <span>
-            Acepto los Términos de Uso y el Aviso de Privacidad, y me comprometo a usar los datos de los atletas solo para fines deportivos y de reclutamiento, sin compartirlos con terceros.
+            Acepto el Aviso de Privacidad y los Términos y Condiciones de 40 YRD. Antes de mi primera descarga de Coach Data aceptaré también las Reglas para Coaches (Parte V).
             {!leido && <span className="block text-xs text-suave">Primero abre y lee el documento para poder marcar la casilla.</span>}
             {e.acepta_todo && <span className="block text-xs text-bajo">{e.acepta_todo}</span>}
           </span>
@@ -80,10 +81,10 @@ export function FormularioCoach() {
           <div className="flex max-h-[85vh] flex-col">
             <div className="border-b border-borde p-5">
               <h2 className="titulo text-lg text-marca">{TITULO_LEGAL}</h2>
-              <p className="mt-1 text-xs text-normal">{AVISO_PROVISIONAL}</p>
+              <p className="mt-1 text-xs text-suave">Versión 1.0 · {FECHA_LEGAL} · También en <a href="/privacidad" target="_blank" className="text-marca underline">40yrd.mx/privacidad</a></p>
             </div>
             <div className="barra-fina flex flex-col gap-3 overflow-y-auto p-5 text-sm">
-              {SECCIONES_LEGALES.map((x) => <div key={x.titulo}><h3 className="font-semibold text-marca">{x.titulo}</h3><p className="text-suave">{x.texto}</p></div>)}
+              <DocumentoLegal compacto bloques={partesLegales("Parte I", "Parte II", "Parte III", "Parte IV", "Parte V")} />
             </div>
             <div className="border-t border-borde p-4">
               <button type="button" onClick={() => dialogo.current?.close()} className="btn btn-marca w-full">He leído el documento · Cerrar</button>

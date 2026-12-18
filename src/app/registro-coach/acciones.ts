@@ -1,4 +1,5 @@
 "use server";
+import { VERSION_LEGAL } from "@/lib/documentoLegal";
 import { auditar } from "@/lib/auditoria";
 import { frenoActivo, pareceBot } from "@/lib/freno";
 import { enviarCorreo, plantillaCorreo, urlSitio } from "@/lib/correo";
@@ -7,7 +8,6 @@ import { esquemaCoach } from "@/lib/validacion";
 
 export type EstadoCoach = { errores?: Record<string, string>; error?: string; ok?: boolean; correo?: string } | undefined;
 
-const VERSION_LEGAL = "borrador-2026-12"; // igual que el Pre-registro; cambia cuando el abogado apruebe los textos
 const TIPOS_CREDENCIAL: Record<string, string> = { "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 
 /** Registro de Coach (Checo 2026-12-14): queda Pendiente hasta que el Admin General lo aprueba. */

@@ -3,6 +3,7 @@ import { requiereRol } from "@/lib/auth";
 import { auditar } from "@/lib/auditoria";
 import { enviarCorreo, plantillaCorreo, urlSitio } from "@/lib/correo";
 import { supabaseAdmin, supabasePublico } from "@/lib/supabase/server";
+import { aceptoReglasCoach } from "@/lib/reglasCoach";
 
 export type EstadoMensaje = { error?: string; ok?: string } | undefined;
 const LIMITE_DIARIO = 50;
@@ -11,6 +12,7 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 /** Mensaje de Coach a atleta (M9): llega al correo del Pre-registro; el coach no ve ese correo. */
 export async function enviarMensaje(_: EstadoMensaje, form: FormData): Promise<EstadoMensaje> {
   const u = await requiereRol("coach", "admin_general");
+  if (!(await aceptoReglasCoach(u))) return { error: "Primero acepta las Reglas para Coaches en Coach Data." };
   const atletaId = String(form.get("atleta_id") ?? "");
   const texto = String(form.get("texto") ?? "").trim();
   const contacto = String(form.get("contacto") ?? "").trim() || null;

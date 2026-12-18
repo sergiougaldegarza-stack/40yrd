@@ -1,7 +1,8 @@
 "use client";
 import { startTransition, useActionState, useRef, useState } from "react";
 import { FileText } from "lucide-react";
-import { AVISO_PROVISIONAL, SECCIONES_LEGALES, TITULO_LEGAL } from "@/lib/textoLegal";
+import { FECHA_LEGAL, partesLegales, TEXTO_CASILLA_PREREGISTRO, TITULO_LEGAL } from "@/lib/documentoLegal";
+import { DocumentoLegal } from "@/components/DocumentoLegal";
 import { preRegistrar } from "./acciones";
 import { Aviso } from "@/components/ui";
 import { edadEn } from "@/lib/validacion";
@@ -137,12 +138,12 @@ export function FormularioRegistro({ ligas, categorias, equipos, posiciones }: P
         <legend className="titulo px-1 text-sm text-marca">Consentimiento</legend>
         {/* Consentimiento único (Checo 2026-12-10): primero se lee el documento en una ventana; al cerrarla se habilita la casilla. */}
         <button type="button" onClick={() => dialogo.current?.showModal()} className="btn btn-sec w-fit">
-          <FileText size={16} aria-hidden /> {leido ? "Volver a leer" : "Leer"} los Términos y el Aviso de Privacidad
+          <FileText size={16} aria-hidden /> {leido ? "Volver a leer" : "Leer"} el Consentimiento, el Aviso de Privacidad y los Términos
         </button>
         <label className={`flex items-start gap-3 ${leido ? "" : "opacity-50"}`}>
           <input type="checkbox" name="acepta_todo" required disabled={!leido} className="mt-1 h-5 w-5 shrink-0 accent-[#00c795]" />
           <span>
-            {conTutor ? "Como padre, madre o tutor del atleta, acepto" : "Acepto"} los Términos de Uso y el Aviso de Privacidad, y autorizo el tratamiento de los datos, el uso de la imagen del atleta en la plataforma, que sus resultados se compartan con Coaches aprobados y recibir avisos de próximos Combines.
+            {TEXTO_CASILLA_PREREGISTRO}
             {!leido && <span className="block text-xs text-suave">Primero abre y lee el documento para poder marcar la casilla.</span>}
             {(e.acepta_terminos || e.acepta_aviso) && <span className="block text-xs text-bajo">Debes aceptar el consentimiento para continuar</span>}
           </span>
@@ -152,10 +153,10 @@ export function FormularioRegistro({ ligas, categorias, equipos, posiciones }: P
           <div className="flex max-h-[85vh] flex-col">
             <div className="border-b border-borde p-5">
               <h2 className="titulo text-lg text-marca">{TITULO_LEGAL}</h2>
-              <p className="mt-1 text-xs text-normal">{AVISO_PROVISIONAL}</p>
+              <p className="mt-1 text-xs text-suave">Versión 1.0 · {FECHA_LEGAL} · También en <a href="/privacidad" target="_blank" className="text-marca underline">40yrd.mx/privacidad</a></p>
             </div>
             <div className="barra-fina flex flex-col gap-3 overflow-y-auto p-5 text-sm">
-              {SECCIONES_LEGALES.map((x) => <div key={x.titulo}><h3 className="font-semibold text-marca">{x.titulo}</h3><p className="text-suave">{x.texto}</p></div>)}
+              <DocumentoLegal compacto bloques={partesLegales("Parte I", "Parte II", "Parte III", "Parte IV")} />
             </div>
             <div className="border-t border-borde p-4">
               <button type="button" onClick={() => dialogo.current?.close()} className="btn btn-marca w-full">He leído el documento · Cerrar</button>
