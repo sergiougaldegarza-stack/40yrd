@@ -32,6 +32,8 @@ export interface FilaCaptura {
   motivo_sd?: string | null;
   /** false = menor de 15 el día del Combine: no hace Bench Press (Checo 2026-12-18). */
   bench_aplica?: boolean;
+  /** Promedio publicado de Position Drills (1 a 5) en este Combine; suma el 10 %. */
+  drills_promedio?: number | null;
 }
 
 /** Motivos de prueba sin dato (lista de la plantilla, columna Motivo_SD). */
@@ -119,7 +121,7 @@ export function calcularFila(f: FilaCaptura, estandares: Map<string, { id: numbe
     const r = f.motivo_sd && p.faltante ? { ...p, faltante: false, nr: true, nivel: "NR" as const, mejor: null, porcentaje: 0 } : p;
     return { ...r, estandar_id: est.id, estandar_valor: est.valor };
   });
-  return resumirEvaluacion(pruebas, { benchAplica: f.bench_aplica !== false });
+  return resumirEvaluacion(pruebas, { benchAplica: f.bench_aplica !== false, drillsPromedio: f.drills_promedio ?? null });
 }
 
 export const estaturaDeFila = (f: FilaCaptura) =>

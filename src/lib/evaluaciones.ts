@@ -11,6 +11,12 @@ export async function mapaEstandares(sb: Admin) {
   return new Map((data ?? []).map((e) => [`${e.grupo_posicion}|${e.prueba_codigo}`, { id: e.id as number, valor: Number(e.valor_100) }]));
 }
 
+/** Promedio de Position Drills PUBLICADO del atleta en ese Combine (suma el 10 %, Checo 2026-12-18). */
+export async function drillsPublicados(sb: Admin, atletaId: string, combineId: string): Promise<number | null> {
+  const { data } = await sb.from("drills_evaluaciones").select("promedio").eq("atleta_id", atletaId).eq("combine_id", combineId).eq("estado", "publicada").maybeSingle();
+  return data?.promedio != null ? Number(data.promedio) : null;
+}
+
 const txt = (v: Intento) => (v == null ? null : String(v));
 
 export interface ResultadoCarga {
@@ -36,6 +42,7 @@ export async function guardarFila(sb: Admin, combineId: string, f: FilaCaptura, 
   // Bench Press solo desde 15 años cumplidos el día del Combine (Checo 2026-12-18).
   const { data: comb } = await sb.from("combines").select("fecha").eq("id", combineId).maybeSingle();
   f.bench_aplica = aplicaBench(atleta.fecha_nacimiento, comb?.fecha);
+  f.drills_promedio = await drillsPublicados(sb, atleta.id, combineId);
 
   // El consentimiento real es el que está cargado en la plataforma
   f.consentimiento = tieneConsentimiento(atleta) ? "Sí" : "No";
@@ -115,31 +122,45 @@ export async function filaDesdeEvaluacion(sb: Admin, evaluacionId: string): Prom
       observaciones: ev.observaciones,
       motivo_sd: ev.motivo_sd ?? null,
       bench_aplica: aplicaBench(a.fecha_nacimiento, (ev.combines as { fecha: string } | null)?.fecha),
+      drills_promedio: await drillsPublicados(sb, ev.atleta_id, ev.combine_id),
     },
   };
+}
+
+/** Recalcula una evaluación (Borrador: se vuelve a guardar; Enviada o Publicada: solo puntuación, niveles y estrellas). */
+export async function recalcularEvaluacion(sb: Admin, evaluacionId: string, estandares: Map<string, { id: number; valor: number }>, posicion?: string) {
+  const { data: ev } = await sb.from("evaluaciones").select("estado").eq("id", evaluacionId).maybeSingle();
+  const actual = await filaDesdeEvaluacion(sb, evaluacionId);
+  if (!ev || !actual) throw new Error(`No se pudo leer la evaluación ${evaluacionId}`);
+  if (posicion) actual.fila.posicion = posicion;
+  if (ev.estado === "borrador") {
+    await guardarFila(sb, actual.combineId, actual.fila, "", estandares, new Set(), actual.confirmados);
+    return;
+  }
+  const r = calcularFila(actual.fila, estandares);
+  const { error } = await sb.rpc("aplicar_recalculo", {
+    p_evaluacion: evaluacionId,
+    p_evaluacion_datos: { posicion: actual.fila.posicion, puntuacion: r.puntuacion, estrellas: r.estrellas, num_nr: r.numNR, num_excelente: r.numExcelente, completa: r.completa },
+    p_resultados: r.pruebas.map((p) => {
+      const x = p as typeof p & { estandar_id: number; estandar_valor: number };
+      return { prueba_codigo: p.codigo, porcentaje: p.nr || p.faltante ? "" : p.porcentaje, nivel: p.faltante ? "" : p.nivel, estandar_id: x.estandar_id, estandar_valor: x.estandar_valor, estandar_superado: p.estandarSuperado };
+    }),
+  });
+  if (error) throw new Error(`Recálculo: ${error.message}`);
 }
 
 /** Recalcula todas las evaluaciones de un atleta con la posición indicada. */
 export async function recalcularAtleta(sb: Admin, atletaId: string, posicion: string) {
   const estandares = await mapaEstandares(sb);
-  const { data: evs } = await sb.from("evaluaciones").select("id, estado").eq("atleta_id", atletaId);
-  for (const ev of evs ?? []) {
-    const actual = await filaDesdeEvaluacion(sb, ev.id);
-    if (!actual) throw new Error(`No se pudo leer la evaluación ${ev.id}`);
-    actual.fila.posicion = posicion;
-    if (ev.estado === "borrador") {
-      await guardarFila(sb, actual.combineId, actual.fila, "", estandares, new Set(), actual.confirmados);
-      continue;
-    }
-    const r = calcularFila(actual.fila, estandares);
-    const { error } = await sb.rpc("aplicar_recalculo", {
-      p_evaluacion: ev.id,
-      p_evaluacion_datos: { posicion, puntuacion: r.puntuacion, estrellas: r.estrellas, num_nr: r.numNR, num_excelente: r.numExcelente, completa: r.completa },
-      p_resultados: r.pruebas.map((p) => {
-        const x = p as typeof p & { estandar_id: number; estandar_valor: number };
-        return { prueba_codigo: p.codigo, porcentaje: p.nr || p.faltante ? "" : p.porcentaje, nivel: p.faltante ? "" : p.nivel, estandar_id: x.estandar_id, estandar_valor: x.estandar_valor, estandar_superado: p.estandarSuperado };
-      }),
-    });
-    if (error) throw new Error(`Recálculo: ${error.message}`);
-  }
+  const { data: evs } = await sb.from("evaluaciones").select("id").eq("atleta_id", atletaId);
+  for (const ev of evs ?? []) await recalcularEvaluacion(sb, ev.id, estandares, posicion);
+}
+
+/** Al publicar Position Drills: la evaluación del Combine de cada atleta suma su 10 %. */
+export async function recalcularPorDrills(sb: Admin, combineId: string, atletaIds: string[]) {
+  if (!atletaIds.length) return 0;
+  const estandares = await mapaEstandares(sb);
+  const { data: evs } = await sb.from("evaluaciones").select("id").eq("combine_id", combineId).in("atleta_id", atletaIds);
+  for (const ev of evs ?? []) await recalcularEvaluacion(sb, ev.id, estandares);
+  return evs?.length ?? 0;
 }

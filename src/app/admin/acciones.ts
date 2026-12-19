@@ -6,7 +6,7 @@ import { requiereRol } from "@/lib/auth";
 import { auditar } from "@/lib/auditoria";
 import { leerPlantilla } from "@/lib/plantilla";
 import { hojaDePosicion, leerFormatoDrills, resumenDrills } from "@/lib/positionDrills";
-import { filaDesdeEvaluacion, guardarFila, mapaEstandares, type ResultadoCarga } from "@/lib/evaluaciones";
+import { filaDesdeEvaluacion, guardarFila, mapaEstandares, recalcularPorDrills, type ResultadoCarga } from "@/lib/evaluaciones";
 import { parseIntento } from "@/lib/scoring";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { enviarCorreo, plantillaCorreo, urlSitio } from "@/lib/correo";
@@ -331,7 +331,13 @@ export async function publicarDrills(form: FormData) {
   const sb = supabaseAdmin();
   const { data } = await sb.from("drills_evaluaciones").update({ estado: "publicada", publicada_por: u.id, publicada_en: new Date().toISOString() })
     .eq("combine_id", combineId).eq("estado", "enviada").select("atleta_id");
-  await auditar({ usuario_id: u.id, accion: "publicar_drills", tabla: "combines", registro_id: combineId, despues: { atletas: data?.length ?? 0 } });
+  // Position Drills suman el 10 % de la puntuación del Combine (Checo 2026-12-18).
+  let recalculadas = 0;
+  try {
+    recalculadas = await recalcularPorDrills(sb, combineId, (data ?? []).map((d) => d.atleta_id as string));
+    if (recalculadas) await sb.rpc("registrar_top25"); // con la nueva puntuación alguien puede entrar al TOP 25
+  } catch (e) { console.error(e); }
+  await auditar({ usuario_id: u.id, accion: "publicar_drills", tabla: "combines", registro_id: combineId, despues: { atletas: data?.length ?? 0, evaluaciones_recalculadas: recalculadas } });
   revalidatePath("/", "layout");
   redirect(`/admin/combines/${combineId}?aviso=drills_publicados&n=${data?.length ?? 0}`);
 }
