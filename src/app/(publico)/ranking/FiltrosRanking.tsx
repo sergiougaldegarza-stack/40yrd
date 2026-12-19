@@ -3,11 +3,11 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 
 type Op = { id: number; nombre: string; liga_id?: number };
-type Valores = { prueba: string; posicion: string; liga: string; equipo: string };
+type Valores = { prueba: string; medida: string; posicion: string; liga: string; equipo: string };
 
 /** Filtros del Ranking por prueba: se aplican solos al cambiar (sin filtro por día, Checo 2026-12-10). */
-export function FiltrosRanking({ v, total, pruebas, posiciones, ligas, equipos, colores }: {
-  v: Valores; total: number; pruebas: { codigo: string; nombre: string; area: string }[];
+export function FiltrosRanking({ v, total, medidas, pruebas, posiciones, ligas, equipos, colores }: {
+  v: Valores; total: number; medidas: readonly { codigo: string; nombre: string }[]; pruebas: { codigo: string; nombre: string; area: string }[];
   posiciones: { codigo: string; nombre: string }[]; ligas: Op[]; equipos: Op[]; colores: Record<string, string>;
 }) {
   const router = useRouter();
@@ -22,15 +22,29 @@ export function FiltrosRanking({ v, total, pruebas, posiciones, ligas, equipos, 
   const sel = "campo appearance-auto";
   return (
     <div className="tarjeta mb-4 p-4">
+      <p className="mb-2 text-[11px] font-extrabold tracking-widest text-suave">PRUEBAS</p>
       <div className="mb-3 flex flex-wrap gap-2" role="tablist" aria-label="Prueba">
         {pruebas.map((p) => {
           const activa = p.codigo === v.prueba;
           const c = colores[p.area];
           return (
-            <button key={p.codigo} type="button" role="tab" aria-selected={activa} onClick={() => ir({ prueba: p.codigo })}
+            <button key={p.codigo} type="button" role="tab" aria-selected={activa} onClick={() => ir({ prueba: p.codigo, medida: "" })}
               className="rounded-full border px-3 py-1.5 text-sm font-bold transition-colors"
               style={activa ? { background: c, borderColor: c, color: "#0f172a" } : { borderColor: "var(--color-borde)", color: c }}>
               {p.nombre}
+            </button>
+          );
+        })}
+      </div>
+      <p className="mb-2 text-[11px] font-extrabold tracking-widest text-suave">MEDIDAS</p>
+      <div className="mb-3 flex flex-wrap gap-2" role="tablist" aria-label="Medida">
+        {medidas.map((m) => {
+          const activa = m.codigo === v.medida;
+          return (
+            <button key={m.codigo} type="button" role="tab" aria-selected={activa} onClick={() => ir({ medida: m.codigo, prueba: "" })}
+              className="rounded-full border px-3 py-1.5 text-sm font-bold transition-colors"
+              style={activa ? { background: "#e2e8f0", borderColor: "#e2e8f0", color: "#0f172a" } : { borderColor: "var(--color-borde)", color: "#e2e8f0" }}>
+              {m.nombre}
             </button>
           );
         })}
