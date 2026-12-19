@@ -116,3 +116,33 @@ describe("Bench Press solo desde 15 años (Checo 2026-12-18)", () => {
     expect(r.estrellas).toBe(4);
   });
 });
+
+describe("Position Drills suman el 10 % (Checo 2026-12-18)", () => {
+  const prueba = (codigo: string, porcentaje: number, extra = {}) => ({ codigo, porcentaje, nivel: "Excelente", nr: false, faltante: false, mejor: 1, ...extra }) as unknown as ResultadoPrueba;
+  const seis = ["10Y_SPLIT", "40Y_DASH", "20Y_SHUTTLE", "3CONE_DRILL", "VERTICAL_JUMP", "BROAD_JUMP"].map((c) => prueba(c, 80));
+
+  it("sin calificación de drills: igual que antes", () => {
+    const r = resumirEvaluacion([...seis, prueba("BENCH_PRESS", 80)]);
+    expect(r.puntuacion).toBe(80);
+    expect(r.drillsPct).toBeNull();
+  });
+
+  it("Juvenil (7 pruebas): 90 % físicas + 10 % drills", () => {
+    const r = resumirEvaluacion([...seis, prueba("BENCH_PRESS", 80)], { drillsPromedio: 5 });
+    expect(r.puntuacionFisica).toBe(80);
+    expect(r.drillsPct).toBe(100);
+    expect(r.puntuacion).toBe(82); // 80 × 0.9 + 100 × 0.1
+  });
+
+  it("menor de 15 (6 pruebas): mismo 10 % de drills", () => {
+    const r = resumirEvaluacion(seis, { benchAplica: false, drillsPromedio: 3 });
+    expect(r.puntuacion).toBe(78); // 80 × 0.9 + 60 × 0.1
+  });
+
+  it("los drills pueden subir de estrellas, pero sin Bench (15+) sigue el tope de 4", () => {
+    const altos = ["10Y_SPLIT", "40Y_DASH", "20Y_SHUTTLE", "3CONE_DRILL", "VERTICAL_JUMP", "BROAD_JUMP"].map((c) => prueba(c, 100));
+    const r = resumirEvaluacion([...altos, prueba("BENCH_PRESS", 0, { nr: true, nivel: "NR" })], { drillsPromedio: 5 });
+    expect(r.puntuacion).toBe(100);
+    expect(r.estrellas).toBe(4);
+  });
+});

@@ -265,7 +265,7 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
             )}
           </div>
         </div>
-        <p className="mb-3 text-xs text-suave">Descarga el formato con los inscritos (cada uno sale en la hoja de su posición), entrégalo a los coaches de posición y cárgalo lleno. Si hay errores no se guarda nada y se indica la hoja y el renglón. Es aparte de la puntuación del Combine: no cuenta en estrellas generales ni rankings.</p>
+        <p className="mb-3 text-xs text-suave">Descarga el formato con los inscritos (cada uno sale en la hoja de su posición), entrégalo a los coaches de posición y cárgalo lleno. Si hay errores no se guarda nada y se indica la hoja y el renglón. Al publicarse suman el 10 % de la puntuación del Combine (las pruebas físicas, el 90 %) y se recalculan estrellas y rankings.</p>
         <a href={`/admin/combines/${id}/drills`} className="btn btn-sec mb-4">⬇ Descargar formato de Position Drills</a>
         <FormDrills combineId={id} />
         {drills.length > 0 && (

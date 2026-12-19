@@ -185,7 +185,9 @@ export function puntuarPrueba(cap: CapturaPrueba, estandar: number, pesoLb?: num
 export interface ResumenEvaluacion {
   pruebas: ResultadoPrueba[];
   completa: boolean; // las 7 pruebas con resultado válido o NR
-  puntuacion: number; // puntuación acumulada
+  puntuacion: number; // puntuación acumulada (con Position Drills si hay calificación publicada)
+  puntuacionFisica: number; // solo las pruebas físicas
+  drillsPct: number | null; // Position Drills en % (promedio ÷ 5 × 100), null si no hay calificación
   estrellas: 1 | 2 | 3 | 4 | 5;
   numNR: number;
   numExcelente: number;
@@ -227,8 +229,12 @@ export function estrellasDe(puntuacion: number): 1 | 2 | 3 | 4 | 5 {
  * Estrellas solo por la puntuación overall (Checo 2026-12-11); levantar 225 lb es el distintivo
  * "Club 225", aparte. Quien no hace el Bench tiene máximo 4 estrellas.
  * Menores de 15 (benchAplica = false): el Bench no existe para ellos; se promedian 6 pruebas y no hay tope de 4.
+ * Position Drills (drillsPromedio 1–5): si hay calificación publicada, puntuación = 90 % físicas + 10 % drills.
  */
-export function resumirEvaluacion(todas: ResultadoPrueba[], { benchAplica = true }: { benchAplica?: boolean } = {}): ResumenEvaluacion {
+/** Peso de Position Drills en la puntuación del Combine (Checo 2026-12-18): 10 %; las pruebas físicas el 90 %. */
+export const PESO_DRILLS = 0.1;
+
+export function resumirEvaluacion(todas: ResultadoPrueba[], { benchAplica = true, drillsPromedio = null }: { benchAplica?: boolean; drillsPromedio?: number | null } = {}): ResumenEvaluacion {
   const pruebas = benchAplica ? todas : todas.filter((p) => p.codigo !== "BENCH_PRESS");
   const bench = pruebas.find((p) => p.codigo === "BENCH_PRESS");
   const benchHecho = !!bench && !bench.nr && !bench.faltante;
@@ -236,7 +242,10 @@ export function resumirEvaluacion(todas: ResultadoPrueba[], { benchAplica = true
   const cuentan = pruebas.filter((p) => !(p.codigo === "BENCH_PRESS" && p.nr));
   const divisor = !benchAplica || bench?.nr ? 6 : 7;
   const suma = cuentan.reduce((s, p) => s + (p.nr ? 0 : p.porcentaje), 0);
-  const puntuacion = r2(suma / divisor);
+  const puntuacionFisica = r2(suma / divisor);
+  // Position Drills (1 a 5) suman el 10 %: 5 = 100 %, 4 = 80 %... Sin calificación, solo las pruebas físicas.
+  const drillsPct = drillsPromedio != null && drillsPromedio > 0 ? r2((Math.min(drillsPromedio, 5) / 5) * 100) : null;
+  const puntuacion = drillsPct == null ? puntuacionFisica : r2(puntuacionFisica * (1 - PESO_DRILLS) + drillsPct * PESO_DRILLS);
   let estrellas = estrellasDe(puntuacion);
   if (estrellas === 5 && benchAplica && !benchHecho) estrellas = 4;
 
@@ -250,6 +259,8 @@ export function resumirEvaluacion(todas: ResultadoPrueba[], { benchAplica = true
     pruebas,
     completa: PRUEBAS.filter((c) => benchAplica || c !== "BENCH_PRESS").every((c) => pruebas.some((p) => p.codigo === c && !p.faltante)),
     puntuacion,
+    puntuacionFisica,
+    drillsPct,
     estrellas,
     numNR: pruebas.filter((p) => p.nr).length,
     numExcelente: pruebas.filter((p) => p.nivel === "Excelente").length,

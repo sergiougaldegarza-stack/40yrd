@@ -64,7 +64,7 @@ function PositionDrills() {
       <dl className="mt-4 mb-4 flex flex-col gap-2 border-t border-borde pt-4 text-sm">
         <div><dt className="font-semibold text-marca">Qué mide</dt><dd>La técnica propia de la posición: juego de pies, manos, explosividad, control corporal y lectura de la jugada.</dd></div>
         <div><dt className="font-semibold text-marca">Cómo se ejecuta</dt><dd>Cada atleta realiza los drills de su posición mientras un coach de posición observa y califica. Toca un drill para ver cómo se ejecuta. DL aplica a DT y DE; FB se evalúa con RB.</dd></div>
-        <div><dt className="font-semibold text-marca">Calificación</dt><dd>De 1 a 5 estrellas propias, según el desempeño en los drills de su posición, evaluadas por un coach de posición. Son aparte de las estrellas del Combine: no cuentan en la puntuación, las estrellas generales ni los rankings.</dd><dd className="mt-1 flex items-center gap-2"><EstrellasDrills valor={null} /><span className="text-xs text-suave">Estrellas de Position Drills (en verde aqua)</span></dd></div>
+        <div><dt className="font-semibold text-marca">Calificación</dt><dd>De 1 a 5 estrellas propias, según el desempeño en los drills de su posición, evaluadas por un coach de posición. Suman el 10 % de la puntuación del Combine; las pruebas físicas, el 90 %.</dd><dd className="mt-1 flex items-center gap-2"><EstrellasDrills valor={null} /><span className="text-xs text-suave">Estrellas de Position Drills (en verde aqua)</span></dd></div>
       </dl>
       <div className="flex flex-col gap-5">
         {lado("Defensive Drills", DRILLS_DEFENSIVOS)}
