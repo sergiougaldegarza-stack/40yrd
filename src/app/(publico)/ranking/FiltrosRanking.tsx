@@ -43,7 +43,7 @@ export function FiltrosRanking({ v, total, medidas, pruebas, posiciones, ligas, 
           return (
             <button key={m.codigo} type="button" role="tab" aria-selected={activa} onClick={() => ir({ medida: m.codigo, prueba: "" })}
               className="rounded-full border px-3 py-1.5 text-sm font-bold transition-colors"
-              style={activa ? { background: "#e2e8f0", borderColor: "#e2e8f0", color: "#0f172a" } : { borderColor: "var(--color-borde)", color: "#e2e8f0" }}>
+              style={activa ? { background: "var(--color-marca)", borderColor: "var(--color-marca)", color: "#0f172a" } : { borderColor: "var(--color-borde)", color: "var(--color-marca)" }}>
               {m.nombre}
             </button>
           );
