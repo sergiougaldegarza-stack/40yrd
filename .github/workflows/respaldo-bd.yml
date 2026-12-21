@@ -1,0 +1,54 @@
+# Respaldo nocturno de la base de datos de Supabase (Checo 2026-12-21, opción gratis).
+# Copia completa (esquema + datos, incluidas las cuentas de acceso) cifrada con una contraseña.
+# Se guarda como "artifact" de GitHub Actions por 30 días: NO entra al historial del repositorio.
+# Secretos que pega Checo en GitHub (Settings → Secrets and variables → Actions):
+#   SUPABASE_DB_URL      cadena de conexión "Session pooler" de Supabase (con la contraseña de la base)
+#   RESPALDO_PASSPHRASE  contraseña para cifrar el respaldo (guárdala aparte: sin ella no se abre)
+# Cómo restaurar: docs/RESPALDO.md
+name: Respaldo de la base de datos
+
+on:
+  schedule:
+    - cron: "0 9 * * *" # 3:00 a. m. hora del centro de México
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  respaldo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container: postgres:17
+    steps:
+      - name: Copia de la base (pg_dump)
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          test -n "$SUPABASE_DB_URL" || { echo "Falta el secreto SUPABASE_DB_URL"; exit 1; }
+          fecha=$(date -u +%Y-%m-%d)
+          echo "FECHA=$fecha" >> "$GITHUB_ENV"
+          pg_dump "$SUPABASE_DB_URL" --format=custom --no-owner --no-privileges \
+            --schema=public --schema=auth --schema=storage \
+            --file="respaldo-40yrd-$fecha.dump"
+          ls -lh "respaldo-40yrd-$fecha.dump"
+
+      - name: Cifrado
+        env:
+          RESPALDO_PASSPHRASE: ${{ secrets.RESPALDO_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          test -n "$RESPALDO_PASSPHRASE" || { echo "Falta el secreto RESPALDO_PASSPHRASE"; exit 1; }
+          apt-get update -qq && apt-get install -y -qq gnupg >/dev/null
+          echo "$RESPALDO_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
+            --symmetric --cipher-algo AES256 -o "respaldo-40yrd-$FECHA.dump.gpg" "respaldo-40yrd-$FECHA.dump"
+          rm "respaldo-40yrd-$FECHA.dump"
+
+      - name: Guardar 30 días
+        uses: actions/upload-artifact@v4
+        with:
+          name: respaldo-40yrd-${{ env.FECHA }}
+          path: respaldo-40yrd-${{ env.FECHA }}.dump.gpg
+          retention-days: 30
+          if-no-files-found: error
