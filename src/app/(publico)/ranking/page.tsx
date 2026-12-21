@@ -18,7 +18,7 @@ const MEDIDAS = [
   { codigo: "wingspan", nombre: "Wingspan", columna: "wingspan_pulg" },
 ] as const;
 type Medida = (typeof MEDIDAS)[number];
-const COLOR_MEDIDA = "var(--color-marca)";
+const COLOR_MEDIDA = "#e2e8f0";
 const textoMedida = (m: Medida, v: number) => {
   if (m.codigo === "peso") return { valor: `${Math.round(v)} lb`, extra: `${Math.round(v * 0.4536)} kg` };
   const cm = `${(v * 2.54).toFixed(1)} cm`;

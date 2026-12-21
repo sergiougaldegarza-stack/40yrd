@@ -2,6 +2,8 @@
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 
+const ICONO_MEDIDA: Record<string, string> = { estatura: "📏", peso: "⚖️", brazo: "💪", mano: "✋", wingspan: "↔️" };
+
 type Op = { id: number; nombre: string; liga_id?: number };
 type Valores = { prueba: string; medida: string; posicion: string; liga: string; equipo: string };
 
@@ -36,15 +38,15 @@ export function FiltrosRanking({ v, total, medidas, pruebas, posiciones, ligas, 
           );
         })}
       </div>
-      <p className="mb-2 text-[11px] font-extrabold tracking-widest text-suave">MEDIDAS</p>
+      <p className="mb-2 flex items-center gap-2 text-[11px] font-extrabold tracking-widest text-suave">MEDIDAS <span className="rounded px-1.5 text-[9px] tracking-wider text-fondo" style={{ background: "var(--color-oro)" }}>NUEVO</span></p>
       <div className="mb-3 flex flex-wrap gap-2" role="tablist" aria-label="Medida">
         {medidas.map((m) => {
           const activa = m.codigo === v.medida;
           return (
             <button key={m.codigo} type="button" role="tab" aria-selected={activa} onClick={() => ir({ medida: m.codigo, prueba: "" })}
-              className="rounded-full border px-3 py-1.5 text-sm font-bold transition-colors"
-              style={activa ? { background: "var(--color-marca)", borderColor: "var(--color-marca)", color: "#0f172a" } : { borderColor: "var(--color-borde)", color: "var(--color-marca)" }}>
-              {m.nombre}
+              className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-bold transition-colors"
+              style={activa ? { background: "#e2e8f0", borderColor: "#e2e8f0", color: "#0f172a" } : { background: "var(--color-fondo)", borderColor: "var(--color-borde)", color: "#e2e8f0" }}>
+              <span aria-hidden>{ICONO_MEDIDA[m.codigo]}</span>{m.nombre}
             </button>
           );
         })}
