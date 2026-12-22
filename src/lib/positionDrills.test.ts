@@ -23,7 +23,7 @@ describe("Position Drills", () => {
     expect(hojaDePosicion("DE")).toBe("DL");
     expect(hojaDePosicion("OL_CENTER")).toBe("OL");
     expect(hojaDePosicion("RB")).toBe("RB-FB");
-    expect(HOJAS.find((h) => h.hoja === "TE")!.drills).toHaveLength(5);
+    for (const h of HOJAS) expect(h.drills).toHaveLength(4); // exactamente 4 por posición (Checo 2026-12-22)
   });
 
   it("promedio y estrellas ignoran drills no hechos", () => {
