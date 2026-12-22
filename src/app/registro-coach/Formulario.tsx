@@ -41,7 +41,7 @@ export function FormularioCoach() {
         <legend className="titulo px-1 text-sm text-marca">Tus datos</legend>
         <div className="md:col-span-2"><Campo nombre="nombre" etiqueta="Nombre completo" error={e.nombre}><input id="nombre" name="nombre" className="campo" required maxLength={150} /></Campo></div>
         <Campo nombre="correo" etiqueta="Correo institucional o personal (con este entras)" error={e.correo}><input id="correo" name="correo" type="email" className="campo" required autoComplete="email" maxLength={150} /></Campo>
-        <Campo nombre="pais" etiqueta="País"><select id="pais" name="pais" className="campo" defaultValue="MX"><option value="MX">México</option><option value="US">Estados Unidos</option><option value="CA">Canadá</option><option value="CO">Colombia</option><option value="ES">España</option><option value="AR">Argentina</option></select></Campo>
+        <Campo nombre="pais" etiqueta="País"><select id="pais" name="pais" className="campo" defaultValue="MX"><option value="MX">México</option><option value="US">Estados Unidos</option><option value="CA">Canadá</option></select></Campo>
         <Campo nombre="ciudad" etiqueta="Ciudad" error={e.ciudad}><input id="ciudad" name="ciudad" className="campo" required maxLength={80} /></Campo>
       </fieldset>
 
