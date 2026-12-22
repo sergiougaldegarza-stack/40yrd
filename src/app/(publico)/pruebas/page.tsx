@@ -24,6 +24,12 @@ export default async function Pruebas() {
               <div><dt className="font-semibold" style={{ color: colorArea[p.area] }}>Qué mide</dt><dd>{p.que_mide}</dd></div>
               <div><dt className="font-semibold" style={{ color: colorArea[p.area] }}>Cómo se ejecuta</dt><dd>{p.como_se_ejecuta}</dd></div>
               <div><dt className="font-semibold" style={{ color: colorArea[p.area] }}>Técnica recomendada</dt><dd>{p.tecnica}</dd></div>
+              {p.codigo === "BENCH_PRESS" && (
+                <div className="mt-1 rounded-lg border px-3 py-2" style={{ borderColor: colorArea[p.area] }}>
+                  <dt className="font-semibold" style={{ color: colorArea[p.area] }}>Nota</dt>
+                  <dd>Exclusiva para atletas de <b>15 años o mayores</b>, cumplidos el día del Combine.</dd>
+                </div>
+              )}
             </dl>
           </details>
         ))}
