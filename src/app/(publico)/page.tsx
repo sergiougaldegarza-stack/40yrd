@@ -10,6 +10,7 @@ const pos = (p: string) => p.replace("OL_", "OL ");
 export const metadata = {
   title: { absolute: "40 YRD · Combine de football americano en México" },
   description: "Combine de football americano en México: 8 pruebas, resultados oficiales y ranking nacional. Haz tu Pre-registro.",
+  openGraph: { title: "40 YRD · Combine de football americano en México", description: "8 pruebas, resultados oficiales y ranking nacional. Haz tu Pre-registro.", url: "/", siteName: "40 YRD", locale: "es_MX", type: "website" },
   robots: { index: true, follow: true, noimageindex: true }, // las fotos del TOP 25 no van a Google Imágenes
 };
 
