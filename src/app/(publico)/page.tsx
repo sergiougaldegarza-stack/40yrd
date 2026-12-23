@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { INDEXAR } from "@/lib/seo";
 import { GoldStandard } from "@/components/Insignias";
 import { ChevronRight } from "lucide-react";
 import { ranking } from "@/lib/datos";
@@ -11,7 +10,7 @@ const pos = (p: string) => p.replace("OL_", "OL ");
 export const metadata = {
   title: { absolute: "40 YRD · Combine de football americano en México" },
   description: "Combine de football americano en México: 8 pruebas, resultados oficiales y ranking nacional. Haz tu Pre-registro.",
-  robots: INDEXAR,
+  robots: { index: true, follow: true, noimageindex: true }, // las fotos del TOP 25 no van a Google Imágenes
 };
 
 export default async function Top25() {
