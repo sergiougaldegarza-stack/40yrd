@@ -1,8 +1,9 @@
 import { supabasePublico } from "@/lib/supabase/server";
+import { INDEXAR } from "@/lib/seo";
 import { Encabezado } from "@/components/ui";
 import { resultado } from "@/lib/formato";
 
-export const metadata = { title: "Récords Históricos" };
+export const metadata = { title: "Récords Históricos", robots: INDEXAR };
 const GRUPOS = ["QB", "RB", "WR", "TE", "OL", "DE", "DT", "LB", "CB", "S"];
 // Un color por posición para dar variedad (Checo 2026-12-09).
 const COLOR_GRUPO: Record<string, string> = {

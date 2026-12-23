@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { INDEXAR } from "@/lib/seo";
 import { Encabezado } from "@/components/ui";
 import { PlacaIcono, type NombreIcono } from "@/components/Icono";
 
-export const metadata = { title: "Regístrate" };
+export const metadata = { title: "Regístrate", robots: INDEXAR };
 
 const OPCIONES: { href: string; icono: NombreIcono; titulo: string; texto: string; boton: string }[] = [
   { href: "/registro", icono: "registro", titulo: "Soy Atleta", texto: "Haz tu Pre-registro para participar en un Combine 40 YRD. Si eres menor, lo hace tu padre, madre o tutor.", boton: "Hacer mi Pre-registro" },

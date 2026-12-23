@@ -1,7 +1,8 @@
 import { Encabezado } from "@/components/ui";
+import { INDEXAR } from "@/lib/seo";
 import { FormularioCoach } from "./Formulario";
 
-export const metadata = { title: "Registro de Coach" };
+export const metadata = { title: "Registro de Coach", robots: INDEXAR };
 
 export default function RegistroCoach() {
   return (

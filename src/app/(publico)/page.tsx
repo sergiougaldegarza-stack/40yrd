@@ -1,10 +1,18 @@
 import Link from "next/link";
+import { INDEXAR } from "@/lib/seo";
 import { GoldStandard } from "@/components/Insignias";
 import { ChevronRight } from "lucide-react";
 import { ranking } from "@/lib/datos";
 import { Avatar, Encabezado, Estrellas, Vacio } from "@/components/ui";
 
 const pos = (p: string) => p.replace("OL_", "OL ");
+
+// Portada: sí sale en buscadores, pero los nombres de atletas no aparecen en el texto del resultado (data-nosnippet).
+export const metadata = {
+  title: { absolute: "40 YRD · Combine de football americano en México" },
+  description: "Combine de football americano en México: 8 pruebas, resultados oficiales y ranking nacional. Haz tu Pre-registro.",
+  robots: INDEXAR,
+};
 
 export default async function Top25() {
   const filas = await ranking(25);
@@ -33,7 +41,7 @@ export default async function Top25() {
               Ver todos <ChevronRight size={16} aria-hidden />
             </Link>
           </div>
-          <ol className="relative flex flex-col gap-1.5">
+          <ol data-nosnippet className="relative flex flex-col gap-1.5">
             {filas.map((f) => {
               const uno = f.lugar === 1;
               return (
