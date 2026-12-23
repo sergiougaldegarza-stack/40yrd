@@ -45,7 +45,7 @@ export const DRILLS_OFENSIVOS: GrupoDrills[] = [
     { nombre: "Gauntlet", desc: "Tras dos recepciones iniciales cruza el campo atrapando pases alternados de lanzadores a ambos lados, de ida y de vuelta." },
   ] },
   { posicion: "OL", drills: [
-    { nombre: "Pass Pro Mirror", desc: "Entre dos conos a 6 yardas, refleja los movimientos laterales del DL en postura de protección, sin contacto." },
+    { nombre: "Pass Pro Mirror", desc: "En postura de protección, refleja los movimientos de un coach con el balón en la mano, que le indica hacia dónde moverse; al grito de «Go» corre hacia el coach y lo rebasa." },
     { nombre: "Long Pull", desc: "Desde 3 puntos, drop step y jala rodeando conos hasta los números. A derecha e izquierda." },
     { nombre: "Pass Pro Rush", desc: "En postura de 2 o 3 puntos, hace kick-step de protección y enfrenta la carga del DL. A ambos lados." },
   ] },
