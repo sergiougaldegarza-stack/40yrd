@@ -12,12 +12,12 @@ export const DRILLS_DEFENSIVOS: GrupoDrills[] = [
     { nombre: "Back Pedal, Turn and Catch", desc: "Retrocede en back pedal al menos 10 yardas; a la voz de «Ball» gira rápido, atrapa el pase de frente y sale corriendo con el balón. A derecha e izquierda." },
   ] },
   { posicion: "LB", drills: [
-    { nombre: "Pass Rush", desc: "Desde 3 puntos, técnica Rip contra dos dummies de pie y sprint por la línea hasta los conos. A ambos lados." },
+    { nombre: "Pass Rush", desc: "Desde 3 puntos, técnica Rip contra dos dummies de pie; tras el último dummy quiebra a 90° hacia el lado contrario y corre hasta los conos. A ambos lados." },
     { nombre: "Front Reaction", desc: "Desde el suelo a 5–7 yardas de la línea, sigue la dirección del coach (wave) y termina con reacción hacia adelante y sprint de 10 yardas." },
     { nombre: "4 Bag", desc: "Desde el suelo se levanta, cruza lateral cuatro costales de ida y vuelta, los rodea en back pedal y explota hacia el coach, que lo redirige a los conos." },
   ] },
   { posicion: "DL", drills: [
-    { nombre: "Pass Rush", desc: "Desde 3 puntos, técnica Rip contra dos dummies de pie y sprint por la línea hasta los conos. A ambos lados." },
+    { nombre: "Pass Rush", desc: "Desde 3 puntos, técnica Rip contra dos dummies de pie; tras el último dummy quiebra a 90° hacia el lado contrario y corre hasta los conos. A ambos lados." },
     { nombre: "Front Reaction", desc: "Desde el suelo a 5–7 yardas de la línea, sigue la dirección del coach (wave) y termina con reacción hacia adelante y sprint de 10 yardas." },
     { nombre: "4 Bag", desc: "Desde el suelo se levanta, cruza lateral cuatro costales de ida y vuelta, los rodea en back pedal y explota hacia el coach, que lo redirige a los conos." },
   ] },
@@ -46,8 +46,8 @@ export const DRILLS_OFENSIVOS: GrupoDrills[] = [
   ] },
   { posicion: "OL", drills: [
     { nombre: "Pass Pro Mirror", desc: "En postura de protección, refleja los movimientos de un coach con el balón en la mano, que le indica hacia dónde moverse; al grito de «Go» corre hacia el coach y lo rebasa." },
-    { nombre: "Long Pull", desc: "Desde 3 puntos, drop step y jala rodeando conos hasta los números. A derecha e izquierda." },
-    { nombre: "Pass Pro Rush", desc: "En postura de 2 o 3 puntos, hace kick-step de protección y enfrenta la carga del DL. A ambos lados." },
+    { nombre: "Long Pull", desc: "Desde 3 puntos, drop step y jala pegado a la línea ofensiva, sin irse hacia atrás, hasta atacar el gap C. A derecha e izquierda." },
+    { nombre: "Pass Pro Rush", desc: "En postura de 2 o 3 puntos, retrocede con kick-step de protección; un coach llega con un dummy y el OL lo bloquea con las manos. A ambos lados." },
   ] },
 ];
 
