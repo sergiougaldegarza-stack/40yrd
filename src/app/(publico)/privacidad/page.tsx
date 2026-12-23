@@ -1,8 +1,9 @@
 import { DocumentoLegal } from "@/components/DocumentoLegal";
+import { INDEXAR } from "@/lib/seo";
 import { Encabezado } from "@/components/ui";
 import { DOCUMENTO_LEGAL, FECHA_LEGAL } from "@/lib/documentoLegal";
 
-export const metadata = { title: "Privacidad y Términos" };
+export const metadata = { title: "Privacidad y Términos", robots: INDEXAR };
 
 /** Documento legal unificado v1.0, público en 40yrd.mx/privacidad (lo enlaza la casilla del Pre-registro). */
 export default function Privacidad() {

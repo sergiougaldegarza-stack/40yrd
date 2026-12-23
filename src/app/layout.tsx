@@ -9,7 +9,11 @@ const sora = Sora({ variable: "--font-sora", subsets: ["latin"], weight: ["600",
 
 export const metadata: Metadata = {
   title: { default: "40 YRD · Talento de football americano en México", template: "%s · 40 YRD" },
-  description: "Resultados de Combine, TOP 25 y perfiles de atletas de football americano en México.",
+  description: "Combine de football americano en México: pruebas, resultados y ranking nacional.",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://40yrd.mx"),
+  // Buscadores (Checo 2026-12-23): por defecto NINGUNA página se indexa (perfiles, listados de atletas,
+  // acceso, admin, pago). Solo las páginas generales lo activan con INDEXAR (ver src/lib/seo.ts).
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

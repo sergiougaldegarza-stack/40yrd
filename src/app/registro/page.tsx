@@ -1,8 +1,9 @@
 import { supabasePublico } from "@/lib/supabase/server";
+import { INDEXAR } from "@/lib/seo";
 import { Encabezado } from "@/components/ui";
 import { FormularioRegistro } from "./Formulario";
 
-export const metadata = { title: "Pre-registro" };
+export const metadata = { title: "Pre-registro", robots: INDEXAR };
 
 export default async function Registro() {
   const sb = supabasePublico();

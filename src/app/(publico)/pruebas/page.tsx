@@ -1,11 +1,12 @@
 import { EstrellasDrills } from "@/components/EstrellasDrills";
+import { INDEXAR } from "@/lib/seo";
 import { ChevronDown } from "lucide-react";
 import { PlacaIcono, type NombreIcono } from "@/components/Icono";
 import { supabasePublico } from "@/lib/supabase/server";
 import { Encabezado } from "@/components/ui";
 import { DRILLS_DEFENSIVOS, DRILLS_OFENSIVOS, graficoDrill, type GrupoDrills } from "@/lib/drills";
 
-export const metadata = { title: "Pruebas" };
+export const metadata = { title: "Pruebas", robots: INDEXAR };
 const colorArea: Record<string, string> = { Velocidad: "var(--color-velocidad)", Agilidad: "var(--color-agilidad)", Fuerza: "var(--color-fuerza)", Potencia: "var(--color-potencia)" };
 const iconoArea: Record<string, NombreIcono> = { Velocidad: "velocidad", Agilidad: "agilidad", Fuerza: "fuerza", Potencia: "potencia" };
 const unidad: Record<string, string> = { s: "segundos", in: "pulgadas", reps: "repeticiones y libras" };

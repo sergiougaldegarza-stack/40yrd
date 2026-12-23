@@ -17,7 +17,12 @@ const encabezadosSeguridad = [
 
 const nextConfig: NextConfig = {
   async headers() {
-    return [{ source: "/:path*", headers: encabezadosSeguridad }];
+    const noIndex = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
+    return [
+      { source: "/:path*", headers: encabezadosSeguridad },
+      // Archivos y enlaces que no son páginas (QR, descargas, API, Field Record): fuera de buscadores.
+      ...["/qr/:path*", "/api/:path*", "/admin/:path*", "/coach-data/:path*", "/field/:path*", "/atletas/:path*"].map((source) => ({ source, headers: noIndex })),
+    ];
   },
   cacheComponents: true,
   partialPrefetching: true,
