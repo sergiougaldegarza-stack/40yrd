@@ -30,7 +30,7 @@ export interface FilaCaptura {
   observaciones: string | null;
   /** Motivo obligatorio si alguna prueba queda sin dato (vacía o NR). Se publica solo como "SD" (Checo 2026-12-11). */
   motivo_sd?: string | null;
-  /** false = menor de 15 el día del Combine: no hace Bench Press (Checo 2026-12-18). */
+  /** false = no cumple 15 al 31 de diciembre del año del Combine: no hace Bench Press (Checo 2026-12-23). */
   bench_aplica?: boolean;
   /** Promedio publicado de Position Drills (1 a 5) en este Combine; suma el 10 %. */
   drills_promedio?: number | null;
