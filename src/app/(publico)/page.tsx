@@ -8,9 +8,9 @@ const pos = (p: string) => p.replace("OL_", "OL ");
 
 // Portada: sí sale en buscadores, pero los nombres de atletas no aparecen en el texto del resultado (data-nosnippet).
 export const metadata = {
-  title: { absolute: "40 YRD · Combine de Football Americano en México" },
+  title: { absolute: "40 YRD · Combine de football americano en México" },
   description: "Combine de football americano en México: 8 pruebas, resultados oficiales y ranking nacional. Haz tu Pre-registro.",
-  openGraph: { title: "40 YRD · Combine de Football Americano en México", description: "8 pruebas, resultados oficiales y ranking nacional. Haz tu Pre-registro.", url: "/", siteName: "40 YRD", locale: "es_MX", type: "website" },
+  openGraph: { title: "40 YRD · Combine de football americano en México", description: "8 pruebas, resultados oficiales y ranking nacional. Haz tu Pre-registro.", url: "/", siteName: "40 YRD", locale: "es_MX", type: "website" },
   robots: { index: true, follow: true, noimageindex: true }, // las fotos del TOP 25 no van a Google Imágenes
 };
 
