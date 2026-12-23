@@ -94,11 +94,12 @@ describe("Bench Press solo desde 15 años (Checo 2026-12-18)", () => {
   const prueba = (codigo: string, porcentaje: number, extra = {}) => ({ codigo, porcentaje, nivel: "Excelente", nr: false, faltante: false, mejor: 1, ...extra }) as unknown as ResultadoPrueba;
   const seis = ["10Y_SPLIT", "40Y_DASH", "20Y_SHUTTLE", "3CONE_DRILL", "VERTICAL_JUMP", "BROAD_JUMP"].map((c) => prueba(c, 90));
 
-  it("edad cumplida el día del Combine", () => {
+  it("15 cumplidos al 31 de diciembre del año del Combine (Checo 2026-12-23)", () => {
     expect(edadEnFecha("2012-02-14", "2027-02-13")).toBe(14);
     expect(edadEnFecha("2012-02-14", "2027-02-14")).toBe(15);
-    expect(aplicaBench("2012-02-14", "2027-02-13")).toBe(false);
-    expect(aplicaBench("2012-02-14", "2027-02-14")).toBe(true);
+    expect(aplicaBench("2012-12-31", "2027-02-13")).toBe(true); // cumple 15 el 31 dic 2027
+    expect(aplicaBench("2013-01-01", "2027-12-31")).toBe(false);
+    expect(aplicaBench("2011-06-01", "2027-02-13")).toBe(true);
     expect(aplicaBench(null, "2027-02-14")).toBe(true);
   });
 

@@ -27,7 +27,7 @@ export default async function Pruebas() {
               {p.codigo === "BENCH_PRESS" && (
                 <div className="mt-1 rounded-lg border px-3 py-2" style={{ borderColor: colorArea[p.area] }}>
                   <dt className="font-semibold" style={{ color: colorArea[p.area] }}>Nota</dt>
-                  <dd>Exclusiva para atletas de <b>15 años o mayores</b>, cumplidos el día del Combine.</dd>
+                  <dd>Exclusiva para atletas de <b>15 años o mayores</b>, cumplidos al 31 de diciembre del año del Combine.</dd>
                 </div>
               )}
             </dl>

@@ -197,7 +197,8 @@ export interface ResumenEvaluacion {
 }
 
 /**
- * Bench Press solo para Juvenil (Checo 2026-12-18): se hace a partir de los 15 años cumplidos el día del Combine.
+ * Bench Press solo para Juvenil (Checo 2026-12-18): 15 años o más cumplidos al 31 de diciembre del año del Combine
+ * (Checo 2026-12-23; antes: cumplidos el día del Combine).
  * Para menores de 15 no se hace: la puntuación se calcula con las otras 6 pruebas y pueden llegar a 5 estrellas.
  */
 export const EDAD_MINIMA_BENCH = 15;
@@ -212,7 +213,7 @@ export function edadEnFecha(nacimiento: string, fecha: string): number {
 /** ¿Le toca el Bench Press? Sin fecha de nacimiento se asume que sí (regla anterior). */
 export function aplicaBench(nacimiento: string | null | undefined, fechaCombine: string | null | undefined): boolean {
   if (!nacimiento || !fechaCombine) return true;
-  return edadEnFecha(nacimiento, fechaCombine) >= EDAD_MINIMA_BENCH;
+  return edadEnFecha(nacimiento, `${fechaCombine.slice(0, 4)}-12-31`) >= EDAD_MINIMA_BENCH;
 }
 
 export function estrellasDe(puntuacion: number): 1 | 2 | 3 | 4 | 5 {
