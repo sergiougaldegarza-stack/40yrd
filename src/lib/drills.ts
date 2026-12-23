@@ -5,11 +5,14 @@
 export type Drill = { nombre: string; desc: string };
 export type GrupoDrills = { posicion: string; drills: Drill[] };
 
+/** Gráfico de cada drill (guía aprobada por Checo 2026-12-23): public/drills/POS_n.webp, n = orden del drill en su posición. */
+export const graficoDrill = (posicion: string, i: number) => `/drills/${posicion.replace("/", "-")}_${i + 1}.webp`;
+
 export const DRILLS_DEFENSIVOS: GrupoDrills[] = [
   { posicion: "DB", drills: [
+    { nombre: "Back Pedal, Turn and Catch", desc: "Retrocede en back pedal al menos 10 yardas; a la voz de «Ball» gira rápido, atrapa el pase de frente y sale corriendo con el balón. A derecha e izquierda." },
     { nombre: "W Drill", desc: "Back pedal de 5 yardas y quiebre a 45° hacia un cono, tres veces en forma de W; atrapa en el último cono y corre a la zona de anotación." },
     { nombre: "Close and Speed Turn", desc: "Back pedal de 5 yardas, planta y cierra 10 yardas al cono; luego gira y defiende el pase profundo hasta atraparlo." },
-    { nombre: "Back Pedal, Turn and Catch", desc: "Retrocede en back pedal al menos 10 yardas; a la voz de «Ball» gira rápido, atrapa el pase de frente y sale corriendo con el balón. A derecha e izquierda." },
   ] },
   { posicion: "LB", drills: [
     { nombre: "Pass Rush", desc: "Desde 3 puntos, técnica Rip contra dos dummies de pie; tras el último dummy quiebra a 90° hacia el lado contrario y corre hasta los conos. A ambos lados." },
@@ -35,14 +38,14 @@ export const DRILLS_OFENSIVOS: GrupoDrills[] = [
     { nombre: "Pass Route", desc: "Ruta flat: una a la derecha y una a la izquierda." },
   ] },
   { posicion: "WR", drills: [
-    { nombre: "Throw Routes", desc: "El QB lanza y el WR o TE corre la ruta y atrapa; se evalúa a los dos. Rutas de receptor: slant, out, curl y go." },
     { nombre: "Over Shoulder Catch", desc: "Sale en línea recta; a las 10 yardas, a la voz de «Ball», voltea y se ajusta al pase por encima de cualquiera de los hombros." },
     { nombre: "Gauntlet", desc: "Tras dos recepciones iniciales cruza el campo atrapando pases alternados de lanzadores a ambos lados, de ida y de vuelta." },
+    { nombre: "Throw Routes", desc: "El QB lanza y el WR o TE corre la ruta y atrapa; se evalúa a los dos. Rutas de receptor: slant, out, curl y go." },
   ] },
   { posicion: "TE", drills: [
-    { nombre: "Throw Routes", desc: "El QB lanza y el WR o TE corre la ruta y atrapa; se evalúa a los dos. Rutas de receptor: slant, out, curl y go." },
     { nombre: "Over Shoulder Catch", desc: "Sale en línea recta; a las 10 yardas, a la voz de «Ball», voltea y se ajusta al pase por encima de cualquiera de los hombros." },
     { nombre: "Gauntlet", desc: "Tras dos recepciones iniciales cruza el campo atrapando pases alternados de lanzadores a ambos lados, de ida y de vuelta." },
+    { nombre: "Throw Routes", desc: "El QB lanza y el WR o TE corre la ruta y atrapa; se evalúa a los dos. Rutas de receptor: slant, out, curl y go." },
   ] },
   { posicion: "OL", drills: [
     { nombre: "Pass Pro Mirror", desc: "En postura de protección, refleja los movimientos de un coach con el balón en la mano, que le indica hacia dónde moverse; al grito de «Go» corre hacia el coach y lo rebasa." },
