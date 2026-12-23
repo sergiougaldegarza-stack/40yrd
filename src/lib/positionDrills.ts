@@ -17,7 +17,7 @@ const g = (p: string) => [...DRILLS_DEFENSIVOS, ...DRILLS_OFENSIVOS].find((x) =>
 /** Hojas del formato, en el mismo orden y con los mismos drills que el generador. */
 export const HOJAS: { hoja: string; drills: string[] }[] = [
   { hoja: "DB", drills: g("DB") }, { hoja: "LB", drills: g("LB") }, { hoja: "DL", drills: g("DL") }, { hoja: "QB", drills: g("QB") },
-  { hoja: "RB-FB", drills: g("RB/FB") }, { hoja: "WR", drills: g("WR/TE") }, { hoja: "TE", drills: [...g("WR/TE"), ...g("TE")] },
+  { hoja: "RB-FB", drills: g("RB/FB") }, { hoja: "WR", drills: g("WR") }, { hoja: "TE", drills: g("TE") },
   { hoja: "OL", drills: g("OL") },
 ];
 export function hojaDePosicion(p: string | null | undefined): string | null {
