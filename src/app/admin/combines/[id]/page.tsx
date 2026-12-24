@@ -17,7 +17,6 @@ import { destinatariosAviso } from "@/lib/correoAvisoCombine";
 import { fechaCierre } from "@/lib/precioInscripcion";
 import { mpConfigurado } from "@/lib/mercadoPago";
 import { CeldaPlayera, SeccionPlayeras, type InsPlayera } from "./Playeras";
-import { guiaPlayeras } from "@/lib/inscripcionEnLinea";
 
 const dinero = (n: number | null | undefined) => n == null ? "—" : new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(Number(n));
 const nombreMetodo: Record<string, string> = { credit_card: "Tarjeta crédito", debit_card: "Tarjeta débito", ticket: "Efectivo (OXXO/tienda)", bank_transfer: "Transferencia SPEI", account_money: "Saldo Mercado Pago" };
@@ -46,7 +45,6 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
         sb.from("equipos").select("id, nombre, ligas(nombre)").eq("aprobado", true).order("nombre"),
       ])
     : [{ data: [] }, { data: [] }];
-  const guia = await guiaPlayeras();
   const insPlayera: InsPlayera[] = (ins ?? []).map((i) => ({ id: i.id, estado_pago: i.estado_pago, talla_playera: i.talla_playera, talla_entregada: i.talla_entregada, posicion: (i.atletas as unknown as { posicion_principal?: string }).posicion_principal ?? "" }));
   const enLista = new Set((listaSede ?? []).map((l) => l.numero_documento));
   const avisoLista = esGeneral && !c.aviso_enviado_en ? (await destinatariosAviso(id)).lista : [];
@@ -155,7 +153,7 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
         )}
       </section>
 
-      <SeccionPlayeras combineId={id} objetivo={c.cupo || 100} ins={insPlayera} guia={guia} esGeneral={esGeneral} />
+      <SeccionPlayeras combineId={id} objetivo={c.cupo || 100} ins={insPlayera} />
 
       <section className="tarjeta mb-6 p-5" style={{ borderTop: "3px solid var(--color-marca)" }}>
         <div className="mb-1 flex flex-wrap items-center justify-between gap-2">

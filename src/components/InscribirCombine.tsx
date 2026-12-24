@@ -4,11 +4,10 @@ import { ChevronDown, Copy, CreditCard, Landmark, Store, Upload } from "lucide-r
 import { elegirTransferencia, pagarInscripcion, subirComprobante } from "@/app/pago/acciones";
 import type { OpcionCombine } from "@/lib/inscripcionEnLinea";
 import type { DatosParaTransferir } from "@/app/pago/acciones";
-import { TALLAS, guiaLlena, type GuiaPlayeras } from "@/lib/playeras";
+import { TALLAS } from "@/lib/playeras";
 
 /** Talla de playera, obligatoria antes de pagar (Checo 2026-12-24). */
-function EscogerTalla({ talla, setTalla, guia }: { talla: string; setTalla: (t: string) => void; guia: GuiaPlayeras | null }) {
-  const [verGuia, setVerGuia] = useState(false);
+function EscogerTalla({ talla, setTalla }: { talla: string; setTalla: (t: string) => void }) {
   return (
     <div className="mb-1">
       <p className="mb-2 text-base font-bold">1 · Escoge la talla de tu playera</p>
@@ -17,14 +16,7 @@ function EscogerTalla({ talla, setTalla, guia }: { talla: string; setTalla: (t: 
           <button key={t} type="button" onClick={() => setTalla(t)} aria-pressed={talla === t}
             className={`num min-w-12 rounded-lg border-2 px-3 py-1.5 text-base font-black ${talla === t ? "border-marca bg-marca text-fondo" : "border-borde hover:border-marca"}`}>{t}</button>
         ))}
-        {guiaLlena(guia) && <button type="button" onClick={() => setVerGuia((v) => !v)} className="text-xs text-marca underline">Guía de medidas</button>}
       </div>
-      {verGuia && guia && (
-        <table className="mt-2 text-xs">
-          <thead className="text-suave"><tr><th className="pr-4 text-left">Talla</th><th className="pr-4 text-left">Pecho</th><th className="text-left">Largo</th></tr></thead>
-          <tbody>{TALLAS.map((t) => <tr key={t}><td className="num pr-4 font-bold">{t}</td><td className="pr-4">{guia.medidas[t]?.pecho || "—"}</td><td>{guia.medidas[t]?.largo || "—"}</td></tr>)}</tbody>
-        </table>
-      )}
       <p className="mb-1 mt-3 text-base font-bold">2 · Escoge cómo pagar</p>
     </div>
   );
@@ -166,7 +158,7 @@ function PanelMercadoPago({ c, pase, talla, pasos, boton }: { c: OpcionCombine; 
 type Forma = "tarjeta" | "oxxo" | "transf";
 
 /** 3 botones grandes desplegables (Checo 2026-12-16): Tarjeta, OXXO y Transferencia. OXXO y transferencia suben comprobante. */
-function Pago({ c, pase, mp, transf, guia }: { c: OpcionCombine; pase?: string; mp: boolean; transf: boolean; guia: GuiaPlayeras | null }) {
+function Pago({ c, pase, mp, transf }: { c: OpcionCombine; pase?: string; mp: boolean; transf: boolean }) {
   const [datos, pedir, pidiendo] = useActionState(elegirTransferencia, undefined);
   const [abierto, setAbierto] = useState<Forma | null>(null);
   const [talla, setTalla] = useState(c.talla ?? "");
@@ -179,7 +171,7 @@ function Pago({ c, pase, mp, transf, guia }: { c: OpcionCombine; pase?: string; 
   return (
     <div className="mt-2 flex w-full flex-col gap-2">
       {enProceso && <p className="rounded-lg border border-normal/50 bg-normal/10 p-3 text-sm font-semibold text-normal">⏳ Tu pago está en proceso. Si ya pagaste en OXXO, abre &quot;Pagar en OXXO&quot; y sube la foto de tu ticket.</p>}
-      <EscogerTalla talla={talla} setTalla={setTalla} guia={guia} />
+      <EscogerTalla talla={talla} setTalla={setTalla} />
       {sinTalla && <p className="text-xs text-suave">Primero escoge tu talla para activar las formas de pago.</p>}
       {mp && (
         <>
@@ -208,7 +200,7 @@ function Pago({ c, pase, mp, transf, guia }: { c: OpcionCombine; pase?: string; 
 }
 
 /** Lista de Combines con inscripción abierta y cómo pagar (Pre-registro y Mi perfil). */
-export function InscribirCombine({ combines, guia = null, pase, titulo = "Inscríbete a un Combine", mp = true, transf = false }: { combines: OpcionCombine[]; guia?: GuiaPlayeras | null; pase?: string; titulo?: string; mp?: boolean; transf?: boolean }) {
+export function InscribirCombine({ combines, pase, titulo = "Inscríbete a un Combine", mp = true, transf = false }: { combines: OpcionCombine[]; pase?: string; titulo?: string; mp?: boolean; transf?: boolean }) {
   return (
     <section className="tarjeta p-5">
       <h2 className="titulo mb-2 text-sm">{titulo}</h2>
@@ -224,7 +216,7 @@ export function InscribirCombine({ combines, guia = null, pase, titulo = "Inscr�
               </div>
               <p className="num text-2xl font-black">{c.descuento ? <s className="mr-2 text-sm text-suave">{dinero(c.precio_lista)}</s> : null}{dinero(c.monto)}</p>
             </div>
-            <Pago c={c} pase={pase} mp={mp} transf={transf} guia={guia} />
+            <Pago c={c} pase={pase} mp={mp} transf={transf} />
           </div>
         ))
       )}

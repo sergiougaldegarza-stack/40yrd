@@ -1,5 +1,5 @@
-import { guardarGuiaPlayeras, guardarPlayera } from "../../acciones";
-import { GRUPOS, TALLAS, contarPlayeras, cuadroPlayeras, totalCol, totalFila, type GuiaPlayeras, type InsPlayera } from "@/lib/playeras";
+import { guardarPlayera } from "../../acciones";
+import { GRUPOS, TALLAS, contarPlayeras, cuadroPlayeras, totalCol, totalFila, type InsPlayera } from "@/lib/playeras";
 export type { InsPlayera };
 
 /** Columnas del mismo ancho (Checo: "revisa la alineación"). */
@@ -7,9 +7,7 @@ function Columnas() {
   return <colgroup><col className="w-[16%]" />{TALLAS.map((t) => <col key={t} className="w-[14%]" />)}<col className="w-[14%]" /></colgroup>;
 }
 
-export function SeccionPlayeras({ combineId, objetivo, ins, guia, esGeneral }: {
-  combineId: string; objetivo: number; ins: InsPlayera[]; guia: GuiaPlayeras | null; esGeneral: boolean;
-}) {
+export function SeccionPlayeras({ combineId, objetivo, ins }: { combineId: string; objetivo: number; ins: InsPlayera[] }) {
   const { real, nReal, total, base } = cuadroPlayeras(ins, objetivo);
   const entregadas = contarPlayeras(ins, "talla_entregada");
   const nEntregadas = GRUPOS.reduce((s, g) => s + totalFila(entregadas, g), 0);
@@ -54,25 +52,6 @@ export function SeccionPlayeras({ combineId, objetivo, ins, guia, esGeneral }: {
         </>
       )}
 
-      {esGeneral && (
-        <details className="mt-6">
-          <summary className="cursor-pointer text-sm font-bold">Guía de medidas{guia?.proveedor ? ` · ${guia.proveedor}` : " · por llenar"}</summary>
-          <p className="my-2 text-xs text-suave">Aplica a todos los Combines. Llénala con las medidas del proveedor y cámbiala si cambias de proveedor. Mientras esté vacía, el atleta no ve el enlace «Guía de medidas».</p>
-          <form action={guardarGuiaPlayeras} className="flex flex-col gap-2">
-            <input type="hidden" name="combine_id" value={combineId} />
-            <input name="proveedor" defaultValue={guia?.proveedor ?? ""} placeholder="Proveedor" className="campo max-w-xs" />
-            <table className="text-sm">
-              <thead className="text-suave"><tr><th className="text-left">Talla</th><th className="text-left">Pecho</th><th className="text-left">Largo</th></tr></thead>
-              <tbody>{TALLAS.map((t) => (
-                <tr key={t}><td className="num pr-3 font-bold">{t}</td>
-                  <td className="pr-2"><input name={`pecho_${t}`} defaultValue={guia?.medidas[t]?.pecho ?? ""} placeholder="p. ej. 96–101 cm" className="campo min-h-8 w-36 py-0" /></td>
-                  <td><input name={`largo_${t}`} defaultValue={guia?.medidas[t]?.largo ?? ""} placeholder="p. ej. 71 cm" className="campo min-h-8 w-36 py-0" /></td></tr>
-              ))}</tbody>
-            </table>
-            <button className="btn btn-sec self-start text-xs">Guardar guía</button>
-          </form>
-        </details>
-      )}
     </section>
   );
 }

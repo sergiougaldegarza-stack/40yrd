@@ -14,7 +14,7 @@ import { enviarConfirmacionInscripcion } from "@/lib/correoConfirmacion";
 import { enviarResultadosOficiales } from "@/lib/correoResultados";
 import { CLAVE_VALIDA, claveDebil, normalizarClave } from "@/lib/fieldRecord";
 import { hoyMx } from "@/lib/fechaMx";
-import { TALLAS, esTalla } from "@/lib/playeras";
+import { esTalla } from "@/lib/playeras";
 import { generarGrupos, type ConfigGrupos } from "@/lib/fieldGrupos";
 import { enviarListaGrupos } from "@/lib/correoGrupos";
 import { enviarAvisoCombine, enviarPruebaAviso } from "@/lib/correoAvisoCombine";
@@ -501,14 +501,4 @@ export async function guardarPlayera(form: FormData) {
   const { data } = await sb.from("inscripciones").update(cambios).eq("id", id).select("combine_id").single();
   await auditar({ usuario_id: u.id, accion: "playera", tabla: "inscripciones", registro_id: id, despues: cambios });
   if (data) revalidatePath(`/admin/combines/${data.combine_id}`);
-}
-
-/** Guía de medidas del proveedor actual; aplica a todos los Combines. */
-export async function guardarGuiaPlayeras(form: FormData) {
-  const u = await requiereRol("admin_general");
-  const texto = (k: string) => String(form.get(k) ?? "").trim().slice(0, 40);
-  const medidas = Object.fromEntries(TALLAS.map((t) => [t, { pecho: texto(`pecho_${t}`), largo: texto(`largo_${t}`) }]));
-  await supabaseAdmin().from("guia_playeras").upsert({ id: 1, proveedor: texto("proveedor") || null, medidas, actualizado_en: new Date().toISOString(), actualizado_por: u.id });
-  await auditar({ usuario_id: u.id, accion: "guia_playeras", tabla: "guia_playeras", registro_id: "1", despues: medidas });
-  revalidatePath(`/admin/combines/${String(form.get("combine_id"))}`);
 }

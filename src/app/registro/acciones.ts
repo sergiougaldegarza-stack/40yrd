@@ -10,10 +10,9 @@ import { esquemaPreregistro } from "@/lib/validacion";
 import { normalizarHighlights } from "@/lib/highlights";
 import { mpConfigurado, paseDePago } from "@/lib/mercadoPago";
 import { transferenciaConfigurada } from "@/lib/transferencia";
-import { combinesParaAtleta, guiaPlayeras, type OpcionCombine } from "@/lib/inscripcionEnLinea";
-import type { GuiaPlayeras } from "@/lib/playeras";
+import { combinesParaAtleta, type OpcionCombine } from "@/lib/inscripcionEnLinea";
 
-export type EstadoRegistro = { errores?: Record<string, string>; error?: string; ok?: boolean; correo?: string; pase?: string; combines?: OpcionCombine[]; guia?: GuiaPlayeras | null; mp?: boolean; transf?: boolean } | undefined;
+export type EstadoRegistro = { errores?: Record<string, string>; error?: string; ok?: boolean; correo?: string; pase?: string; combines?: OpcionCombine[]; mp?: boolean; transf?: boolean } | undefined;
 
 
 export async function preRegistrar(_: EstadoRegistro, form: FormData): Promise<EstadoRegistro> {
@@ -106,5 +105,5 @@ export async function preRegistrar(_: EstadoRegistro, form: FormData): Promise<E
   // Al terminar se ofrece pagar de una vez un Combine abierto (pase firmado de 2 horas, aún sin sesión).
   const mp = mpConfigurado(), transf = transferenciaConfigurada();
   const combines = mp || transf ? await combinesParaAtleta(atleta.id) : [];
-  return { ok: true, correo: d.correo, combines, guia: combines.length ? await guiaPlayeras() : null, mp, transf, pase: combines.length ? paseDePago(atleta.id) : undefined };
+  return { ok: true, correo: d.correo, combines, mp, transf, pase: combines.length ? paseDePago(atleta.id) : undefined };
 }

@@ -1,6 +1,5 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import type { GuiaPlayeras } from "@/lib/playeras";
 import { conceptoTransferencia } from "@/lib/transferencia";
 import { fechaCierre, hoyMx, inscripcionAbierta, precioPara, type CombineVenta } from "@/lib/precioInscripcion";
 
@@ -61,8 +60,3 @@ export async function combinesParaAtleta(atletaId: string): Promise<OpcionCombin
   });
 }
 
-/** Guía de medidas de playera del proveedor actual (la llena el Admin General). */
-export async function guiaPlayeras(): Promise<GuiaPlayeras | null> {
-  const { data } = await supabaseAdmin().from("guia_playeras").select("proveedor, medidas").eq("id", 1).maybeSingle();
-  return data ? { proveedor: data.proveedor, medidas: (data.medidas ?? {}) as GuiaPlayeras["medidas"] } : null;
-}

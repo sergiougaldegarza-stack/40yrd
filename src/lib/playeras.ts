@@ -66,8 +66,6 @@ export function proyectar(real: Cuadro, objetivo: number): { faltan: Cuadro; bas
   return { faltan, base, total };
 }
 
-export type GuiaPlayeras = { proveedor: string | null; medidas: Partial<Record<Talla, { pecho?: string; largo?: string }>> };
-export const guiaLlena = (g: GuiaPlayeras | null) => !!g && TALLAS.some((t) => g.medidas[t]?.pecho || g.medidas[t]?.largo);
 
 export type InsPlayera = { id: string; estado_pago: string; talla_playera: string | null; talla_entregada: string | null; posicion: string };
 
