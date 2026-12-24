@@ -14,6 +14,7 @@ import { enviarConfirmacionInscripcion } from "@/lib/correoConfirmacion";
 import { enviarResultadosOficiales } from "@/lib/correoResultados";
 import { CLAVE_VALIDA, claveDebil, normalizarClave } from "@/lib/fieldRecord";
 import { hoyMx } from "@/lib/fechaMx";
+import { esTalla } from "@/lib/playeras";
 import { generarGrupos, type ConfigGrupos } from "@/lib/fieldGrupos";
 import { enviarListaGrupos } from "@/lib/correoGrupos";
 import { enviarAvisoCombine, enviarPruebaAviso } from "@/lib/correoAvisoCombine";
@@ -481,4 +482,23 @@ export async function enviarAvisoATodos(_: EstadoAccion, form: FormData): Promis
   await auditar({ usuario_id: u.id, accion: "enviar_aviso_combine", tabla: "combines", registro_id: combineId, despues: r });
   revalidatePath(`/admin/combines/${combineId}`);
   return { ok: `Aviso enviado: ${r.repite} atletas que ya vivieron un Combine y ${r.primero} Pre-registros.` };
+}
+
+// ============================================================ Playeras (Checo 2026-12-24)
+
+/** Talla que pidió y talla que realmente se llevó el día del Combine. */
+export async function guardarPlayera(form: FormData) {
+  const u = await requiereRol("admin_general", "admin_combine");
+  const id = String(form.get("inscripcion_id"));
+  const pedida = String(form.get("talla_playera") ?? "");
+  const entregada = String(form.get("talla_entregada") ?? "");
+  const cambios = {
+    talla_playera: esTalla(pedida) ? pedida : null,
+    talla_entregada: esTalla(entregada) ? entregada : null,
+    playera_entregada_en: esTalla(entregada) ? new Date().toISOString() : null,
+  };
+  const sb = supabaseAdmin();
+  const { data } = await sb.from("inscripciones").update(cambios).eq("id", id).select("combine_id").single();
+  await auditar({ usuario_id: u.id, accion: "playera", tabla: "inscripciones", registro_id: id, despues: cambios });
+  if (data) revalidatePath(`/admin/combines/${data.combine_id}`);
 }

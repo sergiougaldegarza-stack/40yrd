@@ -4,6 +4,23 @@ import { ChevronDown, Copy, CreditCard, Landmark, Store, Upload } from "lucide-r
 import { elegirTransferencia, pagarInscripcion, subirComprobante } from "@/app/pago/acciones";
 import type { OpcionCombine } from "@/lib/inscripcionEnLinea";
 import type { DatosParaTransferir } from "@/app/pago/acciones";
+import { TALLAS } from "@/lib/playeras";
+
+/** Talla de playera, obligatoria antes de pagar (Checo 2026-12-24). */
+function EscogerTalla({ talla, setTalla }: { talla: string; setTalla: (t: string) => void }) {
+  return (
+    <div className="mb-1">
+      <p className="mb-2 text-base font-bold">1 · Escoge la talla de tu playera</p>
+      <div className="flex flex-wrap items-center gap-2">
+        {TALLAS.map((t) => (
+          <button key={t} type="button" onClick={() => setTalla(t)} aria-pressed={talla === t}
+            className={`num min-w-12 rounded-lg border-2 px-3 py-1.5 text-base font-black ${talla === t ? "border-marca bg-marca text-fondo" : "border-borde hover:border-marca"}`}>{t}</button>
+        ))}
+      </div>
+      <p className="mb-1 mt-3 text-base font-bold">2 · Escoge cómo pagar</p>
+    </div>
+  );
+}
 
 const dinero = (n: number) => new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: n % 1 ? 2 : 0 }).format(n);
 const dia = (f: string) => new Intl.DateTimeFormat("es-MX", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${f}T12:00:00Z`));
@@ -86,7 +103,7 @@ function PanelTransferencia({ c, pase, d }: { c: OpcionCombine; pase?: string; d
 }
 
 /** OXXO (Checo 2026-12-16): genera el código en Mercado Pago, paga en caja y sube la foto del ticket. */
-function PanelOxxo({ c, pase }: { c: OpcionCombine; pase?: string }) {
+function PanelOxxo({ c, pase, talla }: { c: OpcionCombine; pase?: string; talla: string }) {
   const [estado, pagar, abriendo] = useActionState(pagarInscripcion, undefined);
   return (
     <div className="flex w-full flex-col gap-5 rounded-xl border border-marca/40 bg-marca/5 p-4">
@@ -94,6 +111,7 @@ function PanelOxxo({ c, pase }: { c: OpcionCombine; pase?: string }) {
         <form action={pagar} className="flex flex-col items-start gap-1">
           <input type="hidden" name="combine_id" value={c.id} />
           {pase && <input type="hidden" name="pase" value={pase} />}
+          <input type="hidden" name="talla" value={talla} />
           <button className="btn btn-marca px-5" disabled={abriendo}>{abriendo ? "Abriendo Mercado Pago…" : "Generar código (elige OXXO)"}</button>
           {estado?.error && <p className="text-xs text-bajo">{estado.error}</p>}
         </form>
@@ -109,7 +127,7 @@ function PanelOxxo({ c, pase }: { c: OpcionCombine; pase?: string }) {
 /** Botón grande de forma de pago (se despliega su información abajo). */
 function BotonForma({ icono: I, titulo, sub, abierto, pendiente, ...p }: { icono: typeof CreditCard; titulo: string; sub: string; abierto?: boolean; pendiente?: boolean } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button {...p} disabled={pendiente} aria-expanded={abierto}
+    <button {...p} disabled={pendiente || p.disabled} aria-expanded={abierto}
       className={`flex w-full items-center gap-3 rounded-xl border-2 px-4 py-3 text-left disabled:opacity-60 ${abierto ? "border-marca bg-marca/20" : "border-marca/60 bg-marca/5 hover:bg-marca/15"}`}>
       <I size={28} className="shrink-0 text-marca" />
       <span className="flex-1"><span className="block text-base font-black">{pendiente ? "Un momento…" : titulo}</span><span className="block text-xs text-suave">{sub}</span></span>
@@ -119,12 +137,13 @@ function BotonForma({ icono: I, titulo, sub, abierto, pendiente, ...p }: { icono
 }
 
 /** Información desplegada de Tarjeta u OXXO: pasos cortos y el botón que abre Mercado Pago. */
-function PanelMercadoPago({ c, pase, pasos, boton }: { c: OpcionCombine; pase?: string; pasos: string[]; boton: string }) {
+function PanelMercadoPago({ c, pase, talla, pasos, boton }: { c: OpcionCombine; pase?: string; talla: string; pasos: string[]; boton: string }) {
   const [estado, pagar, abriendo] = useActionState(pagarInscripcion, undefined);
   return (
     <form action={pagar} className="flex flex-col gap-3 rounded-xl border border-marca/40 bg-marca/5 p-4">
       <input type="hidden" name="combine_id" value={c.id} />
       {pase && <input type="hidden" name="pase" value={pase} />}
+          <input type="hidden" name="talla" value={talla} />
       {pasos.map((t, k) => (
         <p key={t} className="flex items-center gap-3 text-base font-semibold">
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-marca text-sm font-black text-fondo">{k + 1}</span>{t}
@@ -142,20 +161,24 @@ type Forma = "tarjeta" | "oxxo" | "transf";
 function Pago({ c, pase, mp, transf }: { c: OpcionCombine; pase?: string; mp: boolean; transf: boolean }) {
   const [datos, pedir, pidiendo] = useActionState(elegirTransferencia, undefined);
   const [abierto, setAbierto] = useState<Forma | null>(null);
-  if (c.estado === "pagado") return <p className="chip mt-2">✓ Inscrito y pagado</p>;
+  const [talla, setTalla] = useState(c.talla ?? "");
+  if (c.estado === "pagado") return <p className="chip mt-2">✓ Inscrito y pagado{c.talla ? ` · Playera ${c.talla}` : ""}</p>;
   if (c.estado === "por_validar") return <p className="mt-2 text-base font-semibold text-normal">⏳ Recibimos tu comprobante. Lo validamos y te avisamos por correo.</p>;
   if (c.lleno && c.estado === "sin_inscripcion") return <p className="mt-2 text-base font-semibold text-normal">Cupo lleno</p>;
   const alternar = (f: Forma) => setAbierto((a) => (a === f ? null : f));
+  const sinTalla = !talla;
   const enProceso = c.estado === "pendiente" && !c.transferencia;
   return (
     <div className="mt-2 flex w-full flex-col gap-2">
       {enProceso && <p className="rounded-lg border border-normal/50 bg-normal/10 p-3 text-sm font-semibold text-normal">⏳ Tu pago está en proceso. Si ya pagaste en OXXO, abre &quot;Pagar en OXXO&quot; y sube la foto de tu ticket.</p>}
+      <EscogerTalla talla={talla} setTalla={setTalla} />
+      {sinTalla && <p className="text-xs text-suave">Primero escoge tu talla para activar las formas de pago.</p>}
       {mp && (
         <>
-          <BotonForma type="button" icono={CreditCard} titulo="Pagar con tarjeta" sub="Crédito o débito · Mercado Pago" abierto={abierto === "tarjeta"} onClick={() => alternar("tarjeta")} />
-          {abierto === "tarjeta" && <PanelMercadoPago c={c} pase={pase} boton={`Pagar ${dinero(c.monto)}`} pasos={["Pagas en la página segura de Mercado Pago", "Tu lugar queda confirmado al instante"]} />}
-          <BotonForma type="button" icono={Store} titulo="Pagar en OXXO" sub="En efectivo · sube tu ticket" abierto={abierto === "oxxo"} onClick={() => alternar("oxxo")} />
-          {abierto === "oxxo" && <PanelOxxo c={c} pase={pase} />}
+          <BotonForma type="button" icono={CreditCard} titulo="Pagar con tarjeta" sub="Crédito o débito · Mercado Pago" disabled={sinTalla} abierto={abierto === "tarjeta"} onClick={() => alternar("tarjeta")} />
+          {abierto === "tarjeta" && <PanelMercadoPago c={c} pase={pase} talla={talla} boton={`Pagar ${dinero(c.monto)}`} pasos={["Pagas en la página segura de Mercado Pago", "Tu lugar queda confirmado al instante"]} />}
+          <BotonForma type="button" icono={Store} titulo="Pagar en OXXO" sub="En efectivo · sube tu ticket" disabled={sinTalla} abierto={abierto === "oxxo"} onClick={() => alternar("oxxo")} />
+          {abierto === "oxxo" && <PanelOxxo c={c} pase={pase} talla={talla} />}
         </>
       )}
       {transf && (
@@ -163,9 +186,10 @@ function Pago({ c, pase, mp, transf }: { c: OpcionCombine; pase?: string; mp: bo
           <form action={pedir} onSubmit={() => setAbierto("transf")}>
             <input type="hidden" name="combine_id" value={c.id} />
             {pase && <input type="hidden" name="pase" value={pase} />}
+          <input type="hidden" name="talla" value={talla} />
             {abierto === "transf"
               ? <BotonForma type="button" icono={Landmark} titulo="Pagar por transferencia" sub="Sin comisión · sube tu comprobante" abierto pendiente={pidiendo} onClick={() => setAbierto(null)} />
-              : <BotonForma icono={Landmark} titulo="Pagar por transferencia" sub="Sin comisión · sube tu comprobante" pendiente={pidiendo} />}
+              : <BotonForma disabled={sinTalla} icono={Landmark} titulo="Pagar por transferencia" sub="Sin comisión · sube tu comprobante" pendiente={pidiendo} />}
           </form>
           {abierto === "transf" && datos?.datos && <PanelTransferencia c={c} pase={pase} d={datos.datos} />}
           {datos?.error && <p className="text-xs text-bajo">{datos.error}</p>}

@@ -11,6 +11,8 @@ export interface OpcionCombine {
   apartado_hasta: string | null;
   /** Si eligió transferencia: concepto (folio de inscripción) y hasta cuándo se le aparta el lugar. */
   transferencia: { concepto: string; apartado_hasta: string | null } | null;
+  /** Talla de playera que ya escogió para este Combine. */
+  talla: string | null;
 }
 
 const CAMPOS = "id, folio, nombre, ciudad, sede, fecha, hora_inicio, cupo, precio, publicado, inscripciones_abiertas, inscripcion_cierra, equipo_sede_id, descuento_sede_pct";
@@ -22,7 +24,7 @@ export async function combinesParaAtleta(atletaId: string): Promise<OpcionCombin
   const [{ data: a }, { data: cs }, { data: mias }] = await Promise.all([
     sb.from("atletas").select("id, equipo_id, numero_documento").eq("id", atletaId).single(),
     sb.from("combines").select(CAMPOS).eq("publicado", true).eq("inscripciones_abiertas", true).gt("fecha", hoy).order("fecha"),
-    sb.from("inscripciones").select("combine_id, folio_atleta, estado_pago, metodo_pago, apartado_hasta").eq("atleta_id", atletaId),
+    sb.from("inscripciones").select("combine_id, folio_atleta, estado_pago, metodo_pago, apartado_hasta, talla_playera").eq("atleta_id", atletaId),
   ]);
   if (!a) return [];
   const abiertos = (cs ?? []).filter((c) => inscripcionAbierta(c as CombineVenta, hoy));
@@ -52,7 +54,9 @@ export async function combinesParaAtleta(atletaId: string): Promise<OpcionCombin
       lleno: !!c.cupo && (ocupados.get(c.id) ?? 0) >= c.cupo,
       estado: ep === "Pagado" ? "pagado" : ep === "Por validar" ? "por_validar" : ep ? "pendiente" : "sin_inscripcion",
       apartado_hasta: ins?.apartado_hasta ?? null,
+      talla: ins?.talla_playera ?? null,
       transferencia: ins?.metodo_pago === "transferencia" ? { concepto: conceptoTransferencia(c.folio, ins.folio_atleta), apartado_hasta: ins.apartado_hasta } : null,
     };
   });
 }
+

@@ -16,6 +16,7 @@ import { FormAvisoCombine } from "./FormAvisoCombine";
 import { destinatariosAviso } from "@/lib/correoAvisoCombine";
 import { fechaCierre } from "@/lib/precioInscripcion";
 import { mpConfigurado } from "@/lib/mercadoPago";
+import { CeldaPlayera, SeccionPlayeras, type InsPlayera } from "./Playeras";
 
 const dinero = (n: number | null | undefined) => n == null ? "—" : new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(Number(n));
 const nombreMetodo: Record<string, string> = { credit_card: "Tarjeta crédito", debit_card: "Tarjeta débito", ticket: "Efectivo (OXXO/tienda)", bank_transfer: "Transferencia SPEI", account_money: "Saldo Mercado Pago" };
@@ -32,7 +33,7 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
   if (!c) notFound();
   if (u.rol === "admin_combine" && c.admin_combine_id !== u.id) notFound();
   const [{ data: ins }, { data: evs }, { data: drs }, { data: pos }] = await Promise.all([
-    sb.from("inscripciones").select(`id, folio_atleta, estado_pago, grupo, confirmacion_enviada_en, precio_aplicado, descuento_sede, metodo_pago, apartado_hasta, comprobante_path, comprobante_en, pagos(estado, metodo, monto, actualizado_en), atletas(nombre_completo, numero_documento, equipo_id, posicion_principal, consentimiento_path, ${SELECT_CONSENTIMIENTO})`).eq("combine_id", id).order("folio_atleta"),
+    sb.from("inscripciones").select(`id, folio_atleta, estado_pago, grupo, confirmacion_enviada_en, precio_aplicado, descuento_sede, metodo_pago, apartado_hasta, comprobante_path, comprobante_en, talla_playera, talla_entregada, pagos(estado, metodo, monto, actualizado_en), atletas(nombre_completo, numero_documento, equipo_id, posicion_principal, consentimiento_path, ${SELECT_CONSENTIMIENTO})`).eq("combine_id", id).order("folio_atleta"),
     sb.from("evaluaciones").select(`id, estado, estado_captura, alertas, puntuacion, estrellas, completa, folio_atleta, atletas(nombre_completo, consentimiento_path, ${SELECT_CONSENTIMIENTO})`).eq("combine_id", id).order("folio_atleta"),
     sb.from("drills_evaluaciones").select("id, folio_atleta, grupo, drills_total, drills_marcados, promedio, estrellas, estado, atletas(nombre_completo)").eq("combine_id", id).order("folio_atleta"),
     sb.from("posiciones").select("codigo").order("orden"),
@@ -44,6 +45,7 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
         sb.from("equipos").select("id, nombre, ligas(nombre)").eq("aprobado", true).order("nombre"),
       ])
     : [{ data: [] }, { data: [] }];
+  const insPlayera: InsPlayera[] = (ins ?? []).map((i) => ({ id: i.id, estado_pago: i.estado_pago, talla_playera: i.talla_playera, talla_entregada: i.talla_entregada, posicion: (i.atletas as unknown as { posicion_principal?: string }).posicion_principal ?? "" }));
   const enLista = new Set((listaSede ?? []).map((l) => l.numero_documento));
   const avisoLista = esGeneral && !c.aviso_enviado_en ? (await destinatariosAviso(id)).lista : [];
   type Pg = { estado: string; metodo: string | null; monto: number | null; actualizado_en: string };
@@ -106,7 +108,7 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
         {(ins ?? []).length > 0 && (
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="text-left text-suave"><tr><th className="py-2">Folio</th><th>Atleta</th><th>Posición</th><th>Consentimiento</th><th>Precio</th><th>Pago</th><th>Confirmación</th></tr></thead>
+              <thead className="text-left text-suave"><tr><th className="py-2">Folio</th><th>Atleta</th><th>Posición</th><th>Consentimiento</th><th>Precio</th><th>Pago</th><th>Playera</th><th>Confirmación</th></tr></thead>
               <tbody>
                 {(ins ?? []).map((i) => {
                   const a = i.atletas as unknown as At;
@@ -132,6 +134,7 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
                           <button className="text-xs text-marca">Guardar</button>
                         </form>
                       </td>
+                      <td><CeldaPlayera i={insPlayera.find((p) => p.id === i.id)!} /></td>
                       <td>
                         {i.estado_pago === "Pagado" ? (
                           <form action={reenviarConfirmacion} className="flex items-center gap-2 text-xs">
@@ -149,6 +152,8 @@ export default async function DetalleCombine({ params, searchParams }: PageProps
           </div>
         )}
       </section>
+
+      <SeccionPlayeras combineId={id} objetivo={c.cupo || 100} ins={insPlayera} />
 
       <section className="tarjeta mb-6 p-5" style={{ borderTop: "3px solid var(--color-marca)" }}>
         <div className="mb-1 flex flex-wrap items-center justify-between gap-2">

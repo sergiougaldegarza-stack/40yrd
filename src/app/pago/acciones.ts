@@ -5,6 +5,7 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 import { auditar } from "@/lib/auditoria";
 import { crearOrden, leerPaseDePago, mpConfigurado } from "@/lib/mercadoPago";
 import { combinesParaAtleta, type OpcionCombine } from "@/lib/inscripcionEnLinea";
+import { esTalla } from "@/lib/playeras";
 import { diasVigenciaPago } from "@/lib/mercadoPagoEstados";
 import { datosTransferencia, HORAS_APARTADO } from "@/lib/transferencia";
 
@@ -29,6 +30,8 @@ async function apartarInscripcion(form: FormData): Promise<{ error: string } | {
   if ("error" in quien) return { error: quien.error! };
   const { atletaId, usuarioId } = quien;
   const combineId = String(form.get("combine_id") ?? "");
+  const talla = String(form.get("talla") ?? "");
+  if (!esTalla(talla)) return { error: "Escoge la talla de tu playera." };
   const sb = supabaseAdmin();
   const opcion = (await combinesParaAtleta(atletaId)).find((c) => c.id === combineId);
   if (!opcion) return { error: "Las inscripciones de ese Combine ya cerraron." };
@@ -39,13 +42,13 @@ async function apartarInscripcion(form: FormData): Promise<{ error: string } | {
   let { data: ins } = await sb.from("inscripciones").select("id, folio_atleta").eq("combine_id", combineId).eq("atleta_id", atletaId).maybeSingle();
   for (let intento = 0; !ins && intento < 4; intento++) {
     const { data: max } = await sb.from("inscripciones").select("folio_atleta").eq("combine_id", combineId).order("folio_atleta", { ascending: false }).limit(1).maybeSingle();
-    const r = await sb.from("inscripciones").insert({ combine_id: combineId, atleta_id: atletaId, folio_atleta: (max?.folio_atleta ?? 0) + 1, estado_pago: "Pendiente", precio_aplicado: opcion.monto, descuento_sede: opcion.descuento }).select("id, folio_atleta").single();
+    const r = await sb.from("inscripciones").insert({ combine_id: combineId, atleta_id: atletaId, folio_atleta: (max?.folio_atleta ?? 0) + 1, estado_pago: "Pendiente", talla_playera: talla, precio_aplicado: opcion.monto, descuento_sede: opcion.descuento }).select("id, folio_atleta").single();
     if (r.data) ins = r.data;
     else if (r.error?.code !== "23505") break; // 23505 = folio tomado al mismo tiempo: reintentar
     else ({ data: ins } = await sb.from("inscripciones").select("id, folio_atleta").eq("combine_id", combineId).eq("atleta_id", atletaId).maybeSingle());
   }
   if (!ins) return { error: "No pudimos apartar tu lugar. Intenta de nuevo." };
-  await sb.from("inscripciones").update({ precio_aplicado: opcion.monto, descuento_sede: opcion.descuento }).eq("id", ins.id).neq("estado_pago", "Pagado");
+  await sb.from("inscripciones").update({ precio_aplicado: opcion.monto, descuento_sede: opcion.descuento, talla_playera: talla }).eq("id", ins.id).neq("estado_pago", "Pagado");
   return { atletaId, usuarioId, opcion, ins };
 }
 
