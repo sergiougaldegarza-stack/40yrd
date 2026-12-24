@@ -503,16 +503,6 @@ export async function guardarPlayera(form: FormData) {
   if (data) revalidatePath(`/admin/combines/${data.combine_id}`);
 }
 
-/** Playeras compradas para este Combine, por talla. */
-export async function guardarPlayerasCompradas(form: FormData) {
-  const u = await requiereRol("admin_general");
-  const id = String(form.get("combine_id"));
-  const compradas = Object.fromEntries(TALLAS.map((t) => [t, Math.max(0, Math.floor(Number(form.get(`compradas_${t}`) ?? 0)) || 0)]));
-  await supabaseAdmin().from("combines").update({ playeras_compradas: compradas }).eq("id", id);
-  await auditar({ usuario_id: u.id, accion: "playeras_compradas", tabla: "combines", registro_id: id, despues: compradas });
-  revalidatePath(`/admin/combines/${id}`);
-}
-
 /** Guía de medidas del proveedor actual; aplica a todos los Combines. */
 export async function guardarGuiaPlayeras(form: FormData) {
   const u = await requiereRol("admin_general");

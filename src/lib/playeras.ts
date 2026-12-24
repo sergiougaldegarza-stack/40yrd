@@ -68,3 +68,26 @@ export function proyectar(real: Cuadro, objetivo: number): { faltan: Cuadro; bas
 
 export type GuiaPlayeras = { proveedor: string | null; medidas: Partial<Record<Talla, { pecho?: string; largo?: string }>> };
 export const guiaLlena = (g: GuiaPlayeras | null) => !!g && TALLAS.some((t) => g.medidas[t]?.pecho || g.medidas[t]?.largo);
+
+export type InsPlayera = { id: string; estado_pago: string; talla_playera: string | null; talla_entregada: string | null; posicion: string };
+
+export const totalFila = (c: Cuadro, g: (typeof GRUPOS)[number]) => TALLAS.reduce((s, t) => s + c[g][t], 0);
+export const totalCol = (c: Cuadro, t: Talla) => GRUPOS.reduce((s, g) => s + c[g][t], 0);
+
+export function contarPlayeras(ins: InsPlayera[], campo: "talla_playera" | "talla_entregada") {
+  const c = cuadroVacio();
+  for (const i of ins) {
+    const g = grupoPlayera(i.posicion), t = i[campo] as Talla | null;
+    if (g && t && TALLAS.includes(t)) c[g][t]++;
+  }
+  return c;
+}
+
+/** Cuadro de tallas por posición, compras, entregas, stock y guía de medidas. */
+/** Cuadro proyectado: cuentan con su talla real los inscritos que ya pagaron o mandaron comprobante. */
+export function cuadroPlayeras(ins: InsPlayera[], objetivo: number) {
+  const real = contarPlayeras(ins.filter((i) => ["Pagado", "Por validar"].includes(i.estado_pago)), "talla_playera");
+  const nReal = GRUPOS.reduce((s, g) => s + totalFila(real, g), 0);
+  return { real, nReal, ...proyectar(real, objetivo) };
+}
+

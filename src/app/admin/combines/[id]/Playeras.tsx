@@ -1,43 +1,32 @@
-import { guardarGuiaPlayeras, guardarPlayera, guardarPlayerasCompradas } from "../../acciones";
-import { GRUPOS, TALLAS, cuadroVacio, grupoPlayera, proyectar, type Cuadro, type GuiaPlayeras, type Talla } from "@/lib/playeras";
+import { guardarGuiaPlayeras, guardarPlayera } from "../../acciones";
+import { GRUPOS, TALLAS, contarPlayeras, cuadroPlayeras, totalCol, totalFila, type GuiaPlayeras, type InsPlayera } from "@/lib/playeras";
+export type { InsPlayera };
 
-export type InsPlayera = { id: string; estado_pago: string; talla_playera: string | null; talla_entregada: string | null; posicion: string };
-
-const totalFila = (c: Cuadro, g: (typeof GRUPOS)[number]) => TALLAS.reduce((s, t) => s + c[g][t], 0);
-const totalCol = (c: Cuadro, t: Talla) => GRUPOS.reduce((s, g) => s + c[g][t], 0);
-
-function contar(ins: InsPlayera[], campo: "talla_playera" | "talla_entregada") {
-  const c = cuadroVacio();
-  for (const i of ins) {
-    const g = grupoPlayera(i.posicion), t = i[campo] as Talla | null;
-    if (g && t && TALLAS.includes(t)) c[g][t]++;
-  }
-  return c;
+/** Columnas del mismo ancho (Checo: "revisa la alineación"). */
+function Columnas() {
+  return <colgroup><col className="w-[16%]" />{TALLAS.map((t) => <col key={t} className="w-[14%]" />)}<col className="w-[14%]" /></colgroup>;
 }
 
-/** Cuadro de tallas por posición, compras, entregas, stock y guía de medidas. */
-export function SeccionPlayeras({ combineId, objetivo, ins, compradas, stockAnterior, guia, esGeneral }: {
-  combineId: string; objetivo: number; ins: InsPlayera[]; compradas: Partial<Record<Talla, number>>;
-  stockAnterior: Record<Talla, number>; guia: GuiaPlayeras | null; esGeneral: boolean;
+export function SeccionPlayeras({ combineId, objetivo, ins, guia, esGeneral }: {
+  combineId: string; objetivo: number; ins: InsPlayera[]; guia: GuiaPlayeras | null; esGeneral: boolean;
 }) {
-  // Cuentan con su talla real los inscritos que ya pagaron o mandaron comprobante.
-  const reales = ins.filter((i) => ["Pagado", "Por validar"].includes(i.estado_pago));
-  const real = contar(reales, "talla_playera");
-  const nReal = GRUPOS.reduce((s, g) => s + totalFila(real, g), 0);
-  const { total, base } = proyectar(real, objetivo);
-  const entregadas = contar(ins, "talla_entregada");
+  const { real, nReal, total, base } = cuadroPlayeras(ins, objetivo);
+  const entregadas = contarPlayeras(ins, "talla_entregada");
   const nEntregadas = GRUPOS.reduce((s, g) => s + totalFila(entregadas, g), 0);
   return (
     <section className="tarjeta mb-6 p-5">
-      <h2 className="titulo mb-1 text-sm">👕 Playeras · tallas</h2>
+      <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="titulo text-sm">👕 Playeras · tallas</h2>
+        <a href={`/admin/combines/${combineId}/playeras`} className="btn btn-sec min-h-8 px-3 py-1 text-xs">⬇ Descargar cuadro (Excel)</a>
+      </div>
       <p className="mb-3 text-xs text-suave">
         Proyección a <b>{objetivo}</b> atletas. <b>{nReal}</b> inscritos ya cuentan con su talla real (pagados o con comprobante); el resto se reparte
         {base === "real" ? " con la distribución real de los inscritos." : " con el estimado inicial por posición (cálculo, no datos reales) hasta tener 20 inscritos con talla."}
         {" "}En cada celda: total proyectado y, abajo, cuántos son reales.
       </p>
       <div className="overflow-x-auto">
-        <table className="num w-full text-sm">
-          <thead className="text-suave"><tr><th className="py-1 text-left">Posición</th>{TALLAS.map((t) => <th key={t}>{t}</th>)}<th>Total</th></tr></thead>
+        <table className="num w-full min-w-[22rem] table-fixed text-sm"><Columnas />
+          <thead className="text-suave"><tr><th className="py-1 text-left">Posición</th>{TALLAS.map((t) => <th key={t} className="text-center">{t}</th>)}<th className="text-center">Total</th></tr></thead>
           <tbody>
             {GRUPOS.map((g) => (
               <tr key={g} className="border-t border-borde text-center">
@@ -53,34 +42,15 @@ export function SeccionPlayeras({ combineId, objetivo, ins, compradas, stockAnte
         </table>
       </div>
 
-      <h3 className="titulo mb-2 mt-6 text-xs">Compra, entrega y stock</h3>
-      <form action={guardarPlayerasCompradas}>
-        <input type="hidden" name="combine_id" value={combineId} />
-        <div className="overflow-x-auto">
-          <table className="num w-full text-sm">
-            <thead className="text-suave"><tr><th className="py-1 text-left"></th>{TALLAS.map((t) => <th key={t}>{t}</th>)}<th>Total</th></tr></thead>
-            <tbody className="text-center">
-              <tr className="border-t border-borde"><td className="py-1 text-left text-suave">Stock de Combines anteriores</td>{TALLAS.map((t) => <td key={t}>{stockAnterior[t]}</td>)}<td>{TALLAS.reduce((s, t) => s + stockAnterior[t], 0)}</td></tr>
-              <tr className="border-t border-borde"><td className="py-1 text-left">Compradas para este Combine</td>
-                {TALLAS.map((t) => <td key={t}>{esGeneral ? <input name={`compradas_${t}`} type="number" min={0} defaultValue={compradas[t] ?? 0} className="campo min-h-8 w-16 py-0 text-center" /> : (compradas[t] ?? 0)}</td>)}
-                <td>{TALLAS.reduce((s, t) => s + (compradas[t] ?? 0), 0)}</td></tr>
-              <tr className="border-t border-borde"><td className="py-1 text-left">Entregadas</td>{TALLAS.map((t) => <td key={t}>{totalCol(entregadas, t)}</td>)}<td>{nEntregadas}</td></tr>
-              <tr className="border-t border-borde font-bold"><td className="py-1 text-left">Sobran (stock para el siguiente)</td>{TALLAS.map((t) => <td key={t}>{stockAnterior[t] + (compradas[t] ?? 0) - totalCol(entregadas, t)}</td>)}<td>{TALLAS.reduce((s, t) => s + stockAnterior[t] + (compradas[t] ?? 0) - totalCol(entregadas, t), 0)}</td></tr>
-            </tbody>
-          </table>
-        </div>
-        {esGeneral && <button className="btn btn-sec mt-2 text-xs">Guardar compradas</button>}
-      </form>
-
       {nEntregadas > 0 && (
         <>
           <h3 className="titulo mb-2 mt-6 text-xs">Histórico · entregadas por posición</h3>
-          <table className="num w-full text-sm">
-            <thead className="text-suave"><tr><th className="py-1 text-left">Posición</th>{TALLAS.map((t) => <th key={t}>{t}</th>)}<th>Total</th></tr></thead>
+          <div className="overflow-x-auto"><table className="num w-full min-w-[22rem] table-fixed text-sm"><Columnas />
+            <thead className="text-suave"><tr><th className="py-1 text-left">Posición</th>{TALLAS.map((t) => <th key={t} className="text-center">{t}</th>)}<th className="text-center">Total</th></tr></thead>
             <tbody className="text-center">{GRUPOS.filter((g) => totalFila(entregadas, g) > 0).map((g) => (
               <tr key={g} className="border-t border-borde"><td className="py-1 text-left font-bold">{g}</td>{TALLAS.map((t) => <td key={t}>{entregadas[g][t] || "–"}</td>)}<td>{totalFila(entregadas, g)}</td></tr>
             ))}</tbody>
-          </table>
+          </table></div>
         </>
       )}
 
