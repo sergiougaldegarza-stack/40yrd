@@ -14,6 +14,7 @@ import { enviarConfirmacionInscripcion } from "@/lib/correoConfirmacion";
 import { enviarResultadosOficiales } from "@/lib/correoResultados";
 import { CLAVE_VALIDA, claveDebil, normalizarClave } from "@/lib/fieldRecord";
 import { hoyMx } from "@/lib/fechaMx";
+import { TALLAS, esTalla } from "@/lib/playeras";
 import { generarGrupos, type ConfigGrupos } from "@/lib/fieldGrupos";
 import { enviarListaGrupos } from "@/lib/correoGrupos";
 import { enviarAvisoCombine, enviarPruebaAviso } from "@/lib/correoAvisoCombine";
@@ -481,4 +482,43 @@ export async function enviarAvisoATodos(_: EstadoAccion, form: FormData): Promis
   await auditar({ usuario_id: u.id, accion: "enviar_aviso_combine", tabla: "combines", registro_id: combineId, despues: r });
   revalidatePath(`/admin/combines/${combineId}`);
   return { ok: `Aviso enviado: ${r.repite} atletas que ya vivieron un Combine y ${r.primero} Pre-registros.` };
+}
+
+// ============================================================ Playeras (Checo 2026-12-24)
+
+/** Talla que pidió y talla que realmente se llevó el día del Combine. */
+export async function guardarPlayera(form: FormData) {
+  const u = await requiereRol("admin_general", "admin_combine");
+  const id = String(form.get("inscripcion_id"));
+  const pedida = String(form.get("talla_playera") ?? "");
+  const entregada = String(form.get("talla_entregada") ?? "");
+  const cambios = {
+    talla_playera: esTalla(pedida) ? pedida : null,
+    talla_entregada: esTalla(entregada) ? entregada : null,
+    playera_entregada_en: esTalla(entregada) ? new Date().toISOString() : null,
+  };
+  const sb = supabaseAdmin();
+  const { data } = await sb.from("inscripciones").update(cambios).eq("id", id).select("combine_id").single();
+  await auditar({ usuario_id: u.id, accion: "playera", tabla: "inscripciones", registro_id: id, despues: cambios });
+  if (data) revalidatePath(`/admin/combines/${data.combine_id}`);
+}
+
+/** Playeras compradas para este Combine, por talla. */
+export async function guardarPlayerasCompradas(form: FormData) {
+  const u = await requiereRol("admin_general");
+  const id = String(form.get("combine_id"));
+  const compradas = Object.fromEntries(TALLAS.map((t) => [t, Math.max(0, Math.floor(Number(form.get(`compradas_${t}`) ?? 0)) || 0)]));
+  await supabaseAdmin().from("combines").update({ playeras_compradas: compradas }).eq("id", id);
+  await auditar({ usuario_id: u.id, accion: "playeras_compradas", tabla: "combines", registro_id: id, despues: compradas });
+  revalidatePath(`/admin/combines/${id}`);
+}
+
+/** Guía de medidas del proveedor actual; aplica a todos los Combines. */
+export async function guardarGuiaPlayeras(form: FormData) {
+  const u = await requiereRol("admin_general");
+  const texto = (k: string) => String(form.get(k) ?? "").trim().slice(0, 40);
+  const medidas = Object.fromEntries(TALLAS.map((t) => [t, { pecho: texto(`pecho_${t}`), largo: texto(`largo_${t}`) }]));
+  await supabaseAdmin().from("guia_playeras").upsert({ id: 1, proveedor: texto("proveedor") || null, medidas, actualizado_en: new Date().toISOString(), actualizado_por: u.id });
+  await auditar({ usuario_id: u.id, accion: "guia_playeras", tabla: "guia_playeras", registro_id: "1", despues: medidas });
+  revalidatePath(`/admin/combines/${String(form.get("combine_id"))}`);
 }

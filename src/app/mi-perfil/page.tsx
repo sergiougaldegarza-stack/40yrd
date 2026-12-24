@@ -5,7 +5,7 @@ import { Aviso, Avatar, Encabezado, Estrellas } from "@/components/ui";
 import { fecha } from "@/lib/formato";
 import { FormDeportivo, FormFoto, FormHighlights } from "./Formularios";
 import { InscribirCombine } from "@/components/InscribirCombine";
-import { combinesParaAtleta } from "@/lib/inscripcionEnLinea";
+import { combinesParaAtleta, guiaPlayeras } from "@/lib/inscripcionEnLinea";
 import { transferenciaConfigurada } from "@/lib/transferencia";
 import { mpConfigurado } from "@/lib/mercadoPago";
 
@@ -26,6 +26,7 @@ export default async function MiPerfil({ searchParams }: PageProps<"/mi-perfil">
   ]);
   const mp = mpConfigurado(), transf = transferenciaConfigurada();
   const abiertos = mp || transf ? await combinesParaAtleta(a.id) : [];
+  const guia = abiertos.length ? await guiaPlayeras() : null;
   type Ev = { id: string; estado: string; puntuacion: number; estrellas: number; completa: boolean; combines: { nombre: string; fecha: string } };
   const publicadas = ((a.evaluaciones ?? []) as Ev[]).filter((e) => e.estado === "publicada");
   const yaTuvoCombine = (a.evaluaciones ?? []).length > 0;
@@ -52,7 +53,7 @@ export default async function MiPerfil({ searchParams }: PageProps<"/mi-perfil">
           ))}
         </section>
       </div>
-      {(mp || transf) && <div className="mt-4"><InscribirCombine combines={abiertos} mp={mp} transf={transf} /></div>}
+      {(mp || transf) && <div className="mt-4"><InscribirCombine combines={abiertos} guia={guia} mp={mp} transf={transf} /></div>}
       <div className="mt-4"><FormHighlights url={a.highlights_url ?? null} /></div>
       <section className="mt-6">
         <h2 className="titulo mb-3 text-lg">Mis datos</h2>
