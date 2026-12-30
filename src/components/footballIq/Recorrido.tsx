@@ -7,8 +7,12 @@ import { ACREDITA, POR_INTENTO, armarIntento, barajar, type Leccion, type Nivel,
 import type { Blanco } from "@/lib/footballIq/dibujosInfantil";
 
 /** Avance guardado en este dispositivo (muestra). Para guardarlo por atleta hace falta una tabla en la base. */
-type Avance = { hechas: string[]; acreditados: string[]; mejor: Record<string, number>; usadas: Record<string, string[]> };
-const VACIO: Avance = { hechas: [], acreditados: [], mejor: {}, usadas: {} };
+type Avance = { hechas: string[]; acreditados: string[]; mejor: Record<string, number>; usadas: Record<string, string[]>; puntos: Record<string, number> };
+const VACIO: Avance = { hechas: [], acreditados: [], mejor: {}, usadas: {}, puntos: {} };
+/** Score aprobado: cada nivel vale sus puntos (20/30/35/15); 80 % aciertos y 20 % rapidez; cuenta el mejor intento. */
+const puntosIntento = (n: NombreNivel, aciertos: number, rapidez: number) => info(n).puntos * (0.8 * aciertos + 0.2 * rapidez);
+const scoreTotal = (a: Avance) => Object.values(a.puntos).reduce((x, y) => x + y, 0);
+const fmt = (x: number) => (Math.round(x * 10) / 10).toLocaleString("es-MX");
 function leer(clave: string): Avance {
   try { return { ...VACIO, ...JSON.parse(localStorage.getItem(clave) ?? "{}") }; } catch { return VACIO; }
 }
@@ -131,17 +135,18 @@ function VerLeccion({ l, color, glosario, salir, terminar }: { l: Leccion; color
 }
 
 /** Evaluación del nivel: 15 preguntas con dibujo, barra de tiempo y nadie reprueba. */
-function Evaluacion({ nv, usadas, salir, alTerminar, irALeccion }: { nv: Nivel; usadas: string[]; salir: () => void; alTerminar: (ok: number, total: number, ids: string[]) => void; irALeccion: (id: string) => void }) {
+function Evaluacion({ nv, usadas, score, salir, alTerminar, irALeccion }: { nv: Nivel; usadas: string[]; score: number; salir: () => void; alTerminar: (ok: number, total: number, ids: string[], rapidez: number) => void; irALeccion: (id: string) => void }) {
   const nf = info(nv.nivel);
   const [preguntas] = useState(() => armarIntento(nv, usadas));
   const [k, setK] = useState(0);
   const [elegida, setElegida] = useState<number | null>(null);
   const [fallas, setFallas] = useState<string[]>([]);
   const [resta, setResta] = useState(1);
+  const [rapidez, setRapidez] = useState<number[]>([]); // tiempo que sobró en cada acierto (0 a 1)
   const avisado = useRef(false);
   const p = preguntas[k];
   const fin = k >= preguntas.length;
-  const responderEval = (i: number) => { setElegida(i); if (i !== p.correcta) setFallas((f) => [...f, p.leccion!]); };
+  const responderEval = (i: number) => { setElegida(i); if (i !== p.correcta) setFallas((f) => [...f, p.leccion!]); else setRapidez((r) => [...r, resta]); };
   const toque = useToque(p, elegida, responderEval);
 
   useEffect(() => {
@@ -160,8 +165,8 @@ function Evaluacion({ nv, usadas, salir, alTerminar, irALeccion }: { nv: Nivel; 
   }, [p, elegida, nf.segundos]);
 
   useEffect(() => {
-    if (fin && !avisado.current) { avisado.current = true; alTerminar(preguntas.length - fallas.length, preguntas.length, preguntas.map((x) => x.id!)); }
-  }, [fin, fallas.length, preguntas, alTerminar]);
+    if (fin && !avisado.current) { avisado.current = true; alTerminar(preguntas.length - fallas.length, preguntas.length, preguntas.map((x) => x.id!), rapidez.reduce((a, b) => a + b, 0) / preguntas.length); }
+  }, [fin, fallas.length, preguntas, alTerminar, rapidez]);
 
   if (fin) {
     const ok = preguntas.length - fallas.length;
@@ -174,6 +179,12 @@ function Evaluacion({ nv, usadas, salir, alTerminar, irALeccion }: { nv: Nivel; 
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {acredito && <img src={nf.escudo} alt={`Escudo ${nf.nombre}`} className="h-24 w-24" />}
         <p className="num text-4xl font-black">{ok} de {preguntas.length}</p>
+        <p className="text-xs text-suave">Resultado de esta evaluación: {Math.round((ok / preguntas.length) * 100)} %</p>
+        <div className="w-full rounded-xl bg-black/30 py-3">
+          <p className="text-xs font-bold uppercase tracking-wide text-suave">Tu Score Football IQ</p>
+          <p className="num text-6xl font-black leading-none" style={{ color: nf.color }}>{fmt(score)}<span className="text-xl text-suave"> / 100</span></p>
+          <p className="mt-1 text-xs text-suave">Este intento: {fmt(puntosIntento(nv.nivel, ok / preguntas.length, rapidez.reduce((a, b) => a + b, 0) / preguntas.length))} de {nf.puntos} puntos de {nf.nombre}. Cuenta tu mejor intento.</p>
+        </div>
         {acredito ? (
           <>
             <p className="text-xl font-black" style={{ color: nf.color }}>¡Acreditaste {nf.nombre}!</p>
@@ -229,8 +240,9 @@ export function Recorrido({ pos, niveles }: { pos: string; niveles: Nivel[] }) {
   const nf = info(ver);
   const todasL = nv ? lecciones(nv) : [];
   const glosario = useMemo(() => Object.assign({}, ...niveles.flatMap((n) => lecciones(n).map((l) => l.terminos))), [niveles]);
-  const alTerminar = useCallback((ok: number, total: number, ids: string[]) => guardar((a) => ({
+  const alTerminar = useCallback((ok: number, total: number, ids: string[], rapidez: number) => guardar((a) => ({
     ...a, mejor: { ...a.mejor, [ver]: Math.max(a.mejor[ver] ?? 0, ok / total) },
+    puntos: { ...a.puntos, [ver]: Math.max(a.puntos?.[ver] ?? 0, puntosIntento(ver, ok / total, rapidez)) },
     usadas: { ...a.usadas, [ver]: ids },
     acreditados: ok >= Math.ceil(ACREDITA * total) && !a.acreditados.includes(ver) ? [...a.acreditados, ver] : a.acreditados,
   })), [guardar, ver]);
@@ -243,7 +255,7 @@ export function Recorrido({ pos, niveles }: { pos: string; niveles: Nivel[] }) {
       terminar={() => { guardar((a) => ({ ...a, hechas: a.hechas.includes(l.id) ? a.hechas : [...a.hechas, l.id] })); setModo({ t: "mapa" }); subir(); }} />;
   }
   if (nv && modo.t === "eval") {
-    return <Evaluacion key={intento} nv={nv} usadas={av.usadas[ver] ?? []} salir={() => { setModo({ t: "mapa" }); setIntento((x) => x + 1); subir(); }}
+    return <Evaluacion key={intento} nv={nv} usadas={av.usadas[ver] ?? []} score={scoreTotal(av)} salir={() => { setModo({ t: "mapa" }); setIntento((x) => x + 1); subir(); }}
       alTerminar={alTerminar} irALeccion={(id) => { setIntento((x) => x + 1); setModo({ t: "leccion", id }); }} />;
   }
 
@@ -253,6 +265,22 @@ export function Recorrido({ pos, niveles }: { pos: string; niveles: Nivel[] }) {
   const listas = nv ? todasL.filter(conContenido).every((l) => av.hechas.includes(l.id)) : false;
   return (
     <div className="flex flex-col gap-4">
+      {(() => {
+        const ultimo = [...NIVELES].reverse().find((n) => av.acreditados.includes(n.nombre));
+        const total = scoreTotal(av);
+        const color = ultimo?.color ?? NIVELES[0].color;
+        return (
+          <div className="flex items-center gap-4 rounded-2xl border-2 p-3" style={{ borderColor: color, background: `${color}10` }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={(ultimo ?? NIVELES[0]).escudo.replace("_chico", "")} alt={ultimo ? `Escudo Football IQ ${ultimo.nombre}` : "Escudo Football IQ"} className={`h-28 w-auto shrink-0 ${ultimo ? "" : "opacity-40 grayscale"}`} />
+            <div className="min-w-0">
+              <p className="text-xs font-bold uppercase tracking-wide text-suave">Score Football IQ</p>
+              <p className="num text-6xl font-black leading-none" style={{ color }}>{fmt(total)}<span className="text-lg text-suave"> / 100</span></p>
+              <p className="mt-1 text-xs text-suave">{ultimo ? `Nivel acreditado: ${ultimo.nombre} · mejor evaluación ${Math.round((av.mejor[ultimo.nombre] ?? 0) * 100)} %` : "Acredita Infantil para ganar tus primeros puntos."}</p>
+            </div>
+          </div>
+        );
+      })()}
       <div>
         <p className="mb-1.5 text-xs text-suave">Tu camino a la zona de anotación</p>
         <div className="flex overflow-hidden rounded-xl border border-borde">
@@ -330,7 +358,7 @@ export function Recorrido({ pos, niveles }: { pos: string; niveles: Nivel[] }) {
         <div className="flex flex-wrap gap-x-4 gap-y-1 rounded-lg border border-dashed border-borde p-2 text-xs text-suave">
           <span className="w-full">Solo en la vista previa:</span>
           <button type="button" className="underline" onClick={() => guardar((a) => ({ ...a, hechas: [...new Set([...a.hechas, ...lecciones(niveles[0]).map((l) => l.id)])] }))}>Marcar lecciones de Infantil como vistas</button>
-          <button type="button" className="underline" onClick={() => { guardar((a) => ({ ...a, hechas: [...new Set([...a.hechas, ...lecciones(niveles[0]).map((l) => l.id)])], acreditados: [...new Set([...a.acreditados, "Infantil"])] })); setVer("Juvenil"); setAbiertaEtapa(null); }}>Ver cómo se abre Juvenil</button>
+          <button type="button" className="underline" onClick={() => { guardar((a) => ({ ...a, hechas: [...new Set([...a.hechas, ...lecciones(niveles[0]).map((l) => l.id)])], acreditados: [...new Set([...a.acreditados, "Infantil"])], mejor: { ...a.mejor, Infantil: a.mejor.Infantil ?? 0.87 }, puntos: { ...a.puntos, Infantil: a.puntos?.Infantil ?? puntosIntento("Infantil", 0.87, 0.6) } })); setVer("Juvenil"); setAbiertaEtapa(null); }}>Ver cómo se abre Juvenil</button>
           <button type="button" className="underline" onClick={() => { guardar(() => VACIO); setVer("Infantil"); setAbiertaEtapa(null); }}>Empezar de cero</button>
         </div>
       )}
