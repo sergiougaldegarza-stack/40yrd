@@ -1,0 +1,597 @@
+{
+ "banco": [
+  {
+   "id": "JUV-01",
+   "leccion": "J1",
+   "tema": "Situación",
+   "pregunta": "En tercer down, ¿qué ruta te da el primer down si la atrapan ahí?",
+   "opciones": [
+    "Curl",
+    "Hitch",
+    "Flat"
+   ],
+   "porque": "Faltan 9 yardas y el curl se detiene a unas 12.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-02",
+   "leccion": "J1",
+   "tema": "Situación",
+   "pregunta": "¿Cabe otro primer down antes de anotar?",
+   "opciones": [
+    "No, hay que anotar",
+    "Sí, faltan más de 10 yardas"
+   ],
+   "porque": "Faltan 7 yardas y el primer down pide 10: es gol por avanzar.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-03",
+   "leccion": "J1",
+   "tema": "Situación",
+   "pregunta": "¿Qué pasa si te taclean ahí?",
+   "opciones": [
+    "El rival gana 2 puntos",
+    "Repites el down",
+    "Es touchdown"
+   ],
+   "porque": "Te taclearon en tu propia zona de anotación.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-04",
+   "leccion": "J2",
+   "tema": "Formaciones y frentes",
+   "pregunta": "¿Qué formación es?",
+   "opciones": [
+    "Pro Set",
+    "Single-back",
+    "I"
+   ],
+   "porque": "Hay dos corredores, uno a cada lado. En la I estarían en fila.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-05",
+   "leccion": "J2",
+   "tema": "Formaciones y frentes",
+   "pregunta": "¿Qué formación es?",
+   "opciones": [
+    "Single-back",
+    "Pro Set",
+    "Shotgun"
+   ],
+   "porque": "Hay un solo corredor y el quarterback está pegado al centro.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-06",
+   "leccion": "J3",
+   "tema": "Formaciones y frentes",
+   "pregunta": "¿Cuántos receptores hay de cada lado?",
+   "opciones": [
+    "Dos y dos",
+    "Tres y uno",
+    "Uno y dos"
+   ],
+   "porque": "Por eso se llama 2x2.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-07",
+   "leccion": "J4",
+   "tema": "Formaciones y frentes",
+   "pregunta": "¿Qué frente es?",
+   "opciones": [
+    "4-3",
+    "3-4",
+    "4-4"
+   ],
+   "porque": "Hay cuatro en la línea y tres apoyadores.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-08",
+   "leccion": "J4",
+   "tema": "Formaciones y frentes",
+   "pregunta": "Toca el que tiene más apoyadores.",
+   "opciones": [
+    "3-4",
+    "4-3"
+   ],
+   "porque": "El 3-4 tiene cuatro apoyadores; el 4-3 tiene tres.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-09",
+   "leccion": "J4",
+   "tema": "Formaciones y frentes",
+   "pregunta": "¿Qué conviene más?",
+   "opciones": [
+    "Carrera",
+    "Pase"
+   ],
+   "porque": "Hay 5 bloqueadores para 5 en la caja. Todos tienen a quién bloquear.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-10",
+   "leccion": "J5",
+   "tema": "Rutas",
+   "pregunta": "¿Qué ruta es?",
+   "opciones": [
+    "Curl",
+    "Hitch",
+    "Dig"
+   ],
+   "porque": "Se detiene y voltea a 12 yardas. El hitch lo hace a 5.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-11",
+   "leccion": "J5",
+   "tema": "Rutas",
+   "pregunta": "¿Qué ruta es?",
+   "opciones": [
+    "Dig",
+    "Curl",
+    "Slant"
+   ],
+   "porque": "Sube 12 yardas y corta derecho al centro. La slant es corta y en diagonal.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-12",
+   "leccion": "J6",
+   "tema": "Rutas",
+   "pregunta": "¿Qué ruta es?",
+   "opciones": [
+    "Corner",
+    "Post",
+    "Out corto"
+   ],
+   "porque": "Corta en diagonal hacia la esquina.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-13",
+   "leccion": "J6",
+   "tema": "Rutas",
+   "pregunta": "Toca la post.",
+   "opciones": [
+    "La que corta hacia el centro",
+    "La recta",
+    "La que corta hacia la esquina"
+   ],
+   "porque": "La post va en diagonal hacia los postes, en el centro.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-14",
+   "leccion": "J5",
+   "tema": "Rutas",
+   "pregunta": "Toca la ruta que se detiene y voltea.",
+   "opciones": [
+    "Hitch",
+    "Dig",
+    "Post",
+    "Go"
+   ],
+   "porque": "Es la única que termina mirando al quarterback.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-15",
+   "leccion": "J6",
+   "tema": "Rutas",
+   "pregunta": "Las dos van al centro. Toca la que termina más profunda.",
+   "opciones": [
+    "Post",
+    "Dig"
+   ],
+   "porque": "La post sigue subiendo en diagonal; la dig corta derecho.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-16",
+   "leccion": "J7",
+   "tema": "Carreras",
+   "pregunta": "¿Qué carrera es?",
+   "opciones": [
+    "Outside zone",
+    "Inside zone",
+    "Counter"
+   ],
+   "porque": "Toda la línea da el mismo paso y el corredor va por fuera.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-17",
+   "leccion": "J7",
+   "tema": "Carreras",
+   "pregunta": "Toca la carrera de zone.",
+   "opciones": [
+    "Todos dan el mismo paso",
+    "Uno cruza por detrás"
+   ],
+   "porque": "En las carreras de zone nadie jala.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-18",
+   "leccion": "J8",
+   "tema": "Carreras",
+   "pregunta": "¿Qué carrera es?",
+   "opciones": [
+    "Power",
+    "Counter",
+    "Outside zone"
+   ],
+   "porque": "Jala un solo guardia, desde el otro lado.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-19",
+   "leccion": "J8",
+   "tema": "Carreras",
+   "pregunta": "¿Hacia qué lado va la carrera?",
+   "opciones": [
+    "Izquierda",
+    "Derecha"
+   ],
+   "porque": "Los que jalan van delante del corredor y cruzaron a la izquierda.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-20",
+   "leccion": "J8",
+   "tema": "Carreras",
+   "pregunta": "¿Para qué da ese primer paso a la derecha?",
+   "opciones": [
+    "Para engañar a la defensa",
+    "Para bloquear",
+    "Para atrapar un pase"
+   ],
+   "porque": "Hace creer que va a un lado y regresa al otro.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-21",
+   "leccion": "J8",
+   "tema": "Carreras",
+   "pregunta": "Toca la counter.",
+   "opciones": [
+    "Jalan dos",
+    "Jala uno",
+    "Nadie jala"
+   ],
+   "porque": "En counter jalan dos bloqueadores.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-22",
+   "leccion": "J9",
+   "tema": "Coberturas",
+   "pregunta": "¿Cuántos safeties profundos hay?",
+   "opciones": [
+    "Dos",
+    "Uno",
+    "Ninguno"
+   ],
+   "porque": "Hay uno de cada lado, detrás de todos.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-23",
+   "leccion": "J9",
+   "tema": "Coberturas",
+   "pregunta": "Toca al safety profundo.",
+   "opciones": [
+    "El que está detrás de todos",
+    "El que está cerca de los apoyadores"
+   ],
+   "porque": "El otro bajó cerca de los apoyadores.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-24",
+   "leccion": "J10",
+   "tema": "Coberturas",
+   "pregunta": "¿Qué cobertura es?",
+   "opciones": [
+    "Cover 1",
+    "Cover 2",
+    "Cover 3"
+   ],
+   "porque": "Uno cuida el fondo y los demás siguen a su jugador.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-25",
+   "leccion": "J10",
+   "tema": "Coberturas",
+   "pregunta": "¿A quién le lanzas? Tócalo.",
+   "opciones": [
+    "Derecho",
+    "Izquierdo"
+   ],
+   "porque": "Rebasó a su defensivo y el safety está lejos.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-26",
+   "leccion": "J11",
+   "tema": "Coberturas",
+   "pregunta": "¿Qué cobertura es?",
+   "opciones": [
+    "Cover 3",
+    "Cover 1",
+    "Cover 2"
+   ],
+   "porque": "Los esquineros se fueron al fondo sin seguir a nadie. Con el safety son tres.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-27",
+   "leccion": "J11",
+   "tema": "Coberturas",
+   "pregunta": "Toca a uno de los que cuidan el fondo.",
+   "opciones": [
+    "Uno de los tres del fondo",
+    "Un apoyador",
+    "Uno de la línea defensiva"
+   ],
+   "porque": "En Cover 3 cuidan el fondo el safety y los dos esquineros.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-28",
+   "leccion": "J12",
+   "tema": "Coberturas",
+   "pregunta": "¿Qué cobertura es?",
+   "opciones": [
+    "Cover 2",
+    "Cover 3",
+    "Cover 1"
+   ],
+   "porque": "Dos cuidan el fondo y los esquineros se quedan en lo corto.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-29",
+   "leccion": "J12",
+   "tema": "Coberturas",
+   "pregunta": "¿Dónde hay más espacio? Toca el punto.",
+   "opciones": [
+    "Detrás del esquinero",
+    "Donde está el esquinero"
+   ],
+   "porque": "Queda un hueco detrás del esquinero y antes del safety.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-30",
+   "leccion": "J13",
+   "tema": "Coberturas",
+   "pregunta": "¿A qué ruta lanzas? Tócala.",
+   "opciones": [
+    "La corta",
+    "La profunda"
+   ],
+   "porque": "Se fue con la profunda y dejó sola la corta.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-31",
+   "leccion": "J14",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿Qué jugada es?",
+   "opciones": [
+    "Slant-flat",
+    "Smash",
+    "Curl-flat"
+   ],
+   "porque": "El de afuera corta en diagonal al centro y el de adentro sale a la orilla.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-32",
+   "leccion": "J14",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿A quién miras para decidir? Tócalo.",
+   "opciones": [
+    "Apoyador de ese lado",
+    "Safety",
+    "Defensivo del otro lado"
+   ],
+   "porque": "Está entre la slant y la flat, y solo puede cubrir una.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-33",
+   "leccion": "J14",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿A qué ruta lanzas? Tócala.",
+   "opciones": [
+    "Slant",
+    "Flat"
+   ],
+   "porque": "Se fue a la orilla y dejó sola la slant.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-34",
+   "leccion": "J15",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿A qué ruta lanzas? Tócala.",
+   "opciones": [
+    "Curl",
+    "Flat"
+   ],
+   "porque": "Salió con la flat y el curl quedó solo.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-35",
+   "leccion": "J15",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿A qué ruta lanzas? Tócala.",
+   "opciones": [
+    "Flat",
+    "Curl"
+   ],
+   "porque": "Se puso delante del curl y dejó sola la flat.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-36",
+   "leccion": "J16",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿A quién le lanzas? Tócalo.",
+   "opciones": [
+    "Corredor",
+    "Receptor de adentro"
+   ],
+   "porque": "El apoyador se quedó con el receptor de adentro.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-37",
+   "leccion": "J16",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿Para qué corre go el receptor de afuera?",
+   "opciones": [
+    "Para llevarse al esquinero",
+    "Para bloquear",
+    "Para recibir la entrega"
+   ],
+   "porque": "Al irse al fondo, el esquinero deja espacio corto.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-38",
+   "leccion": "J17",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿A qué ruta lanzas? Tócala.",
+   "opciones": [
+    "Corner",
+    "Hitch"
+   ],
+   "porque": "Se quedó con el hitch y dejó espacio detrás.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-39",
+   "leccion": "J17",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿A qué ruta lanzas? Tócala.",
+   "opciones": [
+    "Hitch",
+    "Corner"
+   ],
+   "porque": "Se fue hacia atrás y el hitch quedó solo.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-40",
+   "leccion": "J18",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿Qué jugada es?",
+   "opciones": [
+    "Boot",
+    "Outside zone",
+    "Draw"
+   ],
+   "porque": "Fingió la carrera a un lado y salió con el balón al otro.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-41",
+   "leccion": "J18",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿A qué ruta lanzas? Tócala.",
+   "opciones": [
+    "La corta",
+    "La media",
+    "La larga"
+   ],
+   "porque": "Es la única que quedó sola.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-42",
+   "leccion": "J19",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "La jugada es draw. ¿Por dónde va el corredor?",
+   "opciones": [
+    "Por el centro",
+    "Por la orilla derecha",
+    "Por la orilla izquierda"
+   ],
+   "porque": "Los defensivos se abrieron y dejaron vacío el centro.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-43",
+   "leccion": "J20",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿Quién debe llevar el balón? Tócalo.",
+   "opciones": [
+    "Quarterback",
+    "Corredor"
+   ],
+   "porque": "Se fue con el corredor y dejó libre el lado de afuera.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-44",
+   "leccion": "J20",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿Quién debe llevar el balón? Tócalo.",
+   "opciones": [
+    "Corredor",
+    "Quarterback"
+   ],
+   "porque": "Se quedó afuera y el centro está abierto.",
+   "correcta": 0
+  },
+  {
+   "id": "JUV-45",
+   "leccion": "J20",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "Toca al defensivo que nadie bloquea.",
+   "opciones": [
+    "El último de la línea, a la derecha",
+    "Otro defensivo de la línea"
+   ],
+   "porque": "Lo dejan libre a propósito: con él decides.",
+   "correcta": 0
+  }
+ ],
+ "reparto": [
+  [
+   "Situación",
+   1
+  ],
+  [
+   "Formaciones y frentes",
+   2
+  ],
+  [
+   "Rutas",
+   2
+  ],
+  [
+   "Carreras",
+   2
+  ],
+  [
+   "Coberturas",
+   3
+  ],
+  [
+   "Jugadas: a dónde va el balón",
+   5
+  ]
+ ]
+}

@@ -1,0 +1,694 @@
+{
+ "etapas": [
+  {
+   "titulo": "Situación",
+   "lecciones": [
+    {
+     "id": "J1",
+     "titulo": "Situación",
+     "terminos": {
+      "tercer down": "La tercera de tus cuatro oportunidades. Casi siempre es la última para avanzar antes de despejar.",
+      "despejar": "Patear el balón lejos en cuarto down para que el rival empiece más atrás.",
+      "zona roja": "Las últimas 20 yardas antes de la zona de anotación del rival.",
+      "gol por avanzar": "Cuando el primer down ya no cabe antes de la zona de anotación. Hay que anotar en esas oportunidades.",
+      "taclear": "Tirar o detener al que lleva el balón."
+     },
+     "pantallas": [
+      "En tercer down, cuenta cuántas yardas faltan. Eso te dice qué ruta sirve.",
+      "Si no llegas, casi siempre toca despejar en cuarto down.",
+      "Las últimas 20 yardas son la zona roja. Hay menos campo y menos espacio para lanzar largo.",
+      "Si el primer down ya no cabe, es gol por avanzar: tienes hasta cuatro oportunidades para anotar.",
+      "Cerca de tu propia zona de anotación, cuida el balón. Si te taclean ahí adentro, el rival gana 2 puntos."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Qué ruta llega justo al primer down?",
+       "opciones": [
+        "Curl corto",
+        "Go",
+        "Flat"
+       ],
+       "porque": "Faltan 5 yardas y el curl corto se detiene a 5.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "¿Estás en la zona roja?",
+       "opciones": [
+        "Sí",
+        "No"
+       ],
+       "porque": "Faltan 15 yardas para anotar, y la zona roja son las últimas 20.",
+       "correcta": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titulo": "Formaciones y frentes",
+   "lecciones": [
+    {
+     "id": "J2",
+     "titulo": "Pro Set y Single-back",
+     "terminos": {
+      "Pro Set": "Formación con dos corredores atrás, uno a cada lado del quarterback.",
+      "Single-back": "Formación con un solo corredor atrás. Queda un receptor más."
+     },
+     "pantallas": [
+      "En Pro Set hay dos corredores atrás, uno a cada lado.",
+      "En Single-back queda uno solo atrás. El otro lugar es para un receptor más.",
+      "Mira a los receptores abiertos. Donde hay dos, la defensa tiene más que cuidar."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Cuántos corredores hay detrás del quarterback?",
+       "opciones": [
+        "Dos",
+        "Uno",
+        "Tres"
+       ],
+       "porque": "En Pro Set hay dos, uno a cada lado.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "Toca el lado que tiene más receptores abiertos.",
+       "opciones": [
+        "Izquierdo",
+        "Derecho"
+       ],
+       "porque": "A la izquierda hay dos y a la derecha uno.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "J3",
+     "titulo": "Shotgun 2x2",
+     "terminos": {
+      "Shotgun": "El quarterback se para unas 5 yardas detrás del centro y recibe el snap por el aire.",
+      "2x2": "Dos receptores de cada lado."
+     },
+     "pantallas": [
+      "En Shotgun te paras unas 5 yardas detrás del centro. El snap llega por el aire.",
+      "Desde ahí ves mejor a la defensa.",
+      "Con dos receptores de cada lado, se llama 2x2."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "Toca el dibujo en Shotgun.",
+       "opciones": [
+        "QB unas 5 yardas atrás",
+        "QB pegado al centro"
+       ],
+       "porque": "En Shotgun el quarterback se aleja del centro.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "J4",
+     "titulo": "Frentes 4-3 y 3-4",
+     "terminos": {
+      "frente 4-3": "Cuatro en la línea defensiva y tres apoyadores.",
+      "frente 3-4": "Tres en la línea defensiva y cuatro apoyadores.",
+      "caja": "El espacio cerca del balón, frente a tu línea. Se cuentan los defensivos de la línea y los apoyadores que están ahí."
+     },
+     "pantallas": [
+      "Cuatro al frente y tres apoyadores: 4-3.",
+      "Tres al frente y cuatro apoyadores: 3-4.",
+      "Los que están cerca del balón, frente a tu línea, forman la caja.",
+      "Cuenta a tus bloqueadores y cuenta la caja. Si ellos son más, conviene pasar.",
+      "Si son iguales o menos, conviene correr."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Qué frente es?",
+       "opciones": [
+        "3-4",
+        "4-3",
+        "5-2"
+       ],
+       "porque": "Hay tres en la línea y cuatro apoyadores.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "¿Qué conviene más?",
+       "opciones": [
+        "Pase",
+        "Carrera"
+       ],
+       "porque": "Hay 8 en la caja y solo 6 bloqueadores.",
+       "correcta": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titulo": "Rutas de pase",
+   "lecciones": [
+    {
+     "id": "J5",
+     "titulo": "Curl, hitch y dig",
+     "terminos": {
+      "hitch": "Otro nombre del curl corto: sube unas 5 yardas, se detiene y voltea.",
+      "curl": "Sube unas 12 yardas, se detiene y regresa un poco hacia el quarterback.",
+      "dig": "Sube unas 12 yardas y corta derecho hacia el centro del campo."
+     },
+     "pantallas": [
+      "El curl corto que ya conoces también se llama hitch.",
+      "El curl es la misma idea, más profunda: unas 12 yardas.",
+      "La dig sube unas 12 yardas y corta derecho hacia el centro.",
+      "A más profundidad, más tarda la ruta. Necesitas más tiempo de tu línea."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "Toca la dig.",
+       "opciones": [
+        "La que corta al centro",
+        "La que voltea a 5 yardas",
+        "La que voltea a 12 yardas"
+       ],
+       "porque": "La dig no se detiene: corta derecho hacia el centro.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "¿Cuál tarda más en estar lista?",
+       "opciones": [
+        "La de 12 yardas",
+        "La de 5 yardas"
+       ],
+       "porque": "Tiene que correr más antes de voltear.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "J6",
+     "titulo": "Corner y post",
+     "terminos": {
+      "corner": "Sube unas 12 yardas y corta en diagonal hacia la esquina del campo.",
+      "post": "Sube unas 12 yardas y corta en diagonal hacia los postes, en el centro."
+     },
+     "pantallas": [
+      "La post sube y corta en diagonal hacia los postes.",
+      "La corner sube y corta en diagonal hacia la esquina.",
+      "Empiezan igual. Fíjate en el corte: adentro es post, afuera es corner."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "Toca la corner.",
+       "opciones": [
+        "La que corta hacia la esquina",
+        "La que corta hacia el centro"
+       ],
+       "porque": "La corner va hacia la esquina, afuera.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "¿Qué ruta es?",
+       "opciones": [
+        "Post",
+        "Corner",
+        "Dig"
+       ],
+       "porque": "Corta en diagonal hacia el centro. La dig cortaría derecha.",
+       "correcta": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titulo": "Rutas de carrera",
+   "lecciones": [
+    {
+     "id": "J7",
+     "titulo": "Inside zone y outside zone",
+     "terminos": {
+      "inside zone": "Carrera en la que toda la línea da el mismo paso de lado y el corredor entra por el centro, en el hueco A o el B.",
+      "outside zone": "Como inside zone, pero más abierta: el corredor busca el hueco C o el D."
+     },
+     "pantallas": [
+      "En estas carreras toda la línea da el mismo paso, hacia el mismo lado.",
+      "Aquí «zone» es una carrera. No es la cobertura de zona.",
+      "Si el corredor entra por el centro, es inside zone.",
+      "Si va más abierto, por el C o el D, es outside zone."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Qué carrera es?",
+       "opciones": [
+        "Inside zone",
+        "Outside zone",
+        "Trap"
+       ],
+       "porque": "Todos dan el mismo paso y el corredor entra por el centro.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "Toca la outside zone.",
+       "opciones": [
+        "El corredor va por fuera",
+        "El corredor va por el centro"
+       ],
+       "porque": "La outside zone busca los huecos de afuera.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "J8",
+     "titulo": "Power y counter",
+     "terminos": {
+      "power": "Carrera en la que un guardia jala desde el otro lado y abre camino.",
+      "counter": "Carrera en la que jalan dos bloqueadores. El corredor da un paso al lado contrario y regresa."
+     },
+     "pantallas": [
+      "Ya sabes qué es jalar. En power, un guardia jala desde el otro lado.",
+      "El corredor lo sigue por el hueco que abre.",
+      "En counter jalan dos.",
+      "El corredor da un paso al lado contrario para engañar y luego los sigue."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Qué carrera es?",
+       "opciones": [
+        "Counter",
+        "Power",
+        "Inside zone"
+       ],
+       "porque": "Jalan dos bloqueadores y el corredor engaña antes de seguirlos.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "Toca al jugador que jala.",
+       "opciones": [
+        "El que cruza por detrás de la línea",
+        "Cualquiera que bloquea de frente"
+       ],
+       "porque": "Jalar es dejar tu lugar y cruzar por detrás de la línea.",
+       "correcta": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titulo": "Coberturas",
+   "lecciones": [
+    {
+     "id": "J9",
+     "titulo": "Contar safeties",
+     "terminos": {
+      "safety profundo": "El que se para al fondo, detrás de todos, para que nadie lo rebase."
+     },
+     "pantallas": [
+      "Antes del snap, busca a los safeties profundos. Es lo primero que lee un quarterback.",
+      "A veces hay uno solo, en el centro.",
+      "A veces hay dos, uno de cada lado.",
+      "Vuelve a mirar después del snap. A veces se mueven para engañarte."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Cuántos safeties profundos hay?",
+       "opciones": [
+        "Uno",
+        "Dos",
+        "Ninguno"
+       ],
+       "porque": "Solo uno está detrás de todos. El otro bajó.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "Después del snap, ¿cuántos quedan al fondo?",
+       "opciones": [
+        "Uno",
+        "Dos"
+       ],
+       "porque": "Uno bajó, así que solo queda uno.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "J10",
+     "titulo": "Cover 1",
+     "terminos": {
+      "Cover 1": "Un safety cuida el fondo y los demás juegan individual."
+     },
+     "pantallas": [
+      "El nombre te ayuda: el número dice cuántos cuidan el fondo.",
+      "En Cover 1, uno cuida el fondo y los demás siguen a su jugador.",
+      "Busca al receptor que le gana a su defensivo. El safety no puede ayudar a todos."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Qué está haciendo la defensa?",
+       "opciones": [
+        "Uno al fondo y los demás individual",
+        "Dos al fondo y los demás en zona"
+       ],
+       "porque": "Hay uno al fondo y los demás siguen a su jugador. Es Cover 1.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "Toca al receptor que ganó su duelo.",
+       "opciones": [
+        "El que rebasó a su defensivo",
+        "El que sigue cubierto"
+       ],
+       "porque": "Dejó atrás a su defensivo.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "J11",
+     "titulo": "Cover 3",
+     "terminos": {
+      "Cover 3": "Tres se reparten el fondo, un pedazo cada uno, y los demás cuidan zonas cortas.",
+      "tercio": "Una de las tres partes en que se divide el fondo del campo."
+     },
+     "pantallas": [
+      "En Cover 3, tres cuidan el fondo: los dos esquineros y un safety.",
+      "Cada uno cuida un tercio.",
+      "También se ve un safety al fondo, como en Cover 1. Mira a los esquineros.",
+      "Si se van hacia atrás mirándote, es Cover 3. Si siguen al receptor, es Cover 1.",
+      "Como los esquineros se van al fondo, queda espacio corto cerca de la orilla."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Qué cobertura es?",
+       "opciones": [
+        "Cover 3",
+        "Cover 1"
+       ],
+       "porque": "Los esquineros se van al fondo y no siguen a nadie: con el safety son tres.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "¿Dónde hay más espacio? Toca el punto.",
+       "opciones": [
+        "El punto corto de la orilla",
+        "El punto profundo"
+       ],
+       "porque": "El esquinero se fue al fondo y dejó espacio corto.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "J12",
+     "titulo": "Cover 2",
+     "terminos": {
+      "Cover 2": "Dos safeties cuidan el fondo, una mitad cada uno, y los esquineros cuidan lo corto de la orilla."
+     },
+     "pantallas": [
+      "En Cover 2, dos safeties se reparten el fondo: una mitad cada uno.",
+      "Los esquineros se quedan cerca y cuidan lo corto de la orilla.",
+      "Queda un espacio detrás del esquinero y antes del safety, junto a la orilla.",
+      "Resumen: uno al fondo, Cover 1. Dos, Cover 2. Tres, Cover 3."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Qué cobertura es?",
+       "opciones": [
+        "Cover 2",
+        "Cover 1",
+        "Cover 3"
+       ],
+       "porque": "Dos cuidan el fondo y los esquineros se quedan cortos.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "Toca la Cover 3.",
+       "opciones": [
+        "Tres al fondo",
+        "Dos al fondo",
+        "Uno al fondo"
+       ],
+       "porque": "Los dos esquineros y el safety quedaron al fondo.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "J13",
+     "titulo": "El defensor que decide",
+     "terminos": {
+      "leer": "Mirar lo que hace un defensivo para saber a dónde va el balón.",
+      "defensor que decide": "El defensivo que tiene dos rutas cerca y solo puede cubrir una. Tú lanzas a la otra."
+     },
+     "pantallas": [
+      "Un defensivo no puede estar en dos lugares.",
+      "Pon dos rutas cerca de él. Tiene que escoger una.",
+      "No mires a tu receptor. Mira a ese defensivo. Eso es leer.",
+      "Si va a una, lanza a la otra."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿A qué ruta lanzas? Tócala.",
+       "opciones": [
+        "La que dejó sola",
+        "La de la orilla"
+       ],
+       "porque": "Se fue a la orilla y dejó sola la otra.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "¿A quién miras para decidir? Tócalo.",
+       "opciones": [
+        "El defensivo que está entre las dos rutas",
+        "Otro defensivo"
+       ],
+       "porque": "Tiene dos rutas cerca y solo puede cubrir una.",
+       "correcta": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titulo": "Playbook: tus siete jugadas",
+   "lecciones": [
+    {
+     "id": "J14",
+     "titulo": "Jugada: Slant-flat",
+     "terminos": {
+      "Slant-flat": "Jugada con dos rutas de un mismo lado: una slant y una flat. Decides con el defensivo que está entre las dos."
+     },
+     "pantallas": [
+      "De un mismo lado, el de afuera corre slant y el de adentro corre flat.",
+      "Mira al apoyador de ese lado. Está entre las dos.",
+      "Si sale hacia la orilla, lanza la slant.",
+      "Si se queda adentro, lanza la flat."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿A qué ruta lanzas? Tócala.",
+       "opciones": [
+        "Slant",
+        "Flat"
+       ],
+       "porque": "El apoyador salió a la orilla y dejó sola la slant.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "¿A qué ruta lanzas? Tócala.",
+       "opciones": [
+        "Flat",
+        "Slant"
+       ],
+       "porque": "El apoyador se quedó en el camino de la slant.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "J15",
+     "titulo": "Jugada: Curl-flat",
+     "terminos": {
+      "Curl-flat": "Jugada con un curl y una flat del mismo lado. Se decide igual que en slant-flat."
+     },
+     "pantallas": [
+      "Es la misma idea, pero ahora el de afuera corre curl.",
+      "Contra Cover 3, el esquinero se va al fondo. Solo queda uno para cuidar las dos.",
+      "Si ese defensivo sale con la flat, lanza el curl. Si se queda, lanza la flat."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿A qué ruta lanzas? Tócala.",
+       "opciones": [
+        "Curl",
+        "Flat"
+       ],
+       "porque": "El defensivo salió con la flat y el curl quedó solo.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "¿A qué ruta lanzas? Tócala.",
+       "opciones": [
+        "Flat",
+        "Curl"
+       ],
+       "porque": "El defensivo se puso delante del curl y dejó sola la flat.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "J16",
+     "titulo": "Jugada: Stick",
+     "terminos": {
+      "stick": "Ruta corta del receptor de adentro: sube unas 5 yardas, se planta y voltea.",
+      "Stick": "Jugada en la que el receptor de adentro corre stick y el corredor sale en flat."
+     },
+     "pantallas": [
+      "El receptor de adentro sube unas 5 yardas, se planta y voltea. Esa ruta es la stick.",
+      "El corredor sale en flat hacia ese mismo lado. El de afuera corre go para llevarse al esquinero.",
+      "Mira al apoyador de ese lado. Si sale con el corredor, lanza la stick.",
+      "Si se queda con la stick, lanza al corredor."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿A quién le lanzas? Tócalo.",
+       "opciones": [
+        "Receptor de adentro",
+        "Corredor"
+       ],
+       "porque": "El apoyador se fue con el corredor.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "J17",
+     "titulo": "Jugada: Smash",
+     "terminos": {
+      "Smash": "Jugada con un hitch afuera y una corner por detrás. Decides con el esquinero."
+     },
+     "pantallas": [
+      "El de afuera corre hitch y el de adentro corre corner.",
+      "Es buena contra Cover 2: ataca el espacio que queda detrás del esquinero.",
+      "Mira al esquinero. Si se queda corto, lanza la corner.",
+      "Si se va hacia atrás, lanza el hitch."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿A qué ruta lanzas? Tócala.",
+       "opciones": [
+        "Corner",
+        "Hitch"
+       ],
+       "porque": "El esquinero se quedó con el hitch y dejó espacio detrás.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "¿A qué ruta lanzas? Tócala.",
+       "opciones": [
+        "Hitch",
+        "Corner"
+       ],
+       "porque": "El esquinero se fue hacia atrás y el hitch quedó solo.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "J18",
+     "titulo": "Jugada: Boot",
+     "terminos": {
+      "fingir": "Hacer creer que vas a hacer una cosa y hacer otra.",
+      "Boot": "Jugada en la que finges la carrera hacia un lado y sales con el balón hacia el otro."
+     },
+     "pantallas": [
+      "Toda la línea va a la derecha, como en outside zone. Tú finges la entrega.",
+      "Te quedas el balón y sales hacia el otro lado.",
+      "De ese lado hay rutas a distinta altura, como en Flood. Míralas mientras corres.",
+      "Mira al último defensivo de ese lado. Si siguió la finta, tienes tiempo y espacio.",
+      "Si no la siguió y va hacia ti, suelta rápido a la ruta corta."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Quién tiene el balón? Tócalo.",
+       "opciones": [
+        "Quarterback",
+        "Corredor"
+       ],
+       "porque": "Fingió la entrega y se lo quedó.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "¿A qué ruta lanzas rápido? Tócala.",
+       "opciones": [
+        "La corta",
+        "La media",
+        "La larga"
+       ],
+       "porque": "Ya viene hacia ti: la corta es la que llega más pronto.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "J19",
+     "titulo": "Jugada: Draw",
+     "terminos": {
+      "Draw": "Carrera por el centro que al principio parece pase."
+     },
+     "pantallas": [
+      "Tu línea da pasos hacia atrás, como si fuera pase.",
+      "Los defensivos corren hacia ti y se abren. El centro queda vacío.",
+      "El corredor espera un instante. Entonces le entregas y va por el centro."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Qué jugada es?",
+       "opciones": [
+        "Draw",
+        "Dive",
+        "Boot"
+       ],
+       "porque": "Parecía pase, pero el corredor recibió tarde y va por el centro.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "J20",
+     "titulo": "Jugada: Veer",
+     "terminos": {
+      "Veer": "Carrera en la que nadie bloquea al último defensivo de un lado. Tú decides con él: entregas o corres."
+     },
+     "pantallas": [
+      "Pro Set. Nadie bloquea al último defensivo de la línea, a propósito.",
+      "El corredor pasa junto a ti hacia el centro. Ponle el balón, pero no lo sueltes todavía.",
+      "Si el defensivo cierra hacia el corredor, quédate el balón y corre por fuera.",
+      "Si se queda afuera, entrega."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Quién debe llevar el balón? Tócalo.",
+       "opciones": [
+        "Quarterback",
+        "Corredor"
+       ],
+       "porque": "El defensivo se fue con el corredor y dejó libre el lado de afuera.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "¿Quién debe llevar el balón? Tócalo.",
+       "opciones": [
+        "Corredor",
+        "Quarterback"
+       ],
+       "porque": "El defensivo se quedó afuera y el centro está abierto.",
+       "correcta": 0
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
