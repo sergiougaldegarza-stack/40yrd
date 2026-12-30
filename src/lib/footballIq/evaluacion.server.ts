@@ -4,6 +4,8 @@ import BI from "./qb_infantil_banco.json";
 import BJ from "./qb_juvenil_banco.json";
 import LI from "./qb_infantil.json";
 import LJ from "./qb_juvenil.json";
+import BC from "./qb_college_banco.json";
+import LC from "./qb_college.json";
 import { NIVELES, type NombreNivel } from "./niveles";
 
 /**
@@ -13,10 +15,10 @@ import { NIVELES, type NombreNivel } from "./niveles";
 export const ACREDITA = 0.8, POR_INTENTO = 15, GRACIA_S = 2;
 type PB = { id: string; leccion: string; tema: string; pregunta: string; opciones: string[]; correcta: number; porque: string };
 const BANCOS: Partial<Record<string, Partial<Record<NombreNivel, { banco: PB[]; reparto: [string, number][] }>>>> = {
-  QB: { Infantil: BI as { banco: PB[]; reparto: [string, number][] }, Juvenil: BJ as { banco: PB[]; reparto: [string, number][] } },
+  QB: { Infantil: BI as { banco: PB[]; reparto: [string, number][] }, Juvenil: BJ as { banco: PB[]; reparto: [string, number][] }, College: BC as { banco: PB[]; reparto: [string, number][] } },
 };
 const LECCIONES: Partial<Record<string, Partial<Record<NombreNivel, string[]>>>> = {
-  QB: { Infantil: LI.etapas.flatMap((e) => e.lecciones.map((l) => l.id)), Juvenil: LJ.etapas.flatMap((e) => e.lecciones.map((l) => l.id)) },
+  QB: { Infantil: LI.etapas.flatMap((e) => e.lecciones.map((l) => l.id)), Juvenil: LJ.etapas.flatMap((e) => e.lecciones.map((l) => l.id)), College: LC.etapas.flatMap((e) => e.lecciones.map((l) => l.id)) },
 };
 export const leccionesDe = (pos: string, n: NombreNivel) => LECCIONES[pos]?.[n] ?? [];
 export const bancoDe = (pos: string, n: NombreNivel) => BANCOS[pos]?.[n];

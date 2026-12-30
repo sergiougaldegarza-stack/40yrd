@@ -1,0 +1,639 @@
+{
+ "etapas": [
+  {
+   "titulo": "Ritmo y territorio",
+   "lecciones": [
+    {
+     "id": "C1",
+     "titulo": "Ritmo y territorio",
+     "terminos": {
+      "reunión": "Cuando la ofensiva se junta antes de la jugada para decir cuál sigue. También le dicen huddle.",
+      "sin reunión": "La ofensiva se forma de inmediato para no darle tiempo a la defensa.",
+      "territorio rival": "La mitad del campo del otro equipo, de la yarda 50 hacia su zona de anotación.",
+      "gol de campo": "Patear el balón entre los postes. Vale 3 puntos."
+     },
+     "pantallas": [
+      "Si juegas sin reunión, la defensa tiene menos tiempo para acomodarse.",
+      "Mira si ya están en su lugar. Si no, pide el snap pronto.",
+      "Pasando la yarda 50 estás en territorio rival. Ahí cambia lo que puedes intentar.",
+      "En cuarto down, cerca de la 50 y con una yarda por avanzar, muchos equipos lo intentan en vez de despejar.",
+      "Más cerca de los postes también puedes buscar un gol de campo: 3 puntos."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Qué te conviene?",
+       "opciones": [
+        "Pedir el snap ya",
+        "Esperar a que se acomoden"
+       ],
+       "porque": "La defensa no está lista. Esperar le ayuda a ella.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "¿Estás en territorio rival?",
+       "opciones": [
+        "Sí",
+        "No"
+       ],
+       "porque": "Ya pasaste la yarda 50 hacia donde anotas.",
+       "correcta": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titulo": "Formaciones y frentes",
+   "lecciones": [
+    {
+     "id": "C2",
+     "titulo": "Trips, bunch y empty",
+     "terminos": {
+      "trips": "Tres receptores de un lado y uno del otro. También se dice 3x1.",
+      "bunch": "Tres receptores muy juntos, casi en triángulo.",
+      "empty": "Nadie atrás contigo: los cinco que pueden recibir están repartidos en el campo."
+     },
+     "pantallas": [
+      "Con tres receptores de un lado y uno del otro, es trips.",
+      "Cuenta a los defensivos de ese lado. Si hay menos que receptores, alguien queda solo.",
+      "Si los tres están muy juntos, es bunch. A la defensa le cuesta seguirlos sin chocar.",
+      "En empty no hay corredor contigo. Cinco reciben y solo cinco bloquean.",
+      "Por eso en empty sueltas el balón rápido."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Qué formación es?",
+       "opciones": [
+        "Bunch",
+        "Trips abierta",
+        "Empty"
+       ],
+       "porque": "Los tres receptores están muy juntos.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "Toca el lado donde sobra un receptor.",
+       "opciones": [
+        "Derecho",
+        "Izquierdo"
+       ],
+       "porque": "A la derecha hay tres receptores para dos defensivos.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "C3",
+     "titulo": "Nickel, over y under",
+     "terminos": {
+      "nickel": "Defensa con cinco jugadores para cuidar el pase. Entra uno más y sale un apoyador.",
+      "4-2-5": "Nickel con cuatro en la línea, dos apoyadores y cinco atrás.",
+      "3-3-5": "Nickel con tres en la línea, tres apoyadores y cinco atrás.",
+      "over": "El defensivo de adentro que se abre queda del lado fuerte.",
+      "under": "El defensivo de adentro que se abre queda del lado contrario al fuerte."
+     },
+     "pantallas": [
+      "Contra muchos receptores, la defensa cambia a un apoyador por otro que cuida el pase. Eso es nickel.",
+      "Hay dos muy comunes: 4-2-5 y 3-3-5. El último número siempre es cinco.",
+      "Con menos apoyadores, hay menos gente contra la carrera.",
+      "Ahora mira a los dos de adentro. Uno está pegado al centro y otro se abre frente al guardia.",
+      "Si el que se abre está del lado fuerte, es over. Si está del otro lado, es under.",
+      "De ese lado, el hueco A queda más abierto."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Qué defensa es?",
+       "opciones": [
+        "4-2-5",
+        "4-3",
+        "3-3-5"
+       ],
+       "porque": "Cuatro en la línea, dos apoyadores y cinco atrás.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "¿Es over o under?",
+       "opciones": [
+        "Over",
+        "Under"
+       ],
+       "porque": "El que se abre está del lado fuerte.",
+       "correcta": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titulo": "Rutas de pase",
+   "lecciones": [
+    {
+     "id": "C4",
+     "titulo": "Comeback, cruces y pivot",
+     "terminos": {
+      "comeback": "Sube unas 15 yardas y regresa hacia la orilla.",
+      "cruce corto": "Corre de un lado al otro del campo, a menos de 5 yardas de profundidad. También le dicen shallow o drag.",
+      "pivot": "Parece que va al centro, se planta y gira hacia la orilla.",
+      "anticipar": "Lanzar antes de que el receptor voltee, hacia donde va a llegar."
+     },
+     "pantallas": [
+      "La comeback sube unas 15 yardas y regresa hacia la orilla.",
+      "El cruce corto corre de un lado al otro, casi pegado a la línea.",
+      "La pivot parece que va al centro, pero se planta y gira hacia afuera.",
+      "En la comeback anticipa: suelta el balón antes de que el receptor voltee."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "Toca la comeback.",
+       "opciones": [
+        "La que regresa hacia la orilla",
+        "La que voltea hacia el centro",
+        "La que corta al centro"
+       ],
+       "porque": "La comeback regresa hacia la orilla.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "¿Qué ruta es?",
+       "opciones": [
+        "Pivot",
+        "Slant",
+        "Cruce corto"
+       ],
+       "porque": "Parecía ir al centro, pero giró hacia la orilla.",
+       "correcta": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titulo": "Coberturas",
+   "lecciones": [
+    {
+     "id": "C5",
+     "titulo": "Cuando cambia después del snap",
+     "terminos": {
+      "rotar": "Cuando los safeties cambian de lugar al empezar la jugada.",
+      "confirmar": "Volver a ver a los safeties después del snap, antes de decidir."
+     },
+     "pantallas": [
+      "Antes del snap ya tienes una idea de la cobertura. Es solo la primera pista.",
+      "Al snap, vuelve a ver a los safeties. Eso es confirmar.",
+      "Si uno baja y el otro va al centro, rotaron. Ahora solo hay uno en medio del fondo.",
+      "Tu primera idea ya no sirve. Decide con lo que ves ahora."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Rotaron los safeties?",
+       "opciones": [
+        "Sí",
+        "No"
+       ],
+       "porque": "Uno bajó y el otro se fue al centro.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "¿Tu primera idea cambia?",
+       "opciones": [
+        "No, siguen siendo dos",
+        "Sí, ahora hay uno"
+       ],
+       "porque": "Los dos se quedaron al fondo, cada uno en su lado.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "C6",
+     "titulo": "Cover 4",
+     "terminos": {
+      "Cover 4": "Cuatro se reparten el fondo: los dos esquineros y los dos safeties.",
+      "cuarto": "Una de las cuatro partes en que se divide el fondo del campo."
+     },
+     "pantallas": [
+      "En Cover 4, cuatro cuidan el fondo: los esquineros y los safeties.",
+      "Antes del snap hay dos safeties, como en Cover 2. Mira a los esquineros.",
+      "Si están separados y se van al fondo, es Cover 4. Si se quedan cortos, es Cover 2.",
+      "Con cuatro al fondo, solo tres cuidan lo corto. Lanza ahí, cerca de la orilla."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Qué cobertura es?",
+       "opciones": [
+        "Cover 4",
+        "Cover 2",
+        "Cover 3"
+       ],
+       "porque": "Los dos esquineros se fueron al fondo con los dos safeties.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "¿A qué ruta lanzas? Tócala.",
+       "opciones": [
+        "La corta",
+        "La profunda"
+       ],
+       "porque": "Al fondo hay cuatro. La corta de la orilla está sola.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "C7",
+     "titulo": "Cover 6",
+     "terminos": {
+      "Cover 6": "Un lado del campo juega Cover 4 y el otro Cover 2. Por eso, 4 más 2."
+     },
+     "pantallas": [
+      "En Cover 6, cada lado juega distinto.",
+      "Un lado juega Cover 4 y el otro Cover 2. Cuatro más dos, seis.",
+      "Lo notas en los esquineros: uno se va al fondo y el otro se queda corto.",
+      "Del lado de Cover 4, lanza corto. Del lado de Cover 2, lanza detrás del esquinero."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Qué cobertura es?",
+       "opciones": [
+        "Cover 6",
+        "Cover 4",
+        "Cover 2"
+       ],
+       "porque": "Cada esquinero juega distinto.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "Toca al esquinero que juega Cover 2.",
+       "opciones": [
+        "El que se quedó corto",
+        "El que se fue al fondo"
+       ],
+       "porque": "En Cover 2 el esquinero cuida lo corto.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "C8",
+     "titulo": "Tampa 2 y 2 Man",
+     "terminos": {
+      "Tampa 2": "Parece Cover 2, pero el apoyador del centro corre al fondo y tapa el espacio entre los safeties.",
+      "2 Man": "Dos safeties cuidan el fondo y los demás juegan individual."
+     },
+     "pantallas": [
+      "Hay dos defensas que antes del snap se parecen a Cover 2.",
+      "En Tampa 2, el apoyador del centro corre hacia el fondo.",
+      "Deja vacío el centro corto. Lanza ahí.",
+      "En 2 Man, los de abajo siguen a tus receptores y te dan la espalda.",
+      "Si se abre un camino delante de ti, corre: no te están mirando."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Qué cobertura es?",
+       "opciones": [
+        "Tampa 2",
+        "2 Man",
+        "Cover 4"
+       ],
+       "porque": "El apoyador del centro se fue al fondo.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "No hay nadie libre. ¿Qué haces?",
+       "opciones": [
+        "Correr por el centro",
+        "Lanzar entre los safeties"
+       ],
+       "porque": "Es 2 Man: los de abajo te dan la espalda y el camino está abierto.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "C9",
+     "titulo": "Cover 1 robber",
+     "terminos": {
+      "robber": "Safety que baja al centro para robar el pase. Los demás juegan individual y uno cuida el fondo."
+     },
+     "pantallas": [
+      "Ves dos safeties, pero al snap uno baja al centro.",
+      "No sigue a nadie. Te mira a ti y espera el pase al centro. Es el robber.",
+      "Los demás siguen a su jugador y uno queda al fondo. Es una Cover 1.",
+      "No lances al centro. Busca una ruta que vaya hacia la orilla."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "Toca al robber.",
+       "opciones": [
+        "El que bajó al centro",
+        "El que se quedó al fondo",
+        "Uno que sigue a un receptor"
+       ],
+       "porque": "Bajó al centro, no sigue a nadie y mira al quarterback.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "¿A qué ruta lanzas? Tócala.",
+       "opciones": [
+        "La que va a la orilla",
+        "La que va al centro"
+       ],
+       "porque": "El robber espera el pase al centro.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "C10",
+     "titulo": "Cover 0 y presión",
+     "terminos": {
+      "presión": "Cuando llegan cinco o más por el quarterback. También le dicen blitz.",
+      "Cover 0": "Nadie cuida el fondo. Unos juegan individual y los demás van por el quarterback."
+     },
+     "pantallas": [
+      "Antes del snap busca a los safeties. Si no hay ninguno al fondo, cuidado: puede ser Cover 0.",
+      "Cero al fondo. Unos siguen a tus receptores y los demás van por ti.",
+      "Tienes cinco bloqueadores. Si vienen seis, uno llega libre.",
+      "Suelta rápido una ruta corta, como la slant. No hay nadie atrás para ayudarles."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Cuántos cuidan el fondo?",
+       "opciones": [
+        "Ninguno",
+        "Uno",
+        "Dos"
+       ],
+       "porque": "Todos están cerca: puede ser Cover 0.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "Te llegan seis. ¿Qué ruta sale a tiempo? Tócala.",
+       "opciones": [
+        "Slant",
+        "Go"
+       ],
+       "porque": "La slant está lista enseguida. Para la go no tienes tiempo.",
+       "correcta": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titulo": "Playbook: tus ocho jugadas",
+   "lecciones": [
+    {
+     "id": "C11",
+     "titulo": "Jugada: Zone read",
+     "terminos": {
+      "Zone read": "Carrera de zone desde Shotgun en la que nadie bloquea al último defensivo del lado contrario. Tú lo lees."
+     },
+     "pantallas": [
+      "Es la idea de la veer, pero desde Shotgun. La línea bloquea hacia un lado.",
+      "Del otro lado, nadie bloquea al último defensivo. A él lo lees.",
+      "Si cierra hacia el corredor, quédate el balón y corre por donde él estaba.",
+      "Si te espera, entrega.",
+      "Espera a que se mueva. Si decides antes, adivinas."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Quién debe llevar el balón? Tócalo.",
+       "opciones": [
+        "Quarterback",
+        "Corredor"
+       ],
+       "porque": "Cerró y dejó libre su lado.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "¿Quién debe llevar el balón? Tócalo.",
+       "opciones": [
+        "Corredor",
+        "Quarterback"
+       ],
+       "porque": "Te esperó a ti, así que el corredor tiene el camino.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "C12",
+     "titulo": "Jugada: Triple option",
+     "terminos": {
+      "Wishbone": "Formación con tres corredores atrás: el fullback cerca de ti y uno a cada lado, más atrás.",
+      "pitch": "Lanzar el balón hacia atrás o de lado a un corredor que va junto a ti.",
+      "Triple option": "Carrera con tres caminos: el fullback, tú o el pitch."
+     },
+     "pantallas": [
+      "En Wishbone hay tres corredores atrás. La jugada tiene tres caminos.",
+      "Primero lee al último de la línea. Si se queda afuera, entrega al fullback.",
+      "Si cierra hacia el fullback, quédate el balón y sigue hacia afuera.",
+      "Ahora lee al siguiente defensivo. Si viene por ti, haz el pitch.",
+      "Si se va con el corredor, corre tú. Una decisión a la vez."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Quién debe terminar con el balón? Tócalo.",
+       "opciones": [
+        "Corredor de afuera",
+        "Quarterback",
+        "Fullback"
+       ],
+       "porque": "El defensivo vino por ti y dejó solo al corredor del pitch.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "Es tu primera lectura. ¿Quién lleva el balón? Tócalo.",
+       "opciones": [
+        "Fullback",
+        "Quarterback",
+        "Corredor de afuera"
+       ],
+       "porque": "Se quedó afuera, así que el centro está abierto.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "C13",
+     "titulo": "Jugada: RPO glance",
+     "terminos": {
+      "RPO": "Jugada en la que decides entre entregar o lanzar después del snap.",
+      "glance": "Como la slant, pero más profunda: sube unas yardas más antes de cortar al centro."
+     },
+     "pantallas": [
+      "Tu línea bloquea una carrera. Al mismo tiempo, un receptor corre glance.",
+      "Lee al apoyador de ese lado.",
+      "Si sube contra la carrera, lanza a su espalda.",
+      "Si se queda en su lugar, entrega.",
+      "Decide rápido: tu línea está bloqueando carrera y no puede avanzar mucho si vas a lanzar."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Qué haces?",
+       "opciones": [
+        "Lanzar la glance",
+        "Entregar al corredor"
+       ],
+       "porque": "Subió contra la carrera y dejó solo el espacio a su espalda.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "¿Qué haces?",
+       "opciones": [
+        "Entregar al corredor",
+        "Lanzar la glance"
+       ],
+       "porque": "Se quedó en el camino del pase, así que hay uno menos contra la carrera.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "C14",
+     "titulo": "Jugada: Cuatro verticales",
+     "terminos": {
+      "vertical": "Ruta que va derecho al fondo.",
+      "Cuatro verticales": "Jugada con cuatro receptores que corren al fondo, repartidos por el campo."
+     },
+     "pantallas": [
+      "Cuatro receptores corren al fondo, repartidos.",
+      "Contra Cover 3 hay tres al fondo. Son cuatro contra tres.",
+      "Lee al safety del centro. Tiene a dos receptores de adentro y solo puede ir con uno.",
+      "Cuando vaya con uno, lanza al otro.",
+      "Contra Cover 4 hay cuatro al fondo. Mejor busca algo corto."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿A quién le lanzas? Tócalo.",
+       "opciones": [
+        "Receptor de adentro, derecha",
+        "Receptor de adentro, izquierda",
+        "Receptores de afuera"
+       ],
+       "porque": "El safety se fue con el otro y lo dejó solo.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "C15",
+     "titulo": "Jugada: Shallow cross",
+     "terminos": {
+      "Shallow cross": "Jugada con un cruce corto y una dig detrás de él."
+     },
+     "pantallas": [
+      "Un receptor hace un cruce corto. Otro corre dig por detrás.",
+      "Lee al apoyador que está entre los dos.",
+      "Si baja hacia el cruce, lanza la dig.",
+      "Si se va hacia atrás, lanza el cruce corto."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿A qué ruta lanzas? Tócala.",
+       "opciones": [
+        "Dig",
+        "Cruce corto"
+       ],
+       "porque": "Bajó y dejó solo el espacio a su espalda.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "¿A qué ruta lanzas? Tócala.",
+       "opciones": [
+        "Cruce corto",
+        "Dig"
+       ],
+       "porque": "Se fue con la dig y dejó solo el cruce.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "C16",
+     "titulo": "Jugada: Mesh",
+     "terminos": {
+      "Mesh": "Jugada con dos cruces cortos que pasan casi tocándose, uno para cada lado."
+     },
+     "pantallas": [
+      "Dos receptores cruzan en sentido contrario, muy cerca uno del otro.",
+      "En individual, los defensivos se estorban al seguirlos. Los receptores siguen corriendo.",
+      "En zona nadie los sigue. Entonces se detienen en un espacio vacío y te miran.",
+      "Tú decides cómo lanzar: en movimiento contra individual, o al que se detuvo contra zona."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Qué deben hacer tus receptores?",
+       "opciones": [
+        "Seguir corriendo",
+        "Detenerse"
+       ],
+       "porque": "Es individual: corriendo se separan de quien los sigue.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "¿Qué deben hacer tus receptores?",
+       "opciones": [
+        "Detenerse en un espacio vacío",
+        "Seguir corriendo"
+       ],
+       "porque": "Es zona: si siguen, llegan a donde está otro defensivo.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "C17",
+     "titulo": "Jugada: Y-cross",
+     "terminos": {
+      "Y-cross": "Jugada en la que el receptor de adentro cruza el campo a media profundidad, por detrás de los apoyadores."
+     },
+     "pantallas": [
+      "El receptor de adentro cruza todo el campo, más profundo que un cruce corto.",
+      "Del lado al que va, otro receptor corre go y se lleva a su defensivo.",
+      "Mientras cruza, los apoyadores lo tapan. Espera.",
+      "Cuando pase al último apoyador, lanza al espacio."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Dónde debe atrapar el balón? Toca el punto.",
+       "opciones": [
+        "Después de los dos apoyadores",
+        "Detrás del primer apoyador",
+        "Detrás del segundo apoyador"
+       ],
+       "porque": "Ahí ya no hay un apoyador en el camino del pase.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "C18",
+     "titulo": "Jugada: Screen al RB",
+     "terminos": {
+      "screen": "Pase muy corto a un jugador que tiene bloqueadores delante. En inglés es «pantalla».",
+      "Screen al RB": "Dejas llegar a la presión y lanzas corto al corredor, con tu línea por delante."
+     },
+     "pantallas": [
+      "Es buena contra la presión: aprovecha que todos vienen por ti.",
+      "Tu línea bloquea un instante y los deja pasar.",
+      "Dos o tres de tu línea salen hacia un lado, delante del corredor.",
+      "Aguanta un poco y lanza por encima de los que vienen."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿A quién le lanzas? Tócalo.",
+       "opciones": [
+        "Corredor",
+        "Receptor"
+       ],
+       "porque": "Tiene a tres bloqueadores delante y la presión ya pasó.",
+       "correcta": 0
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
