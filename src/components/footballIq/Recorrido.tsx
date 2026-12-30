@@ -352,7 +352,8 @@ export function Recorrido({ pos, niveles }: { pos: string; niveles: Nivel[] }) {
           {listas && <span className="text-xs font-bold text-oro">{av.acreditados.includes(ver) ? "Otra vez" : "Presentar"}</span>}
         </button>
       )}
-      {!nv && <p className="text-sm text-suave">Este nivel se arma después de aprobar la muestra.</p>}
+      {nv && nv.banco.length === 0 && <p className="rounded-xl border-2 border-dashed border-borde p-3 text-sm text-suave">Próximamente: más lecciones y la evaluación de {nf.nombre}.</p>}
+      {!nv && <p className="text-sm text-suave">Próximamente.</p>}
 
       {muestra && (
         <div className="flex flex-wrap gap-x-4 gap-y-1 rounded-lg border border-dashed border-borde p-2 text-xs text-suave">
