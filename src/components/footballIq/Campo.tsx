@@ -1,21 +1,27 @@
+import { esCampo, type Dibujo, type VistaCampo } from "@/lib/footballIq/dibujosInfantil";
 import type { Diagrama } from "@/lib/footballIq/formaciones";
 
 /**
  * Campo de Football IQ (estilo de la maqueta aprobada): pasto verde, línea de golpeo azul,
  * ofensiva turquesa abajo y defensa navy arriba. Molde para formaciones, rutas, coberturas y jugadas.
  */
+const ROJO = "#fb7185";
 const C = { t1: "#0d5139", t2: "#0b4733", linea: "rgba(255,255,255,.55)", golpeo: "#38bdf8", aqua: "#00c795", navy: "#0f172a", oro: "#ffd84a" };
 
-export function Campo({ d, zoom: z = false }: { d: Diagrama; zoom?: boolean }) {
+export function Campo({ d, zoom: z = false, onToca }: { d: Diagrama; zoom?: boolean; onToca?: (t: string) => void }) {
   const zoom = z || !!d.zoom;
   const ancho = zoom ? 12.5 : 21.5;
-  const arriba = d.gaps ? -4.2 : Math.min(-2.6, ...d.jugadores.map((j) => j.y - 2), ...(d.trazos ?? []).flatMap((t) => t.p.map((q) => q[1] - 1.5))), abajo = Math.max(...d.jugadores.map((j) => j.y)) + 2.2;
+  const conDefensa = d.jugadores.some((j) => j.tipo === "de" && j.y > -4);
+  const gapY = conDefensa ? -4.3 : -3.1, gapR = conDefensa ? 0.8 : 0.95;
+  const arriba = Math.min(d.gaps ? gapY - 1.2 : -2.6, ...d.jugadores.map((j) => j.y - 2), ...(d.trazos ?? []).flatMap((t) => t.p.map((q) => q[1] - (t.etiqueta ? 3 : 1.5))),
+    ...(d.marcas ?? []).map((m) => m.y - 1.5), ...(d.zonas ?? []).map((z) => z.y - 0.5)), abajo = Math.max(...d.jugadores.map((j) => j.y)) + 2.2;
   const vb = `${-ancho} ${arriba} ${ancho * 2} ${abajo - arriba}`;
   const r = zoom ? 1.05 : 1.35;
   // Gaps: entre cada par de bloqueadores y por fuera del TE, de los dos lados.
   const S = 2.7;
   const id = d.nombre.replace(/[^a-z0-9]/gi, "");
-  const gaps = d.gaps ? [["A", 0.5], ["B", 1.5], ["C", 2.5], ["D", 3.6]].flatMap(([g, k]) => [{ g: g as string, x: (k as number) * S }, { g: g as string, x: -(k as number) * S }]) : [];
+  const gaps = d.gaps ? [["A", 0.5], ["B", 1.5], ["C", 2.5], ["D", 3.6]].flatMap(([g, k]) => [1, -1].filter((l) => !d.gapsLado || l === d.gapsLado).map((l) => ({ g: g as string, x: l * (k as number) * S }))) : [];
+  const resaltados = d.resaltaGaps ?? (d.resaltaGap ? [d.resaltaGap] : null);
   return (
     <svg viewBox={vb} className="block w-full rounded-lg" role="img" aria-label={`Diagrama: ${d.nombre}`}>
       <rect x={-ancho} y={arriba} width={ancho * 2} height={abajo - arriba} fill={C.t2} />
@@ -28,23 +34,31 @@ export function Campo({ d, zoom: z = false }: { d: Diagrama; zoom?: boolean }) {
       <defs>
         <marker id={`f-${id}`} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#fff" /></marker>
         <marker id={`fo-${id}`} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill={C.oro} /></marker>
+        <marker id={`fr-${id}`} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill={ROJO} /></marker>
         <marker id={`b-${id}`} viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M5 0v10" stroke="#fff" strokeWidth="2.4" /></marker>
       </defs>
+      {(d.zonas ?? []).map((z, i) => <rect key={`z${i}`} x={z.x} y={z.y} width={z.w} height={z.h} rx={0.8} fill={z.color ?? C.oro} opacity={0.22} />)}
       {(d.trazos ?? []).map((t, i) => (
         <polyline key={i} points={t.p.map((q) => q.join(",")).join(" ")} fill="none" strokeLinejoin="round" strokeLinecap="round"
-          stroke={t.tipo === "carrera" || t.tipo === "opcion" ? C.oro : "#fff"} strokeWidth={t.tipo === "bloqueo" ? 0.3 : 0.34}
-          strokeDasharray={t.tipo === "opcion" ? "0.9 0.6" : undefined}
-          markerEnd={`url(#${t.tipo === "bloqueo" ? "b" : t.tipo === "pase" ? "f" : "fo"}-${id})`} />
+          stroke={t.tipo === "carrera" || t.tipo === "opcion" || t.tipo === "balon" ? C.oro : t.tipo === "defensa" ? ROJO : "#fff"} strokeWidth={t.tipo === "bloqueo" ? 0.3 : 0.34}
+          strokeDasharray={t.tipo === "opcion" || t.tipo === "defensa" || t.tipo === "balon" ? "0.9 0.6" : undefined}
+          markerEnd={`url(#${t.tipo === "bloqueo" ? "b" : t.tipo === "pase" ? "f" : t.tipo === "defensa" ? "fr" : "fo"}-${id})`} />
       ))}
+      {(d.trazos ?? []).filter((t) => t.etiqueta).map((t, i) => {
+        const [x, y] = t.p[t.p.length - 1];
+        return <text key={`e${i}`} x={x} y={y - 1.3} textAnchor="middle" fontSize={1.35} fontWeight={900} fill="#fff" stroke={C.t2} strokeWidth={0.35} paintOrder="stroke">{t.etiqueta}</text>;
+      })}
       {gaps.map(({ g, x }, i) => {
-        const apagado = d.resaltaGap && d.resaltaGap !== g;
-        const grande = d.resaltaGap === g;
+        const k = g + (x > 0 ? "+" : "-");
+        const grande = !!resaltados && (resaltados.includes(g) || resaltados.includes(k));
+        const apagado = resaltados && !grande;
+        if (d.gapsOcultos) return grande ? <rect key={i} x={x - 0.9} y={-1.4} width={1.8} height={2.8} rx={0.5} fill={C.oro} opacity={0.75} /> : null;
         return (
         <g key={i} opacity={apagado ? 0.25 : 1}>
           {grande && <rect x={x - 0.9} y={-1.2} width={1.8} height={2.4} rx={0.5} fill={C.oro} opacity={0.35} />}
-          <line x1={x} x2={x} y1={-0.6} y2={-2.4} stroke={C.oro} strokeWidth={0.22} strokeDasharray="0.5 0.4" />
-          <circle cx={x} cy={-3.1} r={grande ? 1.15 : 0.95} fill={C.oro} />
-          <text x={x} y={-3.1} textAnchor="middle" dominantBaseline="central" fontSize={1.2} fontWeight={900} fill={C.navy}>{g}</text>
+          <line x1={x} x2={x} y1={-0.6} y2={gapY + gapR} stroke={C.oro} strokeWidth={0.22} strokeDasharray="0.5 0.4" />
+          <circle cx={x} cy={gapY} r={grande ? gapR * 1.2 : gapR} fill={C.oro} />
+          <text x={x} y={gapY} textAnchor="middle" dominantBaseline="central" fontSize={gapR * 1.25} fontWeight={900} fill={C.navy}>{g}</text>
         </g>
         );
       })}
@@ -53,18 +67,25 @@ export function Campo({ d, zoom: z = false }: { d: Diagrama; zoom?: boolean }) {
         const fill = def ? C.navy : C.aqua, txt = def ? "#fff" : C.navy;
         const fs = j.t.length > 2 ? r * 0.82 : r * 1.0;
         return (
-          <g key={i} opacity={d.foco && !d.foco.includes(j.t) ? 0.3 : 1}>
+          <g key={i} opacity={(d.foco && !d.foco.includes(j.t)) || d.apaga?.includes(i) ? 0.3 : 1} onClick={onToca && (() => onToca(j.t))} style={onToca ? { cursor: "pointer" } : undefined}>
             {d.foco?.includes(j.t) && <circle cx={j.x} cy={j.y} r={r + 0.75} fill="none" stroke="#fff" strokeWidth={0.3} strokeDasharray="0.6 0.4" />}
             <ellipse cx={j.x + 0.15} cy={j.y + 0.3} rx={r} ry={r * 0.8} fill="rgba(0,0,0,.3)" />
             {j.lee && <circle cx={j.x} cy={j.y} r={r + 0.7} fill="none" stroke={C.oro} strokeWidth={0.35} />}
             {j.tipo === "ol"
               ? <rect x={j.x - r * 0.92} y={j.y - r * 0.92} width={r * 1.84} height={r * 1.84} rx={0.35} fill={fill} stroke="#fff" strokeWidth={0.15} />
+              : def ? <path d={`M${j.x} ${j.y - r * 1.15}L${j.x + r * 1.1} ${j.y + r * 0.75}L${j.x - r * 1.1} ${j.y + r * 0.75}Z`} fill={fill} stroke="#fff" strokeWidth={0.15} strokeLinejoin="round" />
               : <circle cx={j.x} cy={j.y} r={r} fill={fill} stroke="#fff" strokeWidth={0.15} />}
-            <text x={j.x} y={j.y} textAnchor="middle" dominantBaseline="central" fontSize={fs} fontWeight={800} fill={txt}>{j.t}</text>
+            {!d.sinLetras && <text x={j.x} y={j.y} textAnchor="middle" dominantBaseline="central" fontSize={fs} fontWeight={800} fill={txt} dy={def ? r * 0.12 : 0}>{j.t}</text>}
             {j.balon && <ellipse cx={j.x} cy={j.y - r - 0.55} rx={0.6} ry={0.38} fill="#b4531a" stroke="#fff" strokeWidth={0.1} />}
           </g>
         );
       })}
+      {(d.marcas ?? []).map((m, i) => (
+        <g key={`m${i}`}>
+          {m.texto === undefined ? <circle cx={m.x} cy={m.y} r={0.7} fill={C.oro} stroke="#fff" strokeWidth={0.15} />
+            : <text x={m.x} y={m.y} textAnchor="middle" dominantBaseline="central" fontSize={1.6} fontWeight={900} fill={C.oro} stroke={C.navy} strokeWidth={0.4} paintOrder="stroke">{m.texto}</text>}
+        </g>
+      ))}
     </svg>
   );
 }
@@ -79,4 +100,49 @@ export function TarjetaDiagrama({ d, zoom }: { d: Diagrama; zoom?: boolean }) {
       <p className="px-3 pb-3 text-xs text-suave">{d.nota}</p>
     </figure>
   );
+}
+
+/** Campo completo visto desde arriba: 100 yardas y las dos zonas de anotación (x de -10 a 110). */
+export function CampoCompleto({ v }: { v: VistaCampo }) {
+  const Y = 30, x0 = -10, ancho = 120;
+  const zona = (lado: "izq" | "der") => v.zonas === "ambas" || v.zonas === lado;
+  return (
+    <svg viewBox={`${x0} -6 ${ancho} ${Y + 10}`} className="block w-full rounded-lg" role="img" aria-label="Campo completo">
+      <rect x={x0} y={-6} width={ancho} height={Y + 10} fill={C.t2} />
+      {Array.from({ length: 10 }, (_, i) => <rect key={i} x={i * 10} y={0} width={10} height={Y} fill={i % 2 ? C.t1 : C.t2} />)}
+      <rect x={-10} y={0} width={10} height={Y} fill={zona("izq") ? C.oro : "#0b3d2c"} opacity={zona("izq") ? 0.55 : 1} />
+      <rect x={100} y={0} width={10} height={Y} fill={zona("der") ? C.oro : "#0b3d2c"} opacity={zona("der") ? 0.55 : 1} />
+      {Array.from({ length: 11 }, (_, i) => <line key={i} x1={i * 10} x2={i * 10} y1={0} y2={Y} stroke={C.linea} strokeWidth={0.35} />)}
+      {[10, 20, 30, 40, 50, 40, 30, 20, 10].map((n, i) => <text key={i} x={(i + 1) * 10} y={Y - 3} textAnchor="middle" fontSize={3.2} fontWeight={800} fill="rgba(255,255,255,.6)">{n}</text>)}
+      {v.yarda !== undefined && <rect x={v.yarda} y={0} width={1} height={Y} fill={C.oro} />}
+      {v.tramo && <rect x={v.tramo[0]} y={0} width={v.tramo[1] - v.tramo[0]} height={Y} fill="#38bdf8" opacity={0.3} />}
+      {v.tramo && <line x1={v.tramo[1]} x2={v.tramo[1]} y1={-1} y2={Y + 1} stroke={C.oro} strokeWidth={0.7} />}
+      {v.recorrido && <line x1={v.recorrido[0]} x2={v.recorrido[1]} y1={Y / 2} y2={Y / 2} stroke={C.oro} strokeWidth={0.8} strokeDasharray="2 1.2" />}
+      {v.balon !== undefined && <ellipse cx={v.balon} cy={Y / 2} rx={1.9} ry={1.2} fill="#b4531a" stroke="#fff" strokeWidth={0.3} />}
+      {v.flecha && (
+        <g>
+          <line x1={v.flecha === "der" ? 35 : 65} x2={v.flecha === "der" ? 70 : 30} y1={Y / 2} y2={Y / 2} stroke={C.aqua} strokeWidth={1.4} />
+          <path d={v.flecha === "der" ? "M74 15 68 11v8z" : "M26 15 32 11v8z"} fill={C.aqua} />
+          {[0, 1, 2].map((k) => <circle key={k} cx={(v.flecha === "der" ? 32 : 68) + (k - 1) * 0.1} cy={8 + k * 7} r={1.6} fill={C.aqua} stroke="#fff" strokeWidth={0.25} />)}
+        </g>
+      )}
+      {v.downs && [1, 2, 3, 4].map((n) => (
+        <g key={n}><circle cx={35 + n * 7} cy={-2.5} r={2.4} fill={C.oro} /><text x={35 + n * 7} y={-2.5} textAnchor="middle" dominantBaseline="central" fontSize={2.8} fontWeight={900} fill={C.navy}>{n}</text></g>
+      ))}
+      {v.texto && <text x={(v.tramo?.[0] ?? 30) - 1} y={-2.2} textAnchor="end" fontSize={3} fontWeight={900} fill="#fff">{v.texto}</text>}
+      {v.tramo && <text x={v.tramo[1] + 1} y={-2.2} fontSize={2.6} fontWeight={800} fill={C.oro}>10 yardas</text>}
+      {v.nuevo && <text x={(v.balon ?? 0) + 3} y={Y / 2 - 3} fontSize={2.8} fontWeight={900} fill="#fff">¡4 nuevas!</text>}
+    </svg>
+  );
+}
+
+/** Pinta cualquier dibujo del recorrido: campo completo, un diagrama o varios lado a lado. */
+export function VerDibujo({ d, onToca }: { d: Dibujo; onToca?: (t: string) => void }) {
+  if (esCampo(d)) return <CampoCompleto v={d} />;
+  if (Array.isArray(d)) return (
+    <div className={`grid gap-1.5 grid-cols-1 ${d.length > 2 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+      {d.map((x, i) => <figure key={i}><Campo d={x} /><figcaption className="mt-0.5 text-center text-xs font-bold">{x.nombre}</figcaption></figure>)}
+    </div>
+  );
+  return <Campo d={d} onToca={onToca} />;
 }
