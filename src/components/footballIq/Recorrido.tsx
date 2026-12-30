@@ -102,7 +102,7 @@ function VerLeccion({ l, color, glosario, salir, terminar }: { l: Leccion; color
         <b className="flex-1 leading-tight">{l.titulo}</b>
         <div className="flex gap-1">{Array.from({ length: pasos }, (_, i) => <i key={i} className="h-2 w-2 rounded-full" style={{ background: i <= k ? color : "#334155" }} />)}</div>
       </div>
-      {(pant?.d ?? p?.d) && <div className="rounded-xl bg-[#0b1222] p-1.5"><VerDibujo d={(pant?.d ?? p?.d)!} onToca={toque.onToca} /></div>}
+      {(pant?.d ?? p?.d) && <div className="rounded-xl bg-[#0b1222] p-1.5"><VerDibujo d={(pant?.d ?? p?.d)!} onToca={toque.onToca} orden={p?.orden} nombres={!p || elegida !== null} /></div>}
       {pant && <Texto t={pant.texto} terminos={terminos} abrir={setTermino} />}
       {p && (
         <>
@@ -197,7 +197,7 @@ function Evaluacion({ nv, usadas, salir, alTerminar, irALeccion }: { nv: Nivel; 
         <span className="num text-sm font-bold text-suave">{k + 1} de {preguntas.length}</span>
       </div>
       <div className="h-2.5 overflow-hidden rounded bg-borde"><i className="block h-full rounded bg-oro transition-[width] duration-100" style={{ width: `${(elegida === null ? resta : 0) * 100}%` }} /></div>
-      {p.d && <div className="rounded-xl bg-[#0b1222] p-1.5"><VerDibujo d={p.d} onToca={toque.onToca} /></div>}
+      {p.d && <div className="rounded-xl bg-[#0b1222] p-1.5"><VerDibujo d={p.d} onToca={toque.onToca} orden={p.orden} nombres={elegida !== null} /></div>}
       <p className="text-xl font-black">{p.pregunta}</p>
       <Opciones p={p} elegida={elegida} responder={responderEval} aviso={toque.aviso} />
       {elegida !== null && (

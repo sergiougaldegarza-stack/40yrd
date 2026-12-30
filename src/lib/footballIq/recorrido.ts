@@ -11,7 +11,7 @@ import type { NombreNivel } from "./niveles";
 export const ACREDITA = 0.8; // Checo: se acredita con 80 %
 export const POR_INTENTO = 15; // Checo: mínimo 15 preguntas por nivel
 
-export type Pregunta = { id?: string; d?: Dibujo; toque?: (b: Blanco) => string | null; pregunta: string; opciones: string[]; correcta: number; porque: string; leccion?: string; tema?: string };
+export type Pregunta = { id?: string; d?: Dibujo; orden?: number[]; toque?: (b: Blanco) => string | null; pregunta: string; opciones: string[]; correcta: number; porque: string; leccion?: string; tema?: string };
 export type Leccion = { id: string; titulo: string; terminos: Record<string, string>; pantallas: { texto: string; d?: Dibujo }[]; preguntas: Pregunta[] };
 export type Etapa = { titulo: string; lecciones: Leccion[] };
 export type Nivel = { nivel: NombreNivel; etapas: Etapa[]; banco: Pregunta[]; reparto: [string, number][]; muestra?: string };
@@ -57,7 +57,9 @@ const mezclar = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i
 /** Respuestas en otro orden, sin perder cuál es la correcta. */
 export const barajar = (p: Pregunta): Pregunta => {
   const o = mezclar(p.opciones.map((_, i) => i));
-  return { ...p, opciones: o.map((i) => p.opciones[i]), correcta: o.indexOf(p.correcta) };
+  // Varios dibujos: van en orden al azar (y sin nombre hasta contestar).
+  const orden = Array.isArray(p.d) ? mezclar(p.d.map((_, i) => i)) : undefined;
+  return { ...p, orden, opciones: o.map((i) => p.opciones[i]), correcta: o.indexOf(p.correcta) };
 };
 /** Un intento: respeta el reparto por tema, prefiere las que no salieron antes y mezcla todo. */
 export function armarIntento(nv: Nivel, usadas: string[]): Pregunta[] {

@@ -144,11 +144,16 @@ export function CampoCompleto({ v, onToca }: { v: VistaCampo; onToca?: (b: Blanc
 }
 
 /** Pinta cualquier dibujo del recorrido: campo completo, un diagrama o varios lado a lado. */
-export function VerDibujo({ d, onToca }: { d: Dibujo; onToca?: (b: Blanco) => void }) {
+export function VerDibujo({ d, onToca, orden, nombres = true }: { d: Dibujo; onToca?: (b: Blanco) => void; orden?: number[]; nombres?: boolean }) {
   if (esCampo(d)) return <CampoCompleto v={d} onToca={onToca} />;
   if (Array.isArray(d)) return (
     <div className={`grid gap-1.5 grid-cols-1 ${d.length > 2 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
-      {d.map((x, i) => <figure key={i} onClick={onToca && (() => onToca({ tipo: "dibujo", i }))} className={onToca ? "cursor-pointer" : undefined}><Campo d={x} /><figcaption className="mt-0.5 text-center text-xs font-bold">{x.nombre}</figcaption></figure>)}
+      {(orden ?? d.map((_, i) => i)).map((i) => (
+        <figure key={i} onClick={onToca && (() => onToca({ tipo: "dibujo", i }))} className={onToca ? "cursor-pointer rounded-lg ring-2 ring-transparent hover:ring-marca" : undefined}>
+          <Campo d={d[i]} />
+          {nombres && <figcaption className="mt-0.5 text-center text-xs font-bold">{d[i].nombre}</figcaption>}
+        </figure>
+      ))}
     </div>
   );
   return <Campo d={d} onToca={onToca} />;
