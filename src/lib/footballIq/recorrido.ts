@@ -15,7 +15,8 @@ export const POR_INTENTO = 15; // Checo: mínimo 15 preguntas por nivel
 export type Pregunta = { id?: string; d?: Dibujo; orden?: number[]; toque?: (b: Blanco) => string | null; pregunta: string; opciones: string[]; correcta: number; porque: string; leccion?: string; tema?: string };
 export type Leccion = { id: string; titulo: string; terminos: Record<string, string>; pantallas: { texto: string; d?: Dibujo }[]; preguntas: Pregunta[] };
 export type Etapa = { titulo: string; lecciones: Leccion[] };
-export type Nivel = { nivel: NombreNivel; etapas: Etapa[]; banco: Pregunta[]; reparto: [string, number][]; muestra?: string };
+/** evaluacion: el nivel ya tiene banco (vive en el servidor, con sus respuestas). */
+export type Nivel = { nivel: NombreNivel; etapas: Etapa[]; evaluacion: boolean; muestra?: string };
 
 const infantil: Nivel = {
   nivel: "Infantil",
@@ -27,8 +28,7 @@ const infantil: Nivel = {
       preguntas: l.preguntas.map((q, i) => ({ ...q, d: DIBUJOS[`${l.id}/q${i + 1}`], toque: TOQUES[`${l.id}/q${i + 1}`] })),
     })),
   })),
-  banco: INF.banco.map((b) => ({ ...b, d: DIBUJOS[b.id], toque: TOQUES[b.id] })),
-  reparto: INF.reparto as [string, number][],
+  evaluacion: true,
 };
 
 // ——— Juvenil: qb_juvenil.json (hilo de contenido); dibujos: dibujosJuvenil.ts ———
@@ -42,8 +42,7 @@ const juvenil: Nivel = {
       preguntas: l.preguntas.map((q, i) => ({ ...q, d: DIBUJOS_J[`${l.id}/q${i + 1}`], toque: TOQUES_J[`${l.id}/q${i + 1}`] })),
     })),
   })),
-  banco: JUV.banco.map((b) => ({ ...b, d: DIBUJOS_J[b.id], toque: TOQUES_J[b.id] })),
-  reparto: JUV.reparto as [string, number][],
+  evaluacion: true,
 };
 
 export const RECORRIDO_QB: Nivel[] = [infantil, juvenil];
@@ -56,12 +55,5 @@ export const barajar = (p: Pregunta): Pregunta => {
   const orden = Array.isArray(p.d) ? mezclar(p.d.map((_, i) => i)) : undefined;
   return { ...p, orden, opciones: o.map((i) => p.opciones[i]), correcta: o.indexOf(p.correcta) };
 };
-/** Un intento: respeta el reparto por tema, prefiere las que no salieron antes y mezcla todo. */
-export function armarIntento(nv: Nivel, usadas: string[]): Pregunta[] {
-  const elegidas: Pregunta[] = [];
-  for (const [tema, n] of nv.reparto) {
-    const del = mezclar(nv.banco.filter((b) => b.tema === tema));
-    elegidas.push(...[...del.filter((b) => !usadas.includes(b.id!)), ...del.filter((b) => usadas.includes(b.id!))].slice(0, n));
-  }
-  return mezclar(elegidas).map(barajar);
-}
+/** Dibujo y forma de tocar de una pregunta del banco (el texto y las opciones llegan del servidor). */
+export const dibujoBanco = (id: string) => ({ d: DIBUJOS[id] ?? DIBUJOS_J[id], toque: TOQUES[id] ?? TOQUES_J[id] });

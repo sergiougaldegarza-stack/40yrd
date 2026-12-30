@@ -1,0 +1,609 @@
+{
+ "banco": [
+  {
+   "id": "INF-01",
+   "leccion": "0.1",
+   "tema": "El juego",
+   "pregunta": "¿Qué acaba de pasar?",
+   "opciones": [
+    "Touchdown",
+    "Primer down",
+    "Snap"
+   ],
+   "correcta": 0,
+   "porque": "Llegó con el balón a la zona de anotación del rival."
+  },
+  {
+   "id": "INF-02",
+   "leccion": "0.4",
+   "tema": "El juego",
+   "pregunta": "¿Cuántas yardas faltan para el primer down?",
+   "opciones": [
+    "3",
+    "7",
+    "10"
+   ],
+   "correcta": 0,
+   "porque": "Avanzó 7 de las 10. Faltan 3."
+  },
+  {
+   "id": "INF-03",
+   "leccion": "0.4",
+   "tema": "El juego",
+   "pregunta": "¿Qué ganó la ofensiva?",
+   "opciones": [
+    "Cuatro oportunidades nuevas",
+    "6 puntos",
+    "Nada"
+   ],
+   "correcta": 0,
+   "porque": "Avanzó las 10 yardas y empieza otra vez en primer down."
+  },
+  {
+   "id": "INF-04",
+   "leccion": "1.3",
+   "tema": "Formaciones y lado fuerte",
+   "pregunta": "¿Cuál es el lado fuerte?",
+   "opciones": [
+    "Izquierdo",
+    "Derecho"
+   ],
+   "correcta": 0,
+   "porque": "El ala cerrada está a la izquierda."
+  },
+  {
+   "id": "INF-05",
+   "leccion": "1.7",
+   "tema": "Formaciones y lado fuerte",
+   "pregunta": "¿Qué formación es?",
+   "opciones": [
+    "I",
+    "Wing T",
+    "Double Wing"
+   ],
+   "correcta": 1,
+   "porque": "Hay un ala, solo de un lado."
+  },
+  {
+   "id": "INF-06",
+   "leccion": "1.8",
+   "tema": "Formaciones y lado fuerte",
+   "pregunta": "¿Qué formación es?",
+   "opciones": [
+    "I",
+    "Wing T",
+    "Double Wing"
+   ],
+   "correcta": 2,
+   "porque": "Hay un ala cerrada y un ala de cada lado."
+  },
+  {
+   "id": "INF-07",
+   "leccion": "1.4",
+   "tema": "Huecos y hueco libre",
+   "pregunta": "¿Qué hueco es?",
+   "opciones": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "correcta": 0,
+   "porque": "Está entre el centro y el guardia."
+  },
+  {
+   "id": "INF-08",
+   "leccion": "1.5",
+   "tema": "Huecos y hueco libre",
+   "pregunta": "¿Qué hueco es?",
+   "opciones": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "correcta": 3,
+   "porque": "Está por fuera del ala cerrada."
+  },
+  {
+   "id": "INF-09",
+   "leccion": "1.5",
+   "tema": "Huecos y hueco libre",
+   "pregunta": "¿Qué hueco es?",
+   "opciones": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "correcta": 2,
+   "porque": "Está entre el tackle y el ala cerrada."
+  },
+  {
+   "id": "INF-10",
+   "leccion": "1.10",
+   "tema": "Huecos y hueco libre",
+   "pregunta": "¿Qué hueco está libre?",
+   "opciones": [
+    "A",
+    "B",
+    "C"
+   ],
+   "correcta": 2,
+   "porque": "En A y B hay un defensivo; en C, nadie."
+  },
+  {
+   "id": "INF-11",
+   "leccion": "1.10",
+   "tema": "Huecos y hueco libre",
+   "pregunta": "¿Qué hueco está libre?",
+   "opciones": [
+    "A",
+    "B",
+    "C"
+   ],
+   "correcta": 0,
+   "porque": "En B y C hay un defensivo; en A, nadie."
+  },
+  {
+   "id": "INF-12",
+   "leccion": "1.9",
+   "tema": "Huecos y hueco libre",
+   "pregunta": "¿Qué frente es?",
+   "opciones": [
+    "5-2",
+    "6-2",
+    "4-4"
+   ],
+   "correcta": 0,
+   "porque": "Hay 5 al frente y 2 apoyadores."
+  },
+  {
+   "id": "INF-13",
+   "leccion": "2.2",
+   "tema": "Rutas",
+   "pregunta": "¿Qué ruta es?",
+   "opciones": [
+    "Go",
+    "Slant",
+    "Out corto"
+   ],
+   "correcta": 0,
+   "porque": "Va recta, sin quiebre."
+  },
+  {
+   "id": "INF-14",
+   "leccion": "2.3",
+   "tema": "Rutas",
+   "pregunta": "¿Qué ruta es?",
+   "opciones": [
+    "Slant",
+    "Flat",
+    "Curl corto"
+   ],
+   "correcta": 0,
+   "porque": "Corta en diagonal hacia el centro."
+  },
+  {
+   "id": "INF-15",
+   "leccion": "2.4",
+   "tema": "Rutas",
+   "pregunta": "¿Qué ruta es?",
+   "opciones": [
+    "Flat",
+    "Out corto",
+    "Go"
+   ],
+   "correcta": 0,
+   "porque": "Sale desde atrás, corto y hacia la orilla."
+  },
+  {
+   "id": "INF-16",
+   "leccion": "2.5",
+   "tema": "Rutas",
+   "pregunta": "¿Qué ruta es?",
+   "opciones": [
+    "Flat",
+    "Slant",
+    "Out corto"
+   ],
+   "correcta": 2,
+   "porque": "Primero sube y luego dobla hacia la orilla."
+  },
+  {
+   "id": "INF-17",
+   "leccion": "2.6",
+   "tema": "Rutas",
+   "pregunta": "¿Qué ruta es?",
+   "opciones": [
+    "Curl corto",
+    "Out corto",
+    "Go"
+   ],
+   "correcta": 0,
+   "porque": "Se detiene y voltea hacia el quarterback."
+  },
+  {
+   "id": "INF-18",
+   "leccion": "2.5",
+   "tema": "Rutas",
+   "pregunta": "¿Quién va hacia el centro del campo?",
+   "opciones": [
+    "El de la slant",
+    "El del out corto"
+   ],
+   "correcta": 0,
+   "porque": "La slant va al centro y el out corto a la orilla."
+  },
+  {
+   "id": "INF-19",
+   "leccion": "3.1",
+   "tema": "Carrera o pase, y qué carrera es",
+   "pregunta": "¿Carrera o pase?",
+   "opciones": [
+    "Carrera",
+    "Pase"
+   ],
+   "correcta": 1,
+   "porque": "Retroceden para proteger al quarterback."
+  },
+  {
+   "id": "INF-20",
+   "leccion": "3.3",
+   "tema": "Carrera o pase, y qué carrera es",
+   "pregunta": "¿Qué carrera es?",
+   "opciones": [
+    "Dive",
+    "Sweep",
+    "Trap"
+   ],
+   "correcta": 1,
+   "porque": "Todos corren hacia la orilla."
+  },
+  {
+   "id": "INF-21",
+   "leccion": "3.4",
+   "tema": "Carrera o pase, y qué carrera es",
+   "pregunta": "¿Qué carrera es?",
+   "opciones": [
+    "Dive",
+    "Sweep",
+    "Trap"
+   ],
+   "correcta": 2,
+   "porque": "Un guardia jala y bloquea al que dejaron pasar."
+  },
+  {
+   "id": "INF-22",
+   "leccion": "4.2",
+   "tema": "Individual o zona",
+   "pregunta": "¿Individual o zona?",
+   "opciones": [
+    "Individual",
+    "Zona"
+   ],
+   "correcta": 0,
+   "porque": "Cada defensivo siguió a su jugador."
+  },
+  {
+   "id": "INF-23",
+   "leccion": "4.2",
+   "tema": "Individual o zona",
+   "pregunta": "¿Individual o zona?",
+   "opciones": [
+    "Individual",
+    "Zona"
+   ],
+   "correcta": 1,
+   "porque": "Cada defensivo cuidó su lugar."
+  },
+  {
+   "id": "INF-24",
+   "leccion": "4.2",
+   "tema": "Individual o zona",
+   "pregunta": "¿Qué está haciendo ese esquinero?",
+   "opciones": [
+    "Cuida un lugar",
+    "Sigue al receptor"
+   ],
+   "correcta": 0,
+   "porque": "Juega zona: se quedó en su parte del campo."
+  },
+  {
+   "id": "INF-25",
+   "leccion": "5.1",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿Por qué hueco mandas al corredor?",
+   "opciones": [
+    "A",
+    "B"
+   ],
+   "correcta": 0,
+   "porque": "En el A no hay nadie de la línea defensiva."
+  },
+  {
+   "id": "INF-26",
+   "leccion": "5.2",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿Está abierto el camino por fuera?",
+   "opciones": [
+    "Sí",
+    "No"
+   ],
+   "correcta": 1,
+   "porque": "Nadie bloqueó al último defensivo."
+  },
+  {
+   "id": "INF-27",
+   "leccion": "5.3",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿A quién le lanzas?",
+   "opciones": [
+    "Al receptor",
+    "Al ala cerrada"
+   ],
+   "correcta": 1,
+   "porque": "Quedó sola a 5 yardas."
+  },
+  {
+   "id": "INF-28",
+   "leccion": "5.4",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿A quién le lanzas?",
+   "opciones": [
+    "Izquierdo",
+    "Derecho"
+   ],
+   "correcta": 1,
+   "porque": "El derecho rebasó a su defensivo."
+  },
+  {
+   "id": "INF-29",
+   "leccion": "5.5",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿A quién le lanzas?",
+   "opciones": [
+    "Largo",
+    "Medio",
+    "Corto"
+   ],
+   "correcta": 2,
+   "porque": "Es el único que quedó solo."
+  },
+  {
+   "id": "INF-30",
+   "leccion": "5.5",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "Miras del largo al corto. ¿A quién le lanzas?",
+   "opciones": [
+    "Largo",
+    "Medio",
+    "Corto"
+   ],
+   "correcta": 0,
+   "porque": "Es el primero que ves solo."
+  },
+  {
+   "id": "INF-31",
+   "leccion": "0.3",
+   "tema": "El juego",
+   "pregunta": "¿Quién entrega el balón para empezar la jugada?",
+   "opciones": [
+    "El centro",
+    "El quarterback",
+    "Un defensivo"
+   ],
+   "correcta": 0,
+   "porque": "El centro tiene el balón en el piso y hace el snap."
+  },
+  {
+   "id": "INF-32",
+   "leccion": "0.5",
+   "tema": "El juego",
+   "pregunta": "¿Qué hizo el quarterback?",
+   "opciones": [
+    "Lo entregó",
+    "Lo lanzó",
+    "Corrió con él"
+   ],
+   "correcta": 0,
+   "porque": "Le dio el balón en la mano al corredor."
+  },
+  {
+   "id": "INF-33",
+   "leccion": "0.4",
+   "tema": "El juego",
+   "pregunta": "¿Quién tiene ahora el balón?",
+   "opciones": [
+    "El rival",
+    "El mismo equipo"
+   ],
+   "correcta": 0,
+   "porque": "No avanzó las 10 yardas en sus cuatro oportunidades."
+  },
+  {
+   "id": "INF-34",
+   "leccion": "1.6",
+   "tema": "Formaciones y lado fuerte",
+   "pregunta": "¿Qué formación es?",
+   "opciones": [
+    "I",
+    "Wing T",
+    "Double Wing"
+   ],
+   "correcta": 0,
+   "porque": "El quarterback, el fullback y el corredor están en fila."
+  },
+  {
+   "id": "INF-35",
+   "leccion": "1.2",
+   "tema": "Formaciones y lado fuerte",
+   "pregunta": "Toca al fullback.",
+   "opciones": [
+    "El primero detrás del quarterback",
+    "El último de la fila",
+    "El de la orilla"
+   ],
+   "correcta": 0,
+   "porque": "El fullback va más cerca de la línea que el otro corredor."
+  },
+  {
+   "id": "INF-36",
+   "leccion": "1.1",
+   "tema": "Formaciones y lado fuerte",
+   "pregunta": "¿Quién es?",
+   "opciones": [
+    "Guardia",
+    "Tackle",
+    "Ala cerrada"
+   ],
+   "correcta": 0,
+   "porque": "Los guardias están a los lados del centro."
+  },
+  {
+   "id": "INF-37",
+   "leccion": "1.9",
+   "tema": "Huecos y hueco libre",
+   "pregunta": "¿Cuántos apoyadores hay?",
+   "opciones": [
+    "2",
+    "4",
+    "8"
+   ],
+   "correcta": 1,
+   "porque": "Los apoyadores son los cuatro que están detrás de la línea defensiva."
+  },
+  {
+   "id": "INF-38",
+   "leccion": "1.9",
+   "tema": "Huecos y hueco libre",
+   "pregunta": "Toca a un apoyador.",
+   "opciones": [
+    "Uno pegado a la línea de golpeo",
+    "Uno parado unos pasos atrás"
+   ],
+   "correcta": 1,
+   "porque": "La línea defensiva va pegada; el apoyador, detrás."
+  },
+  {
+   "id": "INF-39",
+   "leccion": "1.10",
+   "tema": "Huecos y hueco libre",
+   "pregunta": "¿Hacia qué lado del centro conviene correr?",
+   "opciones": [
+    "Izquierdo",
+    "Derecho"
+   ],
+   "correcta": 0,
+   "porque": "El A izquierdo está libre."
+  },
+  {
+   "id": "INF-40",
+   "leccion": "2.6",
+   "tema": "Rutas",
+   "pregunta": "Faltan 5 yardas. ¿Qué ruta se detiene justo ahí?",
+   "opciones": [
+    "Go",
+    "Flat",
+    "Curl corto"
+   ],
+   "correcta": 2,
+   "porque": "Sube 5 yardas, se detiene y voltea."
+  },
+  {
+   "id": "INF-41",
+   "leccion": "2.5",
+   "tema": "Rutas",
+   "pregunta": "¿Cuáles dos van hacia la orilla?",
+   "opciones": [
+    "Flat y out corto",
+    "Slant y go"
+   ],
+   "correcta": 0,
+   "porque": "La slant va al centro y la go va derecha."
+  },
+  {
+   "id": "INF-42",
+   "leccion": "2.1",
+   "tema": "Rutas",
+   "pregunta": "Toca el quiebre.",
+   "opciones": [
+    "Inicio",
+    "Corte",
+    "Final"
+   ],
+   "correcta": 1,
+   "porque": "El quiebre es donde cambia de dirección."
+  },
+  {
+   "id": "INF-43",
+   "leccion": "5.1",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "Vas a correr dive. ¿A qué hueco?",
+   "opciones": [
+    "A derecho",
+    "B derecho",
+    "A izquierdo",
+    "B izquierdo"
+   ],
+   "correcta": 3,
+   "porque": "Es el único sin un defensivo de la línea."
+  },
+  {
+   "id": "INF-44",
+   "leccion": "5.2",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿A quién miras primero?",
+   "opciones": [
+    "Al último defensivo de la orilla",
+    "Al safety",
+    "Al defensivo frente al centro"
+   ],
+   "correcta": 0,
+   "porque": "Si queda bloqueado, el camino por fuera se abre."
+  },
+  {
+   "id": "INF-45",
+   "leccion": "5.5",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿Qué jugada es?",
+   "opciones": [
+    "Curl corto",
+    "Go",
+    "Flood"
+   ],
+   "correcta": 2,
+   "porque": "Flood llena un lado con tres rutas a distinta profundidad."
+  }
+ ],
+ "reparto": [
+  [
+   "El juego",
+   2
+  ],
+  [
+   "Formaciones y lado fuerte",
+   2
+  ],
+  [
+   "Huecos y hueco libre",
+   3
+  ],
+  [
+   "Rutas",
+   3
+  ],
+  [
+   "Carrera o pase, y qué carrera es",
+   1
+  ],
+  [
+   "Individual o zona",
+   1
+  ],
+  [
+   "Jugadas: a dónde va el balón",
+   3
+  ]
+ ]
+}

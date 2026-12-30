@@ -3,16 +3,24 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Lock, Play, RotateCcw, X } from "lucide-react";
 import { VerDibujo } from "./Campo";
 import { NIVELES, type NombreNivel } from "@/lib/footballIq/niveles";
-import { ACREDITA, POR_INTENTO, armarIntento, barajar, type Leccion, type Nivel, type Pregunta } from "@/lib/footballIq/recorrido";
+import { ACREDITA, POR_INTENTO, barajar, dibujoBanco, type Leccion, type Nivel, type Pregunta } from "@/lib/footballIq/recorrido";
+import { cargarAvance, iniciarIntento, leccionHecha, preguntaVisible, responder, traerDelAparato, type AvanceCuenta, type Ref } from "@/app/(publico)/football-iq/acciones";
+import type { Resumen } from "@/lib/footballIq/evaluacion.server";
 import type { Blanco } from "@/lib/footballIq/dibujosInfantil";
 
-/** Avance guardado en este dispositivo (muestra). Para guardarlo por atleta hace falta una tabla en la base. */
+/** Avance: en la cuenta si hay sesión (lo escribe el servidor); si no, en este aparato. */
 type Avance = { hechas: string[]; acreditados: string[]; mejor: Record<string, number>; usadas: Record<string, string[]>; puntos: Record<string, number> };
 const VACIO: Avance = { hechas: [], acreditados: [], mejor: {}, usadas: {}, puntos: {} };
 /** Score aprobado: cada nivel vale sus puntos (20/30/35/15); 80 % aciertos y 20 % rapidez; cuenta el mejor intento. */
 const puntosIntento = (n: NombreNivel, aciertos: number, rapidez: number) => info(n).puntos * (0.8 * aciertos + 0.2 * rapidez);
 /** Solo suman los niveles acreditados (los rangos del Score van por nivel). */
 const scoreTotal = (a: Avance) => a.acreditados.reduce((x, n) => x + (a.puntos?.[n] ?? 0), 0);
+const EMPTY: string[] = [];
+const deCuenta = (c: AvanceCuenta): Avance => ({
+  hechas: c.hechas, usadas: c.usadas,
+  acreditados: NIVELES.map((n) => n.nombre).filter((n) => c.niveles.some((x) => x.nivel === n && x.acreditado)),
+  mejor: Object.fromEntries(c.niveles.map((x) => [x.nivel, x.mejor])), puntos: Object.fromEntries(c.niveles.map((x) => [x.nivel, x.puntos])),
+});
 const fmt = (x: number) => (Math.round(x * 10) / 10).toLocaleString("es-MX");
 function leer(clave: string): Avance {
   try { return { ...VACIO, ...JSON.parse(localStorage.getItem(clave) ?? "{}") }; } catch { return VACIO; }
@@ -135,56 +143,89 @@ function VerLeccion({ l, color, glosario, salir, terminar }: { l: Leccion; color
   );
 }
 
-/** Evaluación del nivel: 15 preguntas con dibujo, barra de tiempo y nadie reprueba. */
-function Evaluacion({ nv, usadas, score, salir, alTerminar, irALeccion }: { nv: Nivel; usadas: string[]; score: number; salir: () => void; alTerminar: (ok: number, total: number, ids: string[], rapidez: number) => void; irALeccion: (id: string) => void }) {
+/** Evaluación del nivel: 15 preguntas con dibujo y barra de tiempo; la califica el servidor. Nadie reprueba. */
+function Evaluacion({ nv, pos, usadas, score, salir, alTerminar, irALeccion }: { nv: Nivel; pos: string; usadas: string[]; score: number; salir: () => void; alTerminar: (r: Resumen & { score: number | null }, ids: string[]) => void; irALeccion: (id: string) => void }) {
   const nf = info(nv.nivel);
-  const [preguntas] = useState(() => armarIntento(nv, usadas));
+  const [preguntas, setPreguntas] = useState<Pregunta[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const ref = useRef<Ref | null>(null);
+  const cola = useRef<Promise<unknown>>(Promise.resolve()); // una llamada al servidor a la vez
   const [k, setK] = useState(0);
   const [elegida, setElegida] = useState<number | null>(null);
-  const [fallas, setFallas] = useState<string[]>([]);
+  const [resp, setResp] = useState<{ correcta: number; porque: string } | null>(null);
+  const [fin, setFin] = useState<(Resumen & { score: number | null }) | null>(null);
   const [resta, setResta] = useState(1);
-  const [rapidez, setRapidez] = useState<number[]>([]); // tiempo que sobró en cada acierto (0 a 1)
-  const avisado = useRef(false);
-  const p = preguntas[k];
-  const fin = k >= preguntas.length;
-  const responderEval = (i: number) => { setElegida(i); if (i !== p.correcta) setFallas((f) => [...f, p.leccion!]); else setRapidez((r) => [...r, resta]); };
-  const toque = useToque(p, elegida, responderEval);
+  const [usadas0] = useState(usadas); // las del intento anterior, fijas mientras dura este
+  const pedir = <T,>(f: () => Promise<T>) => { const pr = cola.current.then(f); cola.current = pr.catch(() => null); return pr; };
+
+  useEffect(() => {
+    let vivo = true;
+    iniciarIntento(pos, nv.nivel, usadas0).then((r) => {
+      if (!vivo) return;
+      if ("error" in r) { setError(r.error ?? "No se pudo empezar."); return; }
+      ref.current = r.ref;
+      setPreguntas(r.preguntas.map((q) => { const { d, toque } = dibujoBanco(q.id); return { ...q, d, toque, correcta: -1, porque: "", orden: Array.isArray(d) ? mezclarOrden(d.length) : undefined }; }));
+    }).catch(() => vivo && setError("No se pudo empezar. Revisa tu conexión."));
+    return () => { vivo = false; };
+  }, [pos, nv.nivel, usadas0]);
+
+  const p = preguntas?.[k];
+  const contestar = (i: number) => {
+    if (!p || elegida !== null) return;
+    setElegida(i);
+    const kk = k;
+    pedir(() => responder(ref.current!, kk, i >= 0 ? p.opciones[i] : null)).then((r) => {
+      if (!r || "error" in r) { setError(r?.error ?? "Se perdió la conexión."); return; }
+      ref.current = r.ref;
+      setResp({ correcta: p.opciones.indexOf(r.correcta), porque: r.porque });
+      if (r.fin) { setFin(r.fin); alTerminar(r.fin, preguntas!.map((x) => x.id!)); }
+    }).catch(() => setError("Se perdió la conexión."));
+  };
+  const pc = p && resp ? { ...p, correcta: resp.correcta, porque: resp.porque } : p;
+  const toque = useToque(p, elegida, contestar);
 
   useEffect(() => {
     if (!p || elegida !== null) return;
     let id = 0;
-    // El reloj arranca cuando el dibujo y la pregunta ya se ven completos.
+    // El reloj arranca cuando el dibujo y la pregunta ya se ven completos; el servidor toma la hora.
     const raf = requestAnimationFrame(() => requestAnimationFrame(() => {
+      const kk = k;
+      pedir(() => preguntaVisible(ref.current!, kk)).then((r) => { if (r) ref.current = r; });
       const inicio = performance.now();
       id = window.setInterval(() => {
         const r = 1 - (performance.now() - inicio) / (nf.segundos * 1000);
         setResta(Math.max(0, r));
-        if (r <= 0) { clearInterval(id); setElegida(-1); setFallas((f) => [...f, p.leccion!]); }
+        if (r <= 0) { clearInterval(id); contestar(-1); }
       }, 100);
     }));
     return () => { cancelAnimationFrame(raf); clearInterval(id); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [p, elegida, nf.segundos]);
 
-  useEffect(() => {
-    if (fin && !avisado.current) { avisado.current = true; alTerminar(preguntas.length - fallas.length, preguntas.length, preguntas.map((x) => x.id!), rapidez.reduce((a, b) => a + b, 0) / preguntas.length); }
-  }, [fin, fallas.length, preguntas, alTerminar, rapidez]);
+  if (error) return (
+    <div className="flex flex-col items-center gap-3 rounded-xl border-2 border-borde p-5 text-center">
+      <p className="font-bold">{error}</p>
+      <button type="button" className="btn btn-sec" onClick={salir}><ArrowLeft size={16} /> Volver</button>
+    </div>
+  );
+  if (!preguntas) return <p className="text-sm text-suave">Preparando tu evaluación…</p>;
 
-  if (fin) {
-    const ok = preguntas.length - fallas.length;
-    const acredito = ok >= Math.ceil(ACREDITA * preguntas.length);
+  if (fin && k >= preguntas.length) {
+    const { aciertos: ok, total, acredito } = fin;
     const cuenta: Record<string, number> = {};
-    fallas.forEach((f) => (cuenta[f] = (cuenta[f] ?? 0) + 1));
+    fin.fallas.forEach((f) => (cuenta[f] = (cuenta[f] ?? 0) + 1));
     const repasar = Object.entries(cuenta).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([id]) => lecciones(nv).find((l) => l.id === id)).filter(Boolean) as Leccion[];
     return (
       <div className="flex flex-col items-center gap-3 rounded-xl border-2 p-5 text-center" style={{ borderColor: nf.color }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {acredito && <img src={nf.escudo} alt={`Escudo ${nf.nombre}`} className="h-24 w-24" />}
-        <p className="num text-4xl font-black">{ok} de {preguntas.length}</p>
-        <p className="text-xs text-suave">Resultado de esta evaluación: {Math.round((ok / preguntas.length) * 100)} %</p>
+        <p className="num text-4xl font-black">{ok} de {total}</p>
+        <p className="text-xs text-suave">Resultado de esta evaluación: {Math.round((ok / total) * 100)} %</p>
         <div className="w-full rounded-xl bg-black/30 py-3">
           <p className="text-xs font-bold uppercase tracking-wide text-suave">Tu Score Football IQ</p>
-          <p className="num text-6xl font-black leading-none" style={{ color: nf.color }}>{fmt(score)}<span className="text-xl text-suave"> / 100</span></p>
-          <p className="mt-1 text-xs text-suave">{acredito ? "" : `Tus puntos de ${nf.nombre} se suman al acreditar. `}Este intento: {fmt(puntosIntento(nv.nivel, ok / preguntas.length, rapidez.reduce((a, b) => a + b, 0) / preguntas.length))} de {nf.puntos} puntos de {nf.nombre}. Cuenta tu mejor intento.</p>
+          <p className="num text-6xl font-black leading-none" style={{ color: nf.color }}>{fmt(fin.score ?? score)}<span className="text-xl text-suave"> / 100</span></p>
+          <p className="mt-1 text-xs text-suave">{acredito ? "" : `Tus puntos de ${nf.nombre} se suman al acreditar. `}Este intento: {fmt(fin.puntos)} de {nf.puntos} puntos de {nf.nombre}. Cuenta tu mejor intento.</p>
+          <p className="mt-1 text-[11px] text-suave">{fin.score === null ? "Se guardó en este aparato. Entra con tu cuenta para guardarlo en tu perfil." : "Guardado en tu cuenta."}</p>
         </div>
         {acredito ? (
           <>
@@ -195,7 +236,7 @@ function Evaluacion({ nv, usadas, score, salir, alTerminar, irALeccion }: { nv: 
         ) : (
           <>
             <p className="text-xl font-black text-oro">¡Ya casi!{repasar[0] ? ` Repasa «${repasar[0].titulo}» y vuelve a intentarlo.` : " Vuelve a intentarlo."}</p>
-            <p className="text-sm text-suave">Te faltan {Math.ceil(ACREDITA * preguntas.length) - ok} aciertos. Cada intento trae preguntas distintas.</p>
+            <p className="text-sm text-suave">Te faltan {Math.ceil(ACREDITA * total) - ok} aciertos. Cada intento trae preguntas distintas.</p>
             <div className="flex w-full flex-col gap-2">
               {repasar.map((l) => <button key={l.id} type="button" className="btn btn-marca" onClick={() => irALeccion(l.id)}>Repasar: {l.titulo}</button>)}
               <button type="button" className="btn btn-sec" onClick={salir}><RotateCcw size={16} /> Intentar otra vez</button>
@@ -205,6 +246,7 @@ function Evaluacion({ nv, usadas, score, salir, alTerminar, irALeccion }: { nv: 
       </div>
     );
   }
+  if (!p || !pc) return <p className="text-sm text-suave">Calificando…</p>;
 
   return (
     <div className="flex flex-col gap-3">
@@ -214,26 +256,45 @@ function Evaluacion({ nv, usadas, score, salir, alTerminar, irALeccion }: { nv: 
         <span className="num text-sm font-bold text-suave">{k + 1} de {preguntas.length}</span>
       </div>
       <div className="h-2.5 overflow-hidden rounded bg-borde"><i className="block h-full rounded bg-oro transition-[width] duration-100" style={{ width: `${(elegida === null ? resta : 0) * 100}%` }} /></div>
-      {p.d && <div className="rounded-xl bg-[#0b1222] p-1.5"><VerDibujo d={p.d} onToca={toque.onToca} pista={toque.pista} orden={p.orden} nombres={elegida !== null} /></div>}
+      {p.d && <div className="rounded-xl bg-[#0b1222] p-1.5"><VerDibujo d={p.d} onToca={toque.onToca} pista={toque.pista} orden={p.orden} nombres={!!resp} /></div>}
       <p className="text-xl font-black">{p.pregunta}</p>
-      <Opciones p={p} elegida={elegida} responder={responderEval} aviso={toque.aviso} />
-      {elegida !== null && (
+      {elegida !== null && !resp ? <p className="rounded-xl border-2 border-borde px-4 py-3 text-base font-bold text-suave">Revisando…</p>
+        : <Opciones p={pc} elegida={elegida} responder={contestar} aviso={toque.aviso} />}
+      {resp && elegida !== null && (
         <>
-          <p className={`text-sm font-bold ${elegida === p.correcta ? "text-excelente" : "text-oro"}`}>{elegida === p.correcta ? "✓ ¡Bien!" : elegida === -1 ? "Se acabó el tiempo." : "Casi."} <span className="font-normal text-suave">{p.porque}</span></p>
-          <button type="button" className="btn btn-marca" onClick={() => { setElegida(null); setResta(1); setK((x) => x + 1); }}>{k === preguntas.length - 1 ? "Ver resultado" : "Siguiente"} <ArrowRight size={16} /></button>
+          <p className={`text-sm font-bold ${elegida === resp.correcta ? "text-excelente" : "text-oro"}`}>{elegida === resp.correcta ? "✓ ¡Bien!" : elegida === -1 ? "Se acabó el tiempo." : "Casi."} <span className="font-normal text-suave">{resp.porque}</span></p>
+          <button type="button" className="btn btn-marca" onClick={() => { setElegida(null); setResp(null); setResta(1); setK((x) => x + 1); }}>{k === preguntas.length - 1 ? "Ver resultado" : "Siguiente"} <ArrowRight size={16} /></button>
         </>
       )}
     </div>
   );
 }
+const mezclarOrden = (n: number) => { const b = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 
 /** Recorrido por niveles: solo se ve tu nivel; lo hecho queda atrás y lo siguiente se abre al terminar. */
 export function Recorrido({ pos, niveles }: { pos: string; niveles: Nivel[] }) {
   const clave = `fiq-avance-${pos}`;
-  const [av, setAv] = useState<Avance>(() => leer(clave));
-  const guardar = useCallback((f: (a: Avance) => Avance) => setAv((a) => { const n = f(a); localStorage.setItem(clave, JSON.stringify(n)); return n; }), [clave]);
+  const [local, setLocal] = useState<Avance>(() => leer(clave));
+  // Con sesión, el avance y el Score vienen de la cuenta (los escribe el servidor); sin sesión, del aparato.
+  const [enCuenta, setEnCuenta] = useState<AvanceCuenta | null>(null);
+  const av: Avance = enCuenta ? deCuenta(enCuenta) : local;
+  const guardar = useCallback((f: (a: Avance) => Avance) => setLocal((a) => { const n = f(a); localStorage.setItem(clave, JSON.stringify(n)); return n; }), [clave]);
   const abierto = (n: NombreNivel) => { const i = NIVELES.findIndex((x) => x.nombre === n); return i === 0 || av.acreditados.includes(NIVELES[i - 1].nombre); };
-  const [ver, setVer] = useState<NombreNivel>(() => [...NIVELES].reverse().find((n) => { const i = NIVELES.indexOf(n); return i === 0 || leer(clave).acreditados.includes(NIVELES[i - 1].nombre); })!.nombre);
+  const ultimoAbierto = (a: Avance) => [...NIVELES].reverse().find((n) => { const i = NIVELES.indexOf(n); return i === 0 || a.acreditados.includes(NIVELES[i - 1].nombre); })!.nombre;
+  const [ver, setVer] = useState<NombreNivel>(() => ultimoAbierto(leer(clave)));
+  useEffect(() => {
+    let vivo = true;
+    cargarAvance(pos).then(async (c) => {
+      if (!vivo || !c) return;
+      const l = leer(clave);
+      // Lo que avanzó en este aparato antes de entrar se pasa a su cuenta.
+      const falta = l.hechas.some((h) => !c.hechas.includes(h)) || l.acreditados.some((n) => !c.niveles.some((x) => x.nivel === n && x.acreditado));
+      const fin = falta ? (await traerDelAparato(pos, { hechas: l.hechas, acreditados: l.acreditados })) ?? c : c;
+      if (!vivo) return;
+      setEnCuenta(fin); setVer(ultimoAbierto(deCuenta(fin)));
+    }).catch(() => null);
+    return () => { vivo = false; };
+  }, [pos, clave]);
   const [modo, setModo] = useState<{ t: "mapa" } | { t: "leccion"; id: string } | { t: "eval" }>({ t: "mapa" });
   const [intento, setIntento] = useState(0);
   const [abiertaEtapa, setAbiertaEtapa] = useState<string | null>(null);
@@ -241,22 +302,31 @@ export function Recorrido({ pos, niveles }: { pos: string; niveles: Nivel[] }) {
   const nf = info(ver);
   const todasL = nv ? lecciones(nv) : [];
   const glosario = useMemo(() => Object.assign({}, ...niveles.flatMap((n) => lecciones(n).map((l) => l.terminos))), [niveles]);
-  const alTerminar = useCallback((ok: number, total: number, ids: string[], rapidez: number) => guardar((a) => ({
-    ...a, mejor: { ...a.mejor, [ver]: Math.max(a.mejor[ver] ?? 0, ok / total) },
-    puntos: { ...a.puntos, [ver]: Math.max(a.puntos?.[ver] ?? 0, puntosIntento(ver, ok / total, rapidez)) },
-    usadas: { ...a.usadas, [ver]: ids },
-    acreditados: ok >= Math.ceil(ACREDITA * total) && !a.acreditados.includes(ver) ? [...a.acreditados, ver] : a.acreditados,
-  })), [guardar, ver]);
+  const alTerminar = useCallback((r: Resumen & { score: number | null }, ids: string[]) => {
+    if (r.score !== null) { cargarAvance(pos).then((c) => c && setEnCuenta(c)); return; }
+    guardar((a) => ({
+      ...a, mejor: { ...a.mejor, [ver]: Math.max(a.mejor[ver] ?? 0, r.aciertos / r.total) },
+      puntos: { ...a.puntos, [ver]: Math.max(a.puntos?.[ver] ?? 0, r.puntos) },
+      usadas: { ...a.usadas, [ver]: ids },
+      acreditados: r.acredito && !a.acreditados.includes(ver) ? [...a.acreditados, ver] : a.acreditados,
+    }));
+  }, [guardar, ver, pos]);
+  const terminarLeccion = (id: string) => {
+    if (enCuenta) {
+      setEnCuenta({ ...enCuenta, hechas: enCuenta.hechas.includes(id) ? enCuenta.hechas : [...enCuenta.hechas, id] });
+      leccionHecha(pos, id).then((c) => c && setEnCuenta(c));
+    } else guardar((a) => ({ ...a, hechas: a.hechas.includes(id) ? a.hechas : [...a.hechas, id] }));
+  };
   const muestra = process.env.NEXT_PUBLIC_VERCEL_ENV !== "production";
   const subir = () => window.scrollTo({ top: 0 });
 
   if (nv && modo.t === "leccion") {
     const l = todasL.find((x) => x.id === modo.id)!;
     return <VerLeccion key={l.id} l={l} color={nf.color} glosario={glosario} salir={() => setModo({ t: "mapa" })}
-      terminar={() => { guardar((a) => ({ ...a, hechas: a.hechas.includes(l.id) ? a.hechas : [...a.hechas, l.id] })); setModo({ t: "mapa" }); subir(); }} />;
+      terminar={() => { terminarLeccion(l.id); setModo({ t: "mapa" }); subir(); }} />;
   }
   if (nv && modo.t === "eval") {
-    return <Evaluacion key={intento} nv={nv} usadas={av.usadas[ver] ?? []} score={scoreTotal(av)} salir={() => { setModo({ t: "mapa" }); setIntento((x) => x + 1); subir(); }}
+    return <Evaluacion key={intento} nv={nv} pos={pos} usadas={av.usadas[ver] ?? EMPTY} score={scoreTotal(av)} salir={() => { setModo({ t: "mapa" }); setIntento((x) => x + 1); subir(); }}
       alTerminar={alTerminar} irALeccion={(id) => { setIntento((x) => x + 1); setModo({ t: "leccion", id }); }} />;
   }
 
@@ -277,7 +347,7 @@ export function Recorrido({ pos, niveles }: { pos: string; niveles: Nivel[] }) {
             <div className="min-w-0">
               <p className="text-xs font-bold uppercase tracking-wide text-suave">Score Football IQ</p>
               <p className="num text-6xl font-black leading-none" style={{ color }}>{fmt(total)}<span className="text-lg text-suave"> / 100</span></p>
-              <p className="mt-1 text-xs text-suave">{ultimo ? `Nivel acreditado: ${ultimo.nombre} · mejor evaluación ${Math.round((av.mejor[ultimo.nombre] ?? 0) * 100)} %` : "Acredita Infantil para ganar tus primeros puntos."}</p>
+              <p className="mt-1 text-xs text-suave">{ultimo ? `Nivel acreditado: ${ultimo.nombre}${av.mejor[ultimo.nombre] ? ` · mejor evaluación ${Math.round(av.mejor[ultimo.nombre] * 100)} %` : ""}` : "Acredita Infantil para ganar tus primeros puntos."}{enCuenta ? " Guardado en tu cuenta." : ""}</p>
             </div>
           </div>
         );
@@ -345,7 +415,7 @@ export function Recorrido({ pos, niveles }: { pos: string; niveles: Nivel[] }) {
         );
       })}
 
-      {nv && nv.banco.length > 0 && (
+      {nv && nv.evaluacion && (
         <button type="button" disabled={!listas} onClick={() => setModo({ t: "eval" })}
           className={`flex w-full items-center gap-3 rounded-xl border-2 border-dashed p-3 text-left ${listas ? "" : "opacity-45"}`} style={{ borderColor: listas ? nf.color : undefined }}>
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-oro/20 text-oro">{listas ? "★" : <Lock size={14} />}</span>
@@ -353,10 +423,10 @@ export function Recorrido({ pos, niveles }: { pos: string; niveles: Nivel[] }) {
           {listas && <span className="text-xs font-bold text-oro">{av.acreditados.includes(ver) ? "Otra vez" : "Presentar"}</span>}
         </button>
       )}
-      {nv && nv.banco.length === 0 && <p className="rounded-xl border-2 border-dashed border-borde p-3 text-sm text-suave">Próximamente: más lecciones y la evaluación de {nf.nombre}.</p>}
+      {nv && !nv.evaluacion && <p className="rounded-xl border-2 border-dashed border-borde p-3 text-sm text-suave">Próximamente: más lecciones y la evaluación de {nf.nombre}.</p>}
       {!nv && <p className="text-sm text-suave">Próximamente.</p>}
 
-      {muestra && (
+      {muestra && !enCuenta && (
         <div className="flex flex-wrap gap-x-4 gap-y-1 rounded-lg border border-dashed border-borde p-2 text-xs text-suave">
           <span className="w-full">Solo en la vista previa:</span>
           <button type="button" className="underline" onClick={() => guardar((a) => ({ ...a, hechas: [...new Set([...a.hechas, ...lecciones(niveles[0]).map((l) => l.id)])] }))}>Marcar lecciones de Infantil como vistas</button>
