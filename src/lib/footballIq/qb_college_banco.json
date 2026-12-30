@@ -1,0 +1,585 @@
+{
+ "banco": [
+  {
+   "id": "COL-01",
+   "leccion": "C1",
+   "tema": "Ritmo y territorio",
+   "pregunta": "¿En qué lado del campo estás?",
+   "opciones": [
+    "En el tuyo",
+    "En territorio rival"
+   ],
+   "porque": "Todavía no pasas la yarda 50.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-02",
+   "leccion": "C1",
+   "tema": "Ritmo y territorio",
+   "pregunta": "¿Qué intentan muchos equipos aquí?",
+   "opciones": [
+    "Buscar el primer down",
+    "Un gol de campo"
+   ],
+   "porque": "Falta una sola yarda y los postes todavía están lejos.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-03",
+   "leccion": "C1",
+   "tema": "Ritmo y territorio",
+   "pregunta": "¿Qué te da puntos con menos riesgo?",
+   "opciones": [
+    "Gol de campo",
+    "Despejar",
+    "Buscar el primer down"
+   ],
+   "porque": "Estás cerca de los postes y faltan 9 yardas. El gol de campo da 3 puntos.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-04",
+   "leccion": "C2",
+   "tema": "Formaciones y frentes",
+   "pregunta": "¿Qué formación es?",
+   "opciones": [
+    "Trips",
+    "Bunch",
+    "2x2"
+   ],
+   "porque": "Hay tres de un lado, separados, y uno del otro.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-05",
+   "leccion": "C2",
+   "tema": "Formaciones y frentes",
+   "pregunta": "¿Cuántos corredores tienes contigo?",
+   "opciones": [
+    "Ninguno",
+    "Uno",
+    "Dos"
+   ],
+   "porque": "En empty los cinco que reciben están repartidos en el campo.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-06",
+   "leccion": "C2",
+   "tema": "Formaciones y frentes",
+   "pregunta": "Toca la formación empty.",
+   "opciones": [
+    "Nadie atrás con el quarterback",
+    "Tres receptores separados de un lado",
+    "Tres receptores muy juntos"
+   ],
+   "porque": "En empty el quarterback está solo atrás.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-07",
+   "leccion": "C3",
+   "tema": "Formaciones y frentes",
+   "pregunta": "¿Qué defensa es?",
+   "opciones": [
+    "3-3-5",
+    "4-2-5",
+    "3-4"
+   ],
+   "porque": "Tres en la línea, tres apoyadores y cinco atrás.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-08",
+   "leccion": "C3",
+   "tema": "Formaciones y frentes",
+   "pregunta": "Toca la defensa nickel.",
+   "opciones": [
+    "La que tiene cinco atrás",
+    "La que tiene cuatro atrás"
+   ],
+   "porque": "Nickel lleva cinco para cuidar el pase.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-09",
+   "leccion": "C3",
+   "tema": "Formaciones y frentes",
+   "pregunta": "¿Es over o under?",
+   "opciones": [
+    "Under",
+    "Over"
+   ],
+   "porque": "El que se abre está del lado contrario al ala cerrada.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-10",
+   "leccion": "C4",
+   "tema": "Rutas",
+   "pregunta": "¿Qué ruta es?",
+   "opciones": [
+    "Comeback",
+    "Curl",
+    "Corner"
+   ],
+   "porque": "Regresa hacia la orilla. El curl voltea hacia el quarterback.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-11",
+   "leccion": "C4",
+   "tema": "Rutas",
+   "pregunta": "Toca el cruce corto.",
+   "opciones": [
+    "El que cruza a menos de 5 yardas",
+    "El que corta a 12 yardas",
+    "El recto",
+    "El que regresa a la orilla"
+   ],
+   "porque": "Va de un lado al otro, casi pegado a la línea.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-12",
+   "leccion": "C4",
+   "tema": "Rutas",
+   "pregunta": "¿Cuándo sueltas el balón? Toca el punto.",
+   "opciones": [
+    "Justo antes del quiebre",
+    "A 5 yardas",
+    "Ya volteado"
+   ],
+   "porque": "Anticipas: el balón llega cuando el receptor voltea.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-13",
+   "leccion": "C5",
+   "tema": "Coberturas",
+   "pregunta": "Después del snap, ¿cuántos safeties hay al fondo?",
+   "opciones": [
+    "Dos",
+    "Uno",
+    "Ninguno"
+   ],
+   "porque": "El que estaba abajo se fue al fondo.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-14",
+   "leccion": "C5",
+   "tema": "Coberturas",
+   "pregunta": "Toca al safety que quedó al fondo.",
+   "opciones": [
+    "El que corrió al centro",
+    "El que bajó"
+   ],
+   "porque": "Rotaron: uno bajó y el otro quedó solo atrás.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-15",
+   "leccion": "C5",
+   "tema": "Coberturas",
+   "pregunta": "Creías que era Cover 2. ¿Qué es?",
+   "opciones": [
+    "Cover 3",
+    "Cover 2",
+    "Cover 4"
+   ],
+   "porque": "Un safety en el centro y los dos esquineros al fondo: son tres.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-16",
+   "leccion": "C6",
+   "tema": "Coberturas",
+   "pregunta": "¿Cuál parece más Cover 4? Tócalo.",
+   "opciones": [
+    "Esquineros separados",
+    "Esquineros cerca"
+   ],
+   "porque": "Separados les es más fácil irse al fondo.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-17",
+   "leccion": "C6",
+   "tema": "Coberturas",
+   "pregunta": "¿Dónde hay menos defensivos?",
+   "opciones": [
+    "En lo corto",
+    "Al fondo"
+   ],
+   "porque": "Hay cuatro al fondo y solo tres en lo corto.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-18",
+   "leccion": "C6",
+   "tema": "Coberturas",
+   "pregunta": "¿A quién le lanzas? Tócalo.",
+   "opciones": [
+    "Corredor",
+    "Uno de los que van al fondo"
+   ],
+   "porque": "El fondo está lleno y él está solo en lo corto.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-19",
+   "leccion": "C7",
+   "tema": "Coberturas",
+   "pregunta": "¿Qué cobertura es?",
+   "opciones": [
+    "Cover 6",
+    "Cover 2",
+    "Tampa 2"
+   ],
+   "porque": "Un esquinero se fue al fondo y el otro se quedó corto.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-20",
+   "leccion": "C7",
+   "tema": "Coberturas",
+   "pregunta": "¿Qué flat está más sola? Tócala.",
+   "opciones": [
+    "Derecha",
+    "Izquierda"
+   ],
+   "porque": "De ese lado el esquinero se fue al fondo.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-21",
+   "leccion": "C7",
+   "tema": "Coberturas",
+   "pregunta": "Del lado izquierdo, ¿dónde hay más espacio? Toca el punto.",
+   "opciones": [
+    "Detrás del esquinero",
+    "Donde está el esquinero"
+   ],
+   "porque": "De ese lado es Cover 2: queda un espacio detrás del esquinero.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-22",
+   "leccion": "C8",
+   "tema": "Coberturas",
+   "pregunta": "¿Qué espacio dejó vacío? Toca el punto.",
+   "opciones": [
+    "Centro corto",
+    "Centro profundo"
+   ],
+   "porque": "El apoyador del centro estaba en lo corto y se fue al fondo.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-23",
+   "leccion": "C8",
+   "tema": "Coberturas",
+   "pregunta": "¿Qué cobertura es?",
+   "opciones": [
+    "2 Man",
+    "Tampa 2",
+    "Cover 1"
+   ],
+   "porque": "Dos cuidan el fondo y los demás juegan individual.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-24",
+   "leccion": "C8",
+   "tema": "Coberturas",
+   "pregunta": "Toca la Tampa 2.",
+   "opciones": [
+    "Apoyador al fondo",
+    "Apoyador en lo corto"
+   ],
+   "porque": "En Tampa 2 el apoyador del centro corre al fondo.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-25",
+   "leccion": "C9",
+   "tema": "Coberturas",
+   "pregunta": "¿A dónde no debes lanzar?",
+   "opciones": [
+    "Al centro corto",
+    "A la orilla"
+   ],
+   "porque": "El robber bajó a esperar el pase al centro.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-26",
+   "leccion": "C9",
+   "tema": "Coberturas",
+   "pregunta": "¿Qué cobertura es?",
+   "opciones": [
+    "Cover 1 con robber",
+    "Cover 2",
+    "Cover 3"
+   ],
+   "porque": "Uno al fondo, los demás individual y uno que espera en el centro.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-27",
+   "leccion": "C9",
+   "tema": "Coberturas",
+   "pregunta": "¿Cuál espera robar el pase? Tócalo.",
+   "opciones": [
+    "El que te mira",
+    "El que sigue a un receptor"
+   ],
+   "porque": "No sigue a nadie: espera tu pase.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-28",
+   "leccion": "C10",
+   "tema": "Coberturas",
+   "pregunta": "¿Cuántos defensivos llegan sin bloqueo?",
+   "opciones": [
+    "Uno",
+    "Dos",
+    "Ninguno"
+   ],
+   "porque": "Vienen seis y solo tienes cinco bloqueadores.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-29",
+   "leccion": "C10",
+   "tema": "Coberturas",
+   "pregunta": "Toca la que parece Cover 0.",
+   "opciones": [
+    "Nadie al fondo",
+    "Un safety al fondo"
+   ],
+   "porque": "El número dice cuántos cuidan el fondo: cero.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-30",
+   "leccion": "C10",
+   "tema": "Coberturas",
+   "pregunta": "¿Es presión?",
+   "opciones": [
+    "No, solo llegan cuatro",
+    "Sí, llegan cinco o más"
+   ],
+   "porque": "Se le llama presión cuando llegan cinco o más.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-31",
+   "leccion": "C11",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿A quién lees? Tócalo.",
+   "opciones": [
+    "Último de la línea, a la derecha",
+    "Otro defensivo"
+   ],
+   "porque": "Es el que nadie bloquea, del lado contrario a la carrera.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-32",
+   "leccion": "C11",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿Quién debe llevar el balón? Tócalo.",
+   "opciones": [
+    "Quarterback",
+    "Corredor"
+   ],
+   "porque": "Cerró y dejó libre su lado.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-33",
+   "leccion": "C11",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿Quién debe llevar el balón? Tócalo.",
+   "opciones": [
+    "Corredor",
+    "Quarterback"
+   ],
+   "porque": "Te esperó a ti, así que entregas.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-34",
+   "leccion": "C12",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "Tu primera lectura cerró. ¿Qué haces?",
+   "opciones": [
+    "Quedarte el balón y seguir",
+    "Entregar al fullback"
+   ],
+   "porque": "Cerró con el fullback, así que sigues hacia la segunda lectura.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-35",
+   "leccion": "C12",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿Quién debe terminar con el balón? Tócalo.",
+   "opciones": [
+    "Quarterback",
+    "Corredor de afuera"
+   ],
+   "porque": "Se fue con el corredor y te dejó el camino.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-36",
+   "leccion": "C13",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿Qué haces?",
+   "opciones": [
+    "Lanzar la glance",
+    "Entregar al corredor"
+   ],
+   "porque": "Subió y dejó solo el espacio a su espalda.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-37",
+   "leccion": "C13",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿A quién lees? Tócalo.",
+   "opciones": [
+    "Apoyador de ese lado",
+    "Safety del otro lado",
+    "Defensivo frente al centro"
+   ],
+   "porque": "Tiene que escoger entre la carrera y la glance.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-38",
+   "leccion": "C14",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿A quién le lanzas? Tócalo.",
+   "opciones": [
+    "Receptor de adentro, izquierda",
+    "Receptor de adentro, derecha",
+    "Receptores de afuera"
+   ],
+   "porque": "El safety escogió al otro y lo dejó solo.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-39",
+   "leccion": "C14",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿Por qué alguien queda solo?",
+   "opciones": [
+    "Son cuatro contra tres",
+    "Son cuatro contra cuatro"
+   ],
+   "porque": "Hay cuatro rutas y solo tres cuidan el fondo.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-40",
+   "leccion": "C15",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿A qué ruta lanzas? Tócala.",
+   "opciones": [
+    "Cruce corto",
+    "Dig"
+   ],
+   "porque": "Se fue hacia atrás y el cruce quedó solo.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-41",
+   "leccion": "C15",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿A qué ruta lanzas? Tócala.",
+   "opciones": [
+    "Dig",
+    "Cruce corto"
+   ],
+   "porque": "Bajó y la dig quedó sola a su espalda.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-42",
+   "leccion": "C16",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿Qué jugada es?",
+   "opciones": [
+    "Mesh",
+    "Shallow cross",
+    "Y-cross"
+   ],
+   "porque": "Son dos cruces cortos, uno para cada lado.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-43",
+   "leccion": "C16",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿A quién le lanzas? Tócalo.",
+   "opciones": [
+    "El que se detuvo",
+    "El que sigue corriendo"
+   ],
+   "porque": "Contra zona, el que se detiene en el espacio queda solo.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-44",
+   "leccion": "C17",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿Lanzas ya?",
+   "opciones": [
+    "No, espero a que lo pase",
+    "Sí, de inmediato"
+   ],
+   "porque": "El apoyador está en el camino del pase.",
+   "correcta": 0
+  },
+  {
+   "id": "COL-45",
+   "leccion": "C18",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿Qué jugada es?",
+   "opciones": [
+    "Screen",
+    "Draw",
+    "Zone read"
+   ],
+   "porque": "Dejaron pasar a la presión y salieron a bloquear delante del corredor.",
+   "correcta": 0
+  }
+ ],
+ "reparto": [
+  [
+   "Ritmo y territorio",
+   1
+  ],
+  [
+   "Formaciones y frentes",
+   2
+  ],
+  [
+   "Rutas",
+   1
+  ],
+  [
+   "Coberturas",
+   6
+  ],
+  [
+   "Jugadas: a dónde va el balón",
+   5
+  ]
+ ]
+}

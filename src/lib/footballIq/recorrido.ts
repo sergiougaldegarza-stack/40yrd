@@ -7,6 +7,8 @@ import INF from "./qb_infantil.json";
 import { DIBUJOS, TOQUES, type Blanco, type Dibujo } from "./dibujosInfantil";
 import JUV from "./qb_juvenil.json";
 import { DIBUJOS_J, TOQUES_J } from "./dibujosJuvenil";
+import COL from "./qb_college.json";
+import { DIBUJOS_C, TOQUES_C } from "./dibujosCollege";
 import type { NombreNivel } from "./niveles";
 
 export const ACREDITA = 0.8; // Checo: se acredita con 80 %
@@ -45,7 +47,21 @@ const juvenil: Nivel = {
   evaluacion: true,
 };
 
-export const RECORRIDO_QB: Nivel[] = [infantil, juvenil];
+// ——— College: qb_college.json (hilo de contenido, sin aprobar); dibujos: dibujosCollege.ts ———
+const college: Nivel = {
+  nivel: "College",
+  etapas: COL.etapas.map((e) => ({
+    titulo: e.titulo,
+    lecciones: e.lecciones.map((l) => ({
+      id: l.id, titulo: l.titulo, terminos: l.terminos as Record<string, string>,
+      pantallas: l.pantallas.map((texto, i) => ({ texto, d: DIBUJOS_C[`${l.id}/${i + 1}`] })),
+      preguntas: l.preguntas.map((q, i) => ({ ...q, d: DIBUJOS_C[`${l.id}/q${i + 1}`], toque: TOQUES_C[`${l.id}/q${i + 1}`] })),
+    })),
+  })),
+  evaluacion: true,
+};
+
+export const RECORRIDO_QB: Nivel[] = [infantil, juvenil, college];
 
 const mezclar = <T,>(a: T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 /** Respuestas en otro orden, sin perder cuál es la correcta. */
@@ -56,4 +72,4 @@ export const barajar = (p: Pregunta): Pregunta => {
   return { ...p, orden, opciones: o.map((i) => p.opciones[i]), correcta: o.indexOf(p.correcta) };
 };
 /** Dibujo y forma de tocar de una pregunta del banco (el texto y las opciones llegan del servidor). */
-export const dibujoBanco = (id: string) => ({ d: DIBUJOS[id] ?? DIBUJOS_J[id], toque: TOQUES[id] ?? TOQUES_J[id] });
+export const dibujoBanco = (id: string) => ({ d: DIBUJOS[id] ?? DIBUJOS_J[id] ?? DIBUJOS_C[id], toque: TOQUES[id] ?? TOQUES_J[id] ?? TOQUES_C[id] });

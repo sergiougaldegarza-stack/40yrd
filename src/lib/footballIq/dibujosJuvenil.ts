@@ -333,3 +333,6 @@ export const TOQUES_J: Record<string, (b: Blanco) => string | null> = {
   "JUV-43": verQB(6, 8), "JUV-44": verQB(6, 8),
   "JUV-45": porJug({ [VD]: "El último de la línea, a la derecha" }, (j) => (j.de && j.i < 16 ? "Otro defensivo de la línea" : null)),
 };
+
+// Piezas que reusa College.
+export { D, con, mas, sobre, mueve, espejo, sinL, rango, LINEA, X, Z, SL, WY, SY, SG, R, pase, defT, balon, carrera, finta, bloq, lanza, lineas, pasos, frente, atras, OL_X, GA, GB, GD, dl, lb, cb, sf, Y5, Y12, porJug, porIdx, CB_I, CB_D, S1, S2, ofensivos, defensa, soloFondo, retrocede, persigue, zonasC2, cortaCB, huecoC2 };
