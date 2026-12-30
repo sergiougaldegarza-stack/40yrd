@@ -117,7 +117,7 @@ export function TarjetaDiagrama({ d, zoom }: { d: Diagrama; zoom?: boolean }) {
 
 /** Campo completo visto desde arriba: 100 yardas y las dos zonas de anotación (x de -10 a 110). */
 export function CampoCompleto({ v, onToca, pista }: { v: VistaCampo; onToca?: (b: Blanco) => void; pista?: boolean }) {
-  if (v.acerca && v.tramo) return <TramoYardas v={v} />;
+  if (v.acerca && (v.tramo || v.gol)) return <TramoYardas v={v} />;
   const Y = 30, x0 = -10, ancho = 120;
   const zona = (lado: "izq" | "der") => v.zonas === "ambas" || v.zonas === lado;
   return (
@@ -129,6 +129,10 @@ export function CampoCompleto({ v, onToca, pista }: { v: VistaCampo; onToca?: (b
       {Array.from({ length: 11 }, (_, i) => <line key={i} x1={i * 10} x2={i * 10} y1={0} y2={Y} stroke={C.linea} strokeWidth={0.35} />)}
       {[10, 20, 30, 40, 50, 40, 30, 20, 10].map((n, i) => <text key={i} x={(i + 1) * 10} y={Y - 3} textAnchor="middle" fontSize={3.2} fontWeight={800} fill="rgba(255,255,255,.6)">{n}</text>)}
       {v.yarda !== undefined && <rect x={v.yarda} y={0} width={1} height={Y} fill={C.oro} />}
+      {v.sombra && <rect x={v.sombra[0]} y={0} width={v.sombra[1] - v.sombra[0]} height={Y} fill="#fb7185" opacity={0.35} />}
+      {v.patada && <path d={`M${v.patada[0]} ${Y / 2} Q${(v.patada[0] + v.patada[1]) / 2} ${-14} ${v.patada[1]} ${Y / 2}`} fill="none" stroke={C.oro} strokeWidth={0.7} strokeDasharray="1.6 1" />}
+      {v.patada && <path d={`M${v.patada[1]} ${Y / 2}l-2.4 -2.6 3.4 -.4z`} fill={C.oro} />}
+      {v.tacleo !== undefined && <g><circle cx={v.tacleo} cy={Y / 2 + 4} r={2.2} fill={C.aqua} stroke="#fff" strokeWidth={0.3} /><path d={`M${v.tacleo + 2.4} ${Y / 2 + 1.2}l2.6 4.4h-5.2z`} fill={C.navy} stroke="#fff" strokeWidth={0.3} /></g>}
       {v.tramo && <rect x={v.tramo[0]} y={0} width={v.tramo[1] - v.tramo[0]} height={Y} fill="#38bdf8" opacity={0.3} />}
       {v.tramo && <line x1={v.tramo[1]} x2={v.tramo[1]} y1={-1} y2={Y + 1} stroke={C.oro} strokeWidth={0.7} />}
       {v.recorrido && <line x1={v.recorrido[0]} x2={v.recorrido[1]} y1={Y / 2} y2={Y / 2} stroke={C.oro} strokeWidth={0.8} strokeDasharray="2 1.2" />}
@@ -169,6 +173,7 @@ export function VerDibujo({ d, onToca, orden, nombres = true, pista }: { d: Dibu
 
 /** Acercamiento al tramo que importa: una marca por yarda (más larga cada 5), para contar sin adivinar. */
 function TramoYardas({ v }: { v: VistaCampo }) {
+  if (v.gol) return <TramoGol v={v} />;
   const [a, b] = v.tramo!;
   const x0 = a - 3, x1 = Math.max(b, v.balon ?? b) + 4, Y = 7;
   const yardas = Array.from({ length: x1 - x0 + 1 }, (_, i) => x0 + i);
@@ -193,6 +198,25 @@ function TramoYardas({ v }: { v: VistaCampo }) {
       {v.balon !== undefined && <ellipse cx={v.balon} cy={Y / 2} rx={0.75} ry={0.48} fill="#b4531a" stroke="#fff" strokeWidth={0.12} />}
       {v.texto && <text x={x0} y={-3.4} fontSize={1.3} fontWeight={900} fill="#fff">{v.texto}</text>}
       {v.nuevo && <text x={(v.balon ?? 0)} y={Y / 2 - 1.2} textAnchor="end" fontSize={1.1} fontWeight={900} fill="#fff">¡4 nuevas!</text>}
+    </svg>
+  );
+}
+
+/** Las últimas yardas antes de la zona de anotación, con una marca por yarda. */
+function TramoGol({ v }: { v: VistaCampo }) {
+  const x0 = Math.min(v.balon ?? 90, 90) - 2, x1 = 107, Y = 7;
+  const yardas = Array.from({ length: 100 - x0 + 1 }, (_, i) => x0 + i);
+  return (
+    <svg viewBox={`${x0 - 0.5} -5 ${x1 - x0 + 1} ${Y + 9}`} className="block w-full rounded-lg" role="img" aria-label="Últimas yardas">
+      <rect x={x0 - 0.5} y={-5} width={x1 - x0 + 1} height={Y + 9} fill={C.t2} />
+      <rect x={100} y={0} width={x1 - 99.5} height={Y} fill={C.oro} opacity={0.5} />
+      <text x={103.5} y={-2.6} textAnchor="middle" fontSize={1.1} fontWeight={900} fill={C.oro}>Zona de</text><text x={103.5} y={-1.2} textAnchor="middle" fontSize={1.1} fontWeight={900} fill={C.oro}>anotación</text>
+      {yardas.map((y) => y % 5 === 0
+        ? <line key={y} x1={y} x2={y} y1={0} y2={Y} stroke={C.linea} strokeWidth={0.14} />
+        : <g key={y}><line x1={y} x2={y} y1={0} y2={1.3} stroke={C.linea} strokeWidth={0.12} /><line x1={y} x2={y} y1={Y - 1.3} y2={Y} stroke={C.linea} strokeWidth={0.12} /></g>)}
+      {yardas.filter((y) => y % 10 === 0 && y < 100).map((y) => <text key={y} x={y + 0.25} y={Y - 1.8} fontSize={1.4} fontWeight={800} fill="rgba(255,255,255,.7)">{100 - y}</text>)}
+      {v.balon !== undefined && <ellipse cx={v.balon} cy={Y / 2} rx={0.75} ry={0.48} fill="#b4531a" stroke="#fff" strokeWidth={0.12} />}
+      {v.texto && <text x={x0} y={-3.4} fontSize={1.3} fontWeight={900} fill="#fff">{v.texto}</text>}
     </svg>
   );
 }

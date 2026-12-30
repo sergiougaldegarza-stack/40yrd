@@ -11,7 +11,8 @@ type Avance = { hechas: string[]; acreditados: string[]; mejor: Record<string, n
 const VACIO: Avance = { hechas: [], acreditados: [], mejor: {}, usadas: {}, puntos: {} };
 /** Score aprobado: cada nivel vale sus puntos (20/30/35/15); 80 % aciertos y 20 % rapidez; cuenta el mejor intento. */
 const puntosIntento = (n: NombreNivel, aciertos: number, rapidez: number) => info(n).puntos * (0.8 * aciertos + 0.2 * rapidez);
-const scoreTotal = (a: Avance) => Object.values(a.puntos).reduce((x, y) => x + y, 0);
+/** Solo suman los niveles acreditados (los rangos del Score van por nivel). */
+const scoreTotal = (a: Avance) => a.acreditados.reduce((x, n) => x + (a.puntos?.[n] ?? 0), 0);
 const fmt = (x: number) => (Math.round(x * 10) / 10).toLocaleString("es-MX");
 function leer(clave: string): Avance {
   try { return { ...VACIO, ...JSON.parse(localStorage.getItem(clave) ?? "{}") }; } catch { return VACIO; }
@@ -183,7 +184,7 @@ function Evaluacion({ nv, usadas, score, salir, alTerminar, irALeccion }: { nv: 
         <div className="w-full rounded-xl bg-black/30 py-3">
           <p className="text-xs font-bold uppercase tracking-wide text-suave">Tu Score Football IQ</p>
           <p className="num text-6xl font-black leading-none" style={{ color: nf.color }}>{fmt(score)}<span className="text-xl text-suave"> / 100</span></p>
-          <p className="mt-1 text-xs text-suave">Este intento: {fmt(puntosIntento(nv.nivel, ok / preguntas.length, rapidez.reduce((a, b) => a + b, 0) / preguntas.length))} de {nf.puntos} puntos de {nf.nombre}. Cuenta tu mejor intento.</p>
+          <p className="mt-1 text-xs text-suave">{acredito ? "" : `Tus puntos de ${nf.nombre} se suman al acreditar. `}Este intento: {fmt(puntosIntento(nv.nivel, ok / preguntas.length, rapidez.reduce((a, b) => a + b, 0) / preguntas.length))} de {nf.puntos} puntos de {nf.nombre}. Cuenta tu mejor intento.</p>
         </div>
         {acredito ? (
           <>

@@ -1,11 +1,12 @@
 /**
  * Recorrido de Football IQ por niveles (Checo 2026-12-30): una idea por pantalla, dibujo grande,
  * poco texto y palabras nuevas que se tocan. Contenido de QB Infantil: qb_infantil.json (hilo de
- * contenido); dibujos: dibujosInfantil.ts. Juvenil: solo la lista y Smash como muestra.
+ * contenido); dibujos: dibujosInfantil.ts. Juvenil: qb_juvenil.json y dibujosJuvenil.ts.
  */
 import INF from "./qb_infantil.json";
 import { DIBUJOS, TOQUES, type Blanco, type Dibujo } from "./dibujosInfantil";
-import { ABIERTO, linea, of, qbEscopeta, JUGADAS_MUESTRA } from "./formaciones";
+import JUV from "./qb_juvenil.json";
+import { DIBUJOS_J, TOQUES_J } from "./dibujosJuvenil";
 import type { NombreNivel } from "./niveles";
 
 export const ACREDITA = 0.8; // Checo: se acredita con 80 %
@@ -30,25 +31,19 @@ const infantil: Nivel = {
   reparto: INF.reparto as [string, number][],
 };
 
-// ——— Juvenil: orden del hilo de contenido; Smash (J17) dibujada como muestra ———
-const TITULOS_J = ["Situación", "Pro Set y Single-back", "Shotgun 2x2", "Frentes 4-3 y 3-4", "Curl completo, hitch y dig", "Corner y post", "Inside y outside zone", "Power y counter",
-  "Contar safeties", "Cover 1", "Cover 3", "Cover 2", "El defensor que decide", "Jugada: Slant-flat", "Jugada: Curl-flat", "Jugada: Stick", "Jugada: Smash", "Jugada: Boot", "Jugada: Draw", "Jugada: Veer"];
-const smash = JUGADAS_MUESTRA[0];
-const sh = [...linea, qbEscopeta, of("RB", 3.4, 6), of("WR", -ABIERTO, 0.3), of("WR", -12.5, 1.4), of("WR", 12.5, 1.4), of("WR", ABIERTO, 0.3)];
-const J17: Leccion = {
-  id: "J17", titulo: "Jugada: Smash",
-  terminos: { shotgun: "El QB se para a unas 5 yardas del centro y recibe el snap por el aire.", "Cover 2": "Dos safeties al fondo; cada uno cuida una mitad del campo.", hitch: "Ruta corta: sube unas yardas y voltea hacia el QB.", corner: "Ruta que sube y se va en diagonal hacia la esquina, por detrás del esquinero." },
-  pantallas: [
-    { d: { nombre: "Shotgun 2x2", nivel: "Juvenil", nota: "", jugadores: sh, foco: ["QB"] }, texto: "Juegas en shotgun, con dos receptores de cada lado." },
-    { d: { ...smash, trazos: [], clave: undefined, foco: ["S"] }, texto: "La defensa juega Cover 2: dos safeties al fondo, uno por mitad." },
-    { d: { ...smash, clave: undefined, foco: ["CB"] }, texto: "Los de afuera corren hitch y los de adentro corner. El esquinero no puede cubrir las dos." },
-    { d: { ...smash, clave: undefined }, texto: "Mira al esquinero: si se queda corto, lanza la corner; si se hunde, el hitch." },
-  ],
-  preguntas: [],
-};
+// ——— Juvenil: qb_juvenil.json (hilo de contenido); dibujos: dibujosJuvenil.ts ———
 const juvenil: Nivel = {
-  nivel: "Juvenil", muestra: "J17", banco: [], reparto: [],
-  etapas: [{ titulo: "Juvenil", lecciones: TITULOS_J.map((t, i) => (i === 16 ? J17 : { id: `J${i + 1}`, titulo: t, terminos: {}, pantallas: [], preguntas: [] })) }],
+  nivel: "Juvenil",
+  etapas: JUV.etapas.map((e) => ({
+    titulo: e.titulo,
+    lecciones: e.lecciones.map((l) => ({
+      id: l.id, titulo: l.titulo, terminos: l.terminos as Record<string, string>,
+      pantallas: l.pantallas.map((texto, i) => ({ texto, d: DIBUJOS_J[`${l.id}/${i + 1}`] })),
+      preguntas: l.preguntas.map((q, i) => ({ ...q, d: DIBUJOS_J[`${l.id}/q${i + 1}`], toque: TOQUES_J[`${l.id}/q${i + 1}`] })),
+    })),
+  })),
+  banco: JUV.banco.map((b) => ({ ...b, d: DIBUJOS_J[b.id], toque: TOQUES_J[b.id] })),
+  reparto: JUV.reparto as [string, number][],
 };
 
 export const RECORRIDO_QB: Nivel[] = [infantil, juvenil];

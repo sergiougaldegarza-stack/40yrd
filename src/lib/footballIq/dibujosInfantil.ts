@@ -6,7 +6,9 @@
 import { S, de, of, type Diagrama, type Jugador, type Trazo } from "./formaciones";
 
 /** Vista del campo completo (100 yardas + zonas), para las lecciones del juego. */
-export type VistaCampo = { campo: true; zonas?: "ambas" | "der" | "izq"; flecha?: "der" | "izq"; yarda?: number; recorrido?: [number, number]; tramo?: [number, number]; balon?: number; downs?: boolean; texto?: string; nuevo?: boolean; acerca?: boolean };
+export type VistaCampo = { campo: true; zonas?: "ambas" | "der" | "izq"; flecha?: "der" | "izq"; yarda?: number; recorrido?: [number, number]; tramo?: [number, number]; balon?: number; downs?: boolean; texto?: string; nuevo?: boolean; acerca?: boolean;
+  /** Juvenil: sombra sin letrero, patada de despeje, tacleo dentro de una zona y acercamiento a la zona de anotación. */
+  sombra?: [number, number]; patada?: [number, number]; tacleo?: number; gol?: boolean };
 /** Lo que el niño toca en el dibujo, para preguntas "Toca a…". */
 export type Blanco = { tipo: "jugador"; i: number; t: string; de: boolean; trazo?: number } | { tipo: "trazo"; i: number } | { tipo: "marca"; i: number } | { tipo: "gap"; k: string } | { tipo: "dibujo"; i: number } | { tipo: "campo"; lado: "izq" | "der" };
 export type Dibujo = Diagrama | Diagrama[] | VistaCampo;
