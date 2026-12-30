@@ -1,0 +1,577 @@
+{
+ "banco": [
+  {
+   "id": "PRO-01",
+   "leccion": "P1",
+   "tema": "Reloj",
+   "pregunta": "¿Qué hace el reloj?",
+   "opciones": [
+    "Sigue corriendo",
+    "Se detiene"
+   ],
+   "porque": "Lo taclearon dentro del campo.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-02",
+   "leccion": "P1",
+   "tema": "Reloj",
+   "pregunta": "¿Qué te conviene?",
+   "opciones": [
+    "Carrera",
+    "Pase"
+   ],
+   "porque": "La carrera gasta reloj. Un pase incompleto lo detiene.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-03",
+   "leccion": "P1",
+   "tema": "Reloj",
+   "pregunta": "¿Qué intentas?",
+   "opciones": [
+    "Gol de campo",
+    "Una jugada larga más"
+   ],
+   "porque": "Queda tiempo para una sola jugada y estás cerca de los postes.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-04",
+   "leccion": "P2",
+   "tema": "Personal y frentes",
+   "pregunta": "¿Qué personal es?",
+   "opciones": [
+    "11",
+    "12",
+    "21"
+   ],
+   "porque": "Un corredor y un ala cerrada.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-05",
+   "leccion": "P2",
+   "tema": "Personal y frentes",
+   "pregunta": "¿Qué personal es?",
+   "opciones": [
+    "21",
+    "12",
+    "11"
+   ],
+   "porque": "Dos corredores y un ala cerrada.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-06",
+   "leccion": "P2",
+   "tema": "Personal y frentes",
+   "pregunta": "Toca el personal 12.",
+   "opciones": [
+    "Dos alas cerradas",
+    "Tres receptores",
+    "Dos corredores"
+   ],
+   "porque": "Un corredor y dos alas cerradas.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-07",
+   "leccion": "P3",
+   "tema": "Personal y frentes",
+   "pregunta": "Toca la dime.",
+   "opciones": [
+    "Seis atrás",
+    "Cinco atrás"
+   ],
+   "porque": "Dime lleva seis para cuidar el pase.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-08",
+   "leccion": "P3",
+   "tema": "Personal y frentes",
+   "pregunta": "¿Por dónde conviene correr?",
+   "opciones": [
+    "Por afuera",
+    "Por el centro"
+   ],
+   "porque": "Es tite: el centro está cerrado.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-09",
+   "leccion": "P3",
+   "tema": "Personal y frentes",
+   "pregunta": "Toca la Bear.",
+   "opciones": [
+    "Tapados el centro y los dos guardias",
+    "Uno de los guardias sin nadie enfrente"
+   ],
+   "porque": "Tres tapan al centro y a los dos guardias.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-10",
+   "leccion": "P4",
+   "tema": "Rutas y carreras",
+   "pregunta": "¿Qué ruta es?",
+   "opciones": [
+    "Post-corner",
+    "Post",
+    "Corner"
+   ],
+   "porque": "Empezó como post y cambió a la esquina.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-11",
+   "leccion": "P4",
+   "tema": "Rutas y carreras",
+   "pregunta": "Toca la ruta doble.",
+   "opciones": [
+    "La que finge detenerse",
+    "La recta"
+   ],
+   "porque": "Finge un corte y luego sigue.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-12",
+   "leccion": "P4",
+   "tema": "Rutas y carreras",
+   "pregunta": "¿Lanzas al fondo?",
+   "opciones": [
+    "No",
+    "Sí"
+   ],
+   "porque": "No cayó en el engaño: sigue al fondo.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-13",
+   "leccion": "P5",
+   "tema": "Rutas y carreras",
+   "pregunta": "¿Qué carrera es?",
+   "opciones": [
+    "Duo",
+    "Power",
+    "Outside zone"
+   ],
+   "porque": "Dobles bloqueos al frente y nadie jala.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-14",
+   "leccion": "P5",
+   "tema": "Rutas y carreras",
+   "pregunta": "Toca donde nadie jala.",
+   "opciones": [
+    "Todos empujan al frente",
+    "Uno cruza por detrás"
+   ],
+   "porque": "En duo nadie deja su lugar.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-15",
+   "leccion": "P5",
+   "tema": "Rutas y carreras",
+   "pregunta": "Ya entregaste. ¿Qué haces?",
+   "opciones": [
+    "Seguir fingiendo",
+    "Quedarte parado"
+   ],
+   "porque": "Si te cuidan a ti, hay uno menos contra el corredor.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-16",
+   "leccion": "P6",
+   "tema": "Coberturas",
+   "pregunta": "¿Cuántos quedaron al fondo?",
+   "opciones": [
+    "Dos",
+    "Uno"
+   ],
+   "porque": "Mostró uno y jugó con dos.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-17",
+   "leccion": "P6",
+   "tema": "Coberturas",
+   "pregunta": "¿Hubo disfraz?",
+   "opciones": [
+    "No",
+    "Sí"
+   ],
+   "porque": "Jugó lo mismo que mostró.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-18",
+   "leccion": "P6",
+   "tema": "Coberturas",
+   "pregunta": "¿Cuántos llegaron?",
+   "opciones": [
+    "Cinco",
+    "Cuatro"
+   ],
+   "porque": "Se fue uno y llegó otro en su lugar.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-19",
+   "leccion": "P7",
+   "tema": "Coberturas",
+   "pregunta": "Toca al que bajó.",
+   "opciones": [
+    "El que va al centro corto",
+    "El que va al fondo"
+   ],
+   "porque": "Dejó el fondo y fue al centro corto.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-20",
+   "leccion": "P7",
+   "tema": "Coberturas",
+   "pregunta": "Toca la Cover 3 Buzz.",
+   "opciones": [
+    "Los demás cuidan su lugar",
+    "Los demás siguen receptores"
+   ],
+   "porque": "Buzz es zona. En robber siguen a los receptores.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-21",
+   "leccion": "P7",
+   "tema": "Coberturas",
+   "pregunta": "¿Dónde hay más espacio? Toca el punto.",
+   "opciones": [
+    "Corto, en la orilla",
+    "Profundo"
+   ],
+   "porque": "El esquinero está al fondo y el apoyador llega tarde.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-22",
+   "leccion": "P8",
+   "tema": "Coberturas",
+   "pregunta": "¿Qué hace el esquinero?",
+   "opciones": [
+    "Lo sigue",
+    "Lo suelta"
+   ],
+   "porque": "Si va al fondo por su lugar, lo sigue como en individual.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-23",
+   "leccion": "P8",
+   "tema": "Coberturas",
+   "pregunta": "¿Qué hace el esquinero?",
+   "opciones": [
+    "Lo suelta",
+    "Lo sigue"
+   ],
+   "porque": "Cortó corto: lo suelta y busca a otro.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-24",
+   "leccion": "P8",
+   "tema": "Coberturas",
+   "pregunta": "Toca el lado que más lo complica.",
+   "opciones": [
+    "Las que se cruzan",
+    "Las rectas"
+   ],
+   "porque": "El cruce los obliga a decidir quién sigue a quién.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-25",
+   "leccion": "P9",
+   "tema": "Coberturas",
+   "pregunta": "¿Qué es?",
+   "opciones": [
+    "Zone blitz",
+    "Cover 0",
+    "Dime"
+   ],
+   "porque": "Llegó presión y uno de la línea se fue a cuidar.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-26",
+   "leccion": "P9",
+   "tema": "Coberturas",
+   "pregunta": "¿Lanzas esa slant?",
+   "opciones": [
+    "No",
+    "Sí"
+   ],
+   "porque": "El de la línea se metió en el camino.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-27",
+   "leccion": "P9",
+   "tema": "Coberturas",
+   "pregunta": "¿Cuál lanzas? Tócala.",
+   "opciones": [
+    "Izquierda",
+    "Derecha"
+   ],
+   "porque": "El de la línea se fue a la derecha.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-28",
+   "leccion": "P10",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿Quién lleva el balón? Tócalo.",
+   "opciones": [
+    "Corredor",
+    "Quarterback"
+   ],
+   "porque": "Te esperó a ti, así que entregas.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-29",
+   "leccion": "P10",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿A quién lees? Tócalo.",
+   "opciones": [
+    "El último de la línea",
+    "Otro defensivo"
+   ],
+   "porque": "Parece que lo bloquean, pero lo dejan libre.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-30",
+   "leccion": "P11",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿Cuál lanzas? Tócala.",
+   "opciones": [
+    "La corta",
+    "Dig"
+   ],
+   "porque": "Se fue atrás y dejó sola la corta.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-31",
+   "leccion": "P11",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿Cuál lanzas? Tócala.",
+   "opciones": [
+    "Dig",
+    "La corta"
+   ],
+   "porque": "Subió y dejó sola la dig.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-32",
+   "leccion": "P12",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿A quién le lanzas? Tócalo.",
+   "opciones": [
+    "El de la dig",
+    "Corredor"
+   ],
+   "porque": "La dig quedó sola a su espalda.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-33",
+   "leccion": "P12",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿Para qué sirve la vertical?",
+   "opciones": [
+    "Para llevarse al safety",
+    "Para bloquear"
+   ],
+   "porque": "Abre el espacio donde llega la dig.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-34",
+   "leccion": "P13",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿Cuál lanzas? Tócala.",
+   "opciones": [
+    "Corner",
+    "Flat",
+    "Vertical"
+   ],
+   "porque": "Está sola y es la primera que miras.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-35",
+   "leccion": "P13",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿Cuál lanzas? Tócala.",
+   "opciones": [
+    "Flat",
+    "Corner",
+    "Vertical"
+   ],
+   "porque": "Taparon la corner y bajas a la flat.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-36",
+   "leccion": "P14",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿Cuál lanzas? Tócala.",
+   "opciones": [
+    "La corta",
+    "La media",
+    "La larga"
+   ],
+   "porque": "La media está tapada y bajas a la corta.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-37",
+   "leccion": "P15",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿A quién le lanzas? Tócalo.",
+   "opciones": [
+    "Fullback",
+    "Ala cerrada"
+   ],
+   "porque": "Es tu primera opción y está solo.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-38",
+   "leccion": "P15",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿A quién le lanzas? Tócalo.",
+   "opciones": [
+    "Ala cerrada",
+    "Fullback"
+   ],
+   "porque": "El apoyador se fue con el fullback.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-39",
+   "leccion": "P16",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿Cuál lanzas? Tócala.",
+   "opciones": [
+    "La corta",
+    "El cruce",
+    "La profunda"
+   ],
+   "porque": "Se fueron atrás y lo corto quedó solo.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-40",
+   "leccion": "P16",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿Dónde quedó el espacio?",
+   "opciones": [
+    "Detrás de ellos",
+    "Delante de ellos"
+   ],
+   "porque": "Subieron por la finta y dejaron su espalda sola.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-41",
+   "leccion": "P17",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿A quién le lanzas? Tócalo.",
+   "opciones": [
+    "El que viene de la izquierda",
+    "El que viene de la derecha"
+   ],
+   "porque": "El safety se fue con el otro.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-42",
+   "leccion": "P18",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿Cuál lanzas? Tócala.",
+   "opciones": [
+    "Dig",
+    "Post"
+   ],
+   "porque": "El safety cuidó el fondo y dejó sola la dig.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-43",
+   "leccion": "P18",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿Cuál lanzas? Tócala.",
+   "opciones": [
+    "Post",
+    "Dig"
+   ],
+   "porque": "Bajó y nadie cuida la post por el centro.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-44",
+   "leccion": "P19",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿Cuál lanzas? Tócala.",
+   "opciones": [
+    "Corner",
+    "Post"
+   ],
+   "porque": "Se quedó en el centro y dejó sola la esquina.",
+   "correcta": 0
+  },
+  {
+   "id": "PRO-45",
+   "leccion": "P19",
+   "tema": "Jugadas: a dónde va el balón",
+   "pregunta": "¿Qué jugada es?",
+   "opciones": [
+    "Scissors",
+    "Mills",
+    "Sail"
+   ],
+   "porque": "Una post y una corner que se cruzan.",
+   "correcta": 0
+  }
+ ],
+ "reparto": [
+  [
+   "Reloj",
+   1
+  ],
+  [
+   "Personal y frentes",
+   2
+  ],
+  [
+   "Rutas y carreras",
+   2
+  ],
+  [
+   "Coberturas",
+   4
+  ],
+  [
+   "Jugadas: a dónde va el balón",
+   6
+  ]
+ ]
+}

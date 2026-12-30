@@ -1,0 +1,579 @@
+{
+ "etapas": [
+  {
+   "titulo": "Reloj",
+   "lecciones": [
+    {
+     "id": "P1",
+     "titulo": "Dos minutos y reloj",
+     "terminos": {
+      "dos minutos": "La serie de jugadas rápidas cuando queda muy poco tiempo.",
+      "tiempo fuera": "Pausa que pide un equipo. Detiene el reloj. Cada equipo tiene pocas.",
+      "pase incompleto": "Pase que nadie atrapa. Detiene el reloj, pero gastas un down."
+     },
+     "pantallas": [
+      "Al final, mira tres cosas: reloj, marcador y yardas por avanzar.",
+      "Si vas abajo y queda poco tiempo, necesitas detener el reloj.",
+      "Un receptor lo detiene si sale del campo. Un pase incompleto también lo detiene.",
+      "Si lo taclean adentro, el reloj sigue corriendo.",
+      "Si vas ganando, haz lo contrario: corre y quédate dentro del campo."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿A cuál lanzas? Tócala.",
+       "opciones": [
+        "La de la orilla",
+        "La del centro"
+       ],
+       "porque": "De ahí puede salir del campo y detener el reloj.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "¿Qué debe hacer?",
+       "opciones": [
+        "Quedarse adentro",
+        "Salir del campo"
+       ],
+       "porque": "Vas ganando: que el reloj siga corriendo.",
+       "correcta": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titulo": "Personal y frentes",
+   "lecciones": [
+    {
+     "id": "P2",
+     "titulo": "Personal 11, 12 y 21",
+     "terminos": {
+      "personal": "El grupo de jugadores que entra al campo. Se dice con dos números: corredores y alas cerradas.",
+      "personal 11": "Un corredor y un ala cerrada. Quedan tres receptores.",
+      "personal 12": "Un corredor y dos alas cerradas. Quedan dos receptores.",
+      "personal 21": "Dos corredores y un ala cerrada. Quedan dos receptores."
+     },
+     "pantallas": [
+      "El personal se dice con dos números. El primero son los corredores.",
+      "El segundo son las alas cerradas. Uno y uno: personal 11.",
+      "Con 12 hay dos alas cerradas. Con 21, dos corredores.",
+      "Son cinco en total. Los que faltan son receptores.",
+      "La defensa responde a tu grupo. Mira quién entra de su lado."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Qué personal es?",
+       "opciones": [
+        "12",
+        "11",
+        "21"
+       ],
+       "porque": "Un corredor y dos alas cerradas.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "Toca el personal 21.",
+       "opciones": [
+        "Dos corredores",
+        "Un corredor"
+       ],
+       "porque": "El primer número son los corredores.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "P3",
+     "titulo": "Dime, tite y Bear",
+     "terminos": {
+      "dime": "Defensa con seis jugadores para cuidar el pase. Queda un solo apoyador, o dos.",
+      "tite": "Tres en la línea, muy cerrados: uno frente al centro y uno en cada hueco B.",
+      "Bear": "Tres de la línea se paran frente al centro y a los dos guardias."
+     },
+     "pantallas": [
+      "Dime es un paso más que nickel: seis cuidan el pase.",
+      "Queda menos gente cerca de la línea. Es buen momento para correr.",
+      "En tite, los tres de la línea cierran el centro. La carrera se va hacia afuera.",
+      "En Bear, tres tapan al centro y a los dos guardias. Correr por ahí es muy difícil.",
+      "Contra Bear conviene pasar: mucha gente cerca, poca atrás."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Qué defensa es?",
+       "opciones": [
+        "Dime",
+        "Nickel",
+        "4-3"
+       ],
+       "porque": "Hay seis para cuidar el pase.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "¿Qué conviene más?",
+       "opciones": [
+        "Pase",
+        "Carrera al centro"
+       ],
+       "porque": "Es Bear: el centro está tapado.",
+       "correcta": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titulo": "Rutas y carreras",
+   "lecciones": [
+    {
+     "id": "P4",
+     "titulo": "Rutas dobles",
+     "terminos": {
+      "ruta doble": "Ruta que finge un corte y luego hace otro.",
+      "stop and go": "Finge que se detiene, como en un hitch, y arranca al fondo.",
+      "post-corner": "Corta como post y luego cambia hacia la esquina."
+     },
+     "pantallas": [
+      "Una ruta doble finge un corte y luego hace otro.",
+      "En la stop and go finge detenerse y arranca al fondo.",
+      "En la post-corner empieza como post y cambia hacia la esquina.",
+      "Tarda más que una ruta normal. Úsala cuando tu línea te da tiempo.",
+      "Si el defensivo cayó en el primer corte, lanza al segundo."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Qué ruta es?",
+       "opciones": [
+        "Stop and go",
+        "Go",
+        "Hitch"
+       ],
+       "porque": "Fingió detenerse y siguió al fondo.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "¿Lanzas al fondo?",
+       "opciones": [
+        "Sí",
+        "No"
+       ],
+       "porque": "El defensivo cayó y el receptor lo dejó atrás.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "P5",
+     "titulo": "Duo",
+     "terminos": {
+      "doble bloqueo": "Dos de tu línea empujan juntos al mismo defensivo.",
+      "duo": "Carrera por el centro con dobles bloqueos. Nadie jala."
+     },
+     "pantallas": [
+      "En duo, tu línea empuja de dos en dos hacia el frente.",
+      "Se parece a inside zone, pero aquí no dan el paso de lado.",
+      "Nadie jala. El corredor entra por el centro.",
+      "Después de entregar, sigue fingiendo que tienes el balón. Así detienes a un defensivo."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "Toca la duo.",
+       "opciones": [
+        "En parejas al frente",
+        "Paso de lado"
+       ],
+       "porque": "La duo lleva dobles bloqueos hacia el frente.",
+       "correcta": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titulo": "Coberturas",
+   "lecciones": [
+    {
+     "id": "P6",
+     "titulo": "El disfraz",
+     "terminos": {
+      "disfraz": "Cuando la defensa muestra una cobertura antes del snap y juega otra."
+     },
+     "pantallas": [
+      "La defensa sabe que la estás leyendo. Por eso se disfraza.",
+      "Muestra dos safeties y al snap deja uno. O al revés.",
+      "También puede mostrar presión y retroceder.",
+      "La primera foto es una pista. La segunda es la verdad."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Se disfrazó la defensa?",
+       "opciones": [
+        "Sí",
+        "No"
+       ],
+       "porque": "Mostró dos safeties y jugó con uno.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "¿Cuántos llegaron?",
+       "opciones": [
+        "Cuatro",
+        "Seis"
+       ],
+       "porque": "Mostró presión, pero dos se fueron atrás.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "P7",
+     "titulo": "Cover 3 Buzz",
+     "terminos": {
+      "Cover 3 Buzz": "Cover 3 disfrazada: muestra dos safeties y al snap uno baja al centro corto."
+     },
+     "pantallas": [
+      "Antes del snap ves dos safeties.",
+      "Al snap, uno baja al centro corto y el otro va al centro del fondo.",
+      "Los esquineros se van al fondo. Quedan tres: es Cover 3.",
+      "Se parece a robber. La diferencia: aquí los demás cuidan zonas; en robber siguen a tus receptores.",
+      "El apoyador sale tarde hacia la orilla. Ahí puede haber espacio corto."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Qué cobertura es?",
+       "opciones": [
+        "Cover 3 Buzz",
+        "Cover 1 robber",
+        "Cover 2"
+       ],
+       "porque": "Tres al fondo, en zona, y un safety que bajó.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "P8",
+     "titulo": "Zona que se vuelve individual",
+     "terminos": {
+      "match": "Cobertura que empieza como zona. Según la ruta, cada defensivo termina siguiendo a un jugador."
+     },
+     "pantallas": [
+      "En match, el defensivo empieza cuidando un lugar.",
+      "Si un receptor va al fondo por su lugar, lo sigue como en individual.",
+      "Si el receptor corta corto, lo suelta y busca a otro.",
+      "Las rutas que se cruzan lo obligan a decidir rápido. Ahí hay errores."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Qué juega la defensa?",
+       "opciones": [
+        "Match",
+        "Solo individual"
+       ],
+       "porque": "Siguió al que fue al fondo y soltó al que cortó corto.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "P9",
+     "titulo": "Zone blitz",
+     "terminos": {
+      "zone blitz": "Llega presión de un lado, uno de la línea retrocede a cuidar el pase y los demás juegan zona."
+     },
+     "pantallas": [
+      "Llegan cinco, pero no los que esperas.",
+      "Uno de la línea defensiva retrocede a cuidar el pase.",
+      "Quiere que lances rápido justo hacia él.",
+      "Antes de soltar la ruta corta, mira si alguien de la línea se fue atrás."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "Toca al que engaña.",
+       "opciones": [
+        "El de la línea que retrocede",
+        "Uno de los que llegan"
+       ],
+       "porque": "Parecía que iba por ti y se fue a cuidar el pase.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "¿Cuál lanzas? Tócala.",
+       "opciones": [
+        "Derecha",
+        "Izquierda"
+       ],
+       "porque": "El de la línea se fue a la izquierda.",
+       "correcta": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titulo": "Playbook: tus diez jugadas",
+   "lecciones": [
+    {
+     "id": "P10",
+     "titulo": "Jugada: Zone bluff",
+     "terminos": {
+      "Zone bluff": "Zone read en la que un compañero finge bloquear al defensivo que tú lees."
+     },
+     "pantallas": [
+      "Es zone read con un engaño más.",
+      "Un compañero va hacia el último defensivo como si lo fuera a bloquear, y lo pasa de largo.",
+      "Tú lees a ese defensivo. Si cierra, quédate el balón. Tu compañero ya va por delante.",
+      "Si espera, entrega."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Quién lleva el balón? Tócalo.",
+       "opciones": [
+        "Quarterback",
+        "Corredor"
+       ],
+       "porque": "Cerró y tienes un bloqueador por delante.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "P11",
+     "titulo": "Jugada: Levels",
+     "terminos": {
+      "Levels": "Jugada con dos rutas hacia adentro, una corta y una dig, a distinta altura."
+     },
+     "pantallas": [
+      "Dos rutas van hacia adentro del mismo lado: una a 5 yardas y otra a 12.",
+      "Lee al apoyador que tienen enfrente.",
+      "Si sube a la corta, lanza la dig.",
+      "Si se queda atrás, lanza la corta."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Cuál lanzas? Tócala.",
+       "opciones": [
+        "Dig",
+        "La corta"
+       ],
+       "porque": "Subió y dejó sola la de atrás.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "P12",
+     "titulo": "Jugada: Dagger",
+     "terminos": {
+      "Dagger": "Jugada en la que una vertical se lleva al safety y otro receptor corre dig en ese espacio."
+     },
+     "pantallas": [
+      "El de adentro corre al fondo y se lleva al safety.",
+      "El de afuera corre dig en el espacio que quedó.",
+      "Lee a los apoyadores. Si se quedan cortos, lanza la dig.",
+      "Si se van hacia atrás, lanza corto al corredor."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿A quién le lanzas? Tócalo.",
+       "opciones": [
+        "El de la dig",
+        "Corredor"
+       ],
+       "porque": "Los apoyadores no llegaron a tapar la dig.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "¿A quién le lanzas? Tócalo.",
+       "opciones": [
+        "Corredor",
+        "El de la dig"
+       ],
+       "porque": "Se fueron atrás y lo corto quedó solo.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "P13",
+     "titulo": "Jugada: Sail",
+     "terminos": {
+      "Sail": "Flood desde trips: una vertical, una corner y una flat del mismo lado."
+     },
+     "pantallas": [
+      "Es Flood desde trips. Tres rutas del mismo lado, a tres alturas.",
+      "La vertical se lleva al esquinero.",
+      "Mira primero la corner.",
+      "Si la tapan, baja a la flat."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Cuál lanzas? Tócala.",
+       "opciones": [
+        "Flat",
+        "Corner",
+        "Vertical"
+       ],
+       "porque": "Taparon la corner y bajas a la corta.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "P14",
+     "titulo": "Jugada: Boot flood",
+     "terminos": {
+      "Boot flood": "Boot con tres rutas a distinta altura del lado al que sales."
+     },
+     "pantallas": [
+      "Finges la carrera a un lado y sales al otro.",
+      "De tu lado hay tres rutas: larga, media y corta.",
+      "Mira primero la media, sin dejar de correr.",
+      "Si está tapada, baja a la corta. Si no hay nadie y tienes campo, corre."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Cuál lanzas? Tócala.",
+       "opciones": [
+        "La media",
+        "La corta",
+        "La larga"
+       ],
+       "porque": "Es la primera que miras y está sola.",
+       "correcta": 0
+      },
+      {
+       "pregunta": "¿Qué haces?",
+       "opciones": [
+        "Correr",
+        "Forzar el pase"
+       ],
+       "porque": "Todos están cubiertos y tienes el campo libre.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "P15",
+     "titulo": "Jugada: Spider 2 Y Banana",
+     "terminos": {
+      "Spider 2 Y Banana": "Jugada con personal 21: el fullback finge bloquear y sale en flat; el ala cerrada va en corner."
+     },
+     "pantallas": [
+      "Con personal 21 la defensa espera carrera. Finges entregar.",
+      "El fullback parece que bloquea, pero sale en flat.",
+      "Es tu primera opción. Si está solo, lanza.",
+      "Si lo cubren, busca al ala cerrada en la corner, por detrás."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿A quién le lanzas? Tócalo.",
+       "opciones": [
+        "Ala cerrada",
+        "Fullback"
+       ],
+       "porque": "Cubrieron al fullback y dejaron sola la corner.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "P16",
+     "titulo": "Jugada: Deep cross",
+     "terminos": {
+      "Deep cross": "Finta de carrera y tres rutas: una profunda, un cruce largo detrás de los apoyadores y una corta."
+     },
+     "pantallas": [
+      "Finges la carrera para que los apoyadores suban.",
+      "Un receptor cruza el campo por detrás de ellos.",
+      "Si los apoyadores subieron, lanza el cruce.",
+      "Si se fueron hacia atrás, lanza la corta."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Cuál lanzas? Tócala.",
+       "opciones": [
+        "El cruce",
+        "La corta",
+        "La profunda"
+       ],
+       "porque": "Subieron y el cruce quedó solo a su espalda.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "P17",
+     "titulo": "Jugada: Yankee",
+     "terminos": {
+      "Yankee": "Finta de carrera y dos rutas profundas que se cruzan."
+     },
+     "pantallas": [
+      "Finges la carrera. Dos receptores corren al fondo y se cruzan.",
+      "Es buena contra un solo safety al fondo.",
+      "Lee al safety. Solo puede ir con uno.",
+      "Lanza al otro."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿A quién le lanzas? Tócalo.",
+       "opciones": [
+        "El que viene de la derecha",
+        "El que viene de la izquierda"
+       ],
+       "porque": "El safety se fue con el otro.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "P18",
+     "titulo": "Jugada: Mills",
+     "terminos": {
+      "Mills": "Jugada con una dig del receptor de adentro y una post por detrás."
+     },
+     "pantallas": [
+      "El de adentro corre dig. El de afuera corre post por detrás.",
+      "Es buena contra Cover 4: pone a un safety entre las dos.",
+      "Si el safety baja a la dig, lanza la post.",
+      "Si se queda al fondo, lanza la dig."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Cuál lanzas? Tócala.",
+       "opciones": [
+        "Post",
+        "Dig"
+       ],
+       "porque": "Bajó y dejó solo el fondo.",
+       "correcta": 0
+      }
+     ]
+    },
+    {
+     "id": "P19",
+     "titulo": "Jugada: Scissors",
+     "terminos": {
+      "Scissors": "Jugada con una post y una corner que se cruzan, como unas tijeras."
+     },
+     "pantallas": [
+      "El de afuera corre post y el de adentro corre corner. Se cruzan.",
+      "Contra Cover 4, el safety cuida al de adentro.",
+      "Si se va con la corner, lanza la post.",
+      "Si se queda en el centro, lanza la corner."
+     ],
+     "preguntas": [
+      {
+       "pregunta": "¿Cuál lanzas? Tócala.",
+       "opciones": [
+        "Post",
+        "Corner"
+       ],
+       "porque": "Se fue a la esquina y dejó solo el centro.",
+       "correcta": 0
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

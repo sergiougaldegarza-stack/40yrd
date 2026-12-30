@@ -12,7 +12,9 @@ export type Marca = { x: number; y: number; texto?: string };
 export type Zona = { x: number; y: number; w: number; h: number; color?: string };
 export type Diagrama = { nombre: string; nivel: string; nota: string; jugadores: Jugador[]; gaps?: boolean; trazos?: Trazo[]; clave?: string; foco?: string[]; resaltaGap?: string; zoom?: boolean;
   /** apaga: índices de jugadores atenuados; sinLetras: fichas sin texto; ocultaGaps: gaps que no se dibujan. */
-  marcas?: Marca[]; zonas?: Zona[]; sinLetras?: boolean; apaga?: number[]; gapsLado?: 1 | -1; resaltaGaps?: string[]; gapsOcultos?: boolean };
+  marcas?: Marca[]; zonas?: Zona[]; sinLetras?: boolean; apaga?: number[]; gapsLado?: 1 | -1; resaltaGaps?: string[]; gapsOcultos?: boolean;
+  /** marcador: tablero del partido (parte del dibujo, no la barra de la evaluación). */
+  marcador?: { tu: number; rival: number; reloj: string; corre?: boolean; nota?: string } };
 /* resaltaGaps: "B" resalta los dos lados; "B+" solo el derecho y "B-" solo el izquierdo. gapsOcultos: sin letras (para preguntas). */
 
 export const S = 2.7; // separación entre linieros

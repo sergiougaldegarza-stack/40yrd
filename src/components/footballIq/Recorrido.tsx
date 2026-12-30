@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Lock, Play, RotateCcw, X } from "lucide-react";
 import { VerDibujo } from "./Campo";
 import { NIVELES, type NombreNivel } from "@/lib/footballIq/niveles";
-import { ACREDITA, POR_INTENTO, barajar, dibujoBanco, type Leccion, type Nivel, type Pregunta } from "@/lib/footballIq/recorrido";
+import { ACREDITA, POR_INTENTO, barajar, dibujoBanco, fijo, type Leccion, type Nivel, type Pregunta } from "@/lib/footballIq/recorrido";
 import { cargarAvance, iniciarIntento, leccionHecha, preguntaVisible, responder, traerDelAparato, type AvanceCuenta, type Ref } from "@/app/(publico)/football-iq/acciones";
 import type { Resumen } from "@/lib/footballIq/evaluacion.server";
 import type { Blanco } from "@/lib/footballIq/dibujosInfantil";
@@ -164,7 +164,7 @@ function Evaluacion({ nv, pos, usadas, score, salir, alTerminar, irALeccion }: {
       if (!vivo) return;
       if ("error" in r) { setError(r.error ?? "No se pudo empezar."); return; }
       ref.current = r.ref;
-      setPreguntas(r.preguntas.map((q) => { const { d, toque } = dibujoBanco(q.id); return { ...q, d, toque, correcta: -1, porque: "", orden: Array.isArray(d) ? mezclarOrden(d.length) : undefined }; }));
+      setPreguntas(r.preguntas.map((q) => { const { d, toque } = dibujoBanco(q.id); return { ...q, d, toque, correcta: -1, porque: "", orden: Array.isArray(d) && !fijo(d) ? mezclarOrden(d.length) : undefined }; }));
     }).catch(() => vivo && setError("No se pudo empezar. Revisa tu conexión."));
     return () => { vivo = false; };
   }, [pos, nv.nivel, usadas0]);
@@ -230,7 +230,7 @@ function Evaluacion({ nv, pos, usadas, score, salir, alTerminar, irALeccion }: {
         {acredito ? (
           <>
             <p className="text-xl font-black" style={{ color: nf.color }}>¡Acreditaste {nf.nombre}!</p>
-            <p className="text-sm text-suave">Se abrió el siguiente nivel. Lo de {nf.nombre} queda para repasar cuando quieras.</p>
+            <p className="text-sm text-suave">{nf.nombre === "PRO" ? "Terminaste el recorrido. Todo queda para repasar y para mejorar tu Score." : `Se abrió el siguiente nivel. Lo de ${nf.nombre} queda para repasar cuando quieras.`}</p>
             <button type="button" className="btn btn-marca" onClick={salir}>Ver mi recorrido <ArrowRight size={16} /></button>
           </>
         ) : (

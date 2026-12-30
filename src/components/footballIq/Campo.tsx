@@ -163,12 +163,25 @@ export function VerDibujo({ d, onToca, orden, nombres = true, pista }: { d: Dibu
       {(orden ?? d.map((_, i) => i)).map((i) => (
         <figure key={i} onClick={onToca && (() => onToca({ tipo: "dibujo", i }))} className={onToca ? `cursor-pointer rounded-lg ring-2 hover:ring-marca ${pista ? "ring-oro" : "ring-transparent"}` : undefined}>
           <Campo d={d[i]} />
-          {nombres && <figcaption className="mt-0.5 text-center text-xs font-bold">{d[i].nombre}</figcaption>}
+          {(nombres || d[0].nombre === "Antes") && <figcaption className="mt-0.5 text-center text-xs font-bold">{d[i].nombre}</figcaption>}
         </figure>
       ))}
     </div>
   );
+  if (d.marcador) return <div><Marcador m={d.marcador} /><Campo d={d} onToca={onToca} pista={pista} /></div>;
   return <Campo d={d} onToca={onToca} pista={pista} />;
+}
+
+/** Tablero del partido: tu equipo, el rival y el reloj del juego (corre o detenido). */
+function Marcador({ m }: { m: NonNullable<Diagrama["marcador"]> }) {
+  return (
+    <div className="mb-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5 rounded-lg bg-black/60 px-3 py-1.5 font-black text-white">
+      <span className="whitespace-nowrap text-sm">TÚ <span className="text-lg text-marca">{m.tu}</span></span>
+      <span className="rounded bg-[#111827] px-2 font-mono text-lg tabular-nums text-oro">{m.reloj}<span className="ml-1 text-xs">{m.corre === undefined ? "" : m.corre ? "▶" : "⏸"}</span></span>
+      <span className="whitespace-nowrap text-sm">RIVAL <span className="text-lg">{m.rival}</span></span>
+      {m.nota && <span className="basis-full text-center text-xs font-bold text-suave">{m.nota}</span>}
+    </div>
+  );
 }
 
 /** Acercamiento al tramo que importa: una marca por yarda (más larga cada 5), para contar sin adivinar. */
