@@ -195,8 +195,8 @@ const panel=(a,b,bs=[])=>{$('t').textContent=a;$('d').textContent=b;$('b').repla
 const marcas=()=>$('reps').innerHTML=orden.map((_,i)=>`<i class="${res[i]==null?(i==n?'ya':''):res[i]?'si':'no'}"></i>`).join('');
 function nueva(){D=DEF[orden[n]];fase='pre';t=0;zona=0;pase=null;lim=0;repite=false;$('recs').replaceChildren();marcas();
  panel('Lee la defensa','Eres el QB (abajo, al centro). ¿Cuántos safeties hay al fondo? Cuando estés listo, da el snap.',[['Snap',()=>{fase='corre';panel('¡Hut!','Mira a los safeties y a los esquineros.')}]])}
-function q1(){fase='q1';lim=reloj=8;panel('¿Qué cobertura es?','Responde antes de que se acabe la barra amarilla.',[['Cover 2',()=>resp(2)],['Cover 3',()=>resp(3)]])}
-function resp(k){if(fase!='q1')return;ok1=k==D.k;tiempos[n]=8-reloj;fase='q2';zona=.01;lim=reloj=12;
+function q1(){fase='q1';lim=reloj=15;panel('¿Qué cobertura es?','Responde antes de que se acabe la barra amarilla.',[['Cover 2',()=>resp(2)],['Cover 3',()=>resp(3)]])}
+function resp(k){if(fase!='q1')return;ok1=k==D.k;tiempos[n]=15-reloj;fase='q2';zona=.01;lim=reloj=15;
  panel(`${ok1?'Correcto':k?'No era esa':'Se acabó el tiempo'}: Cover ${D.k}`,D.pista+' Ahora toca al receptor que queda libre.');
  $('recs').replaceChildren(...[...'XHYZ'].map(r=>{const b=document.createElement('button');b.className='rec';b.setAttribute('aria-label',`Lanzar a ${r}, ruta ${esCorner(r)?'corner':'hitch'}`);b.dataset.r=r;b.addEventListener('click',()=>lanza(r));return b}));ubica()}
 function ubica(){for(const b of $('recs').children){const[x,y]=P(...pos(b.dataset.r));b.style.left=x+'px';b.style.top=y+'px'}}
