@@ -1,4 +1,4 @@
-import { esCampo, type Dibujo, type VistaCampo } from "@/lib/footballIq/dibujosInfantil";
+import { esCampo, type Blanco, type Dibujo, type VistaCampo } from "@/lib/footballIq/dibujosInfantil";
 import type { Diagrama } from "@/lib/footballIq/formaciones";
 
 /**
@@ -8,7 +8,8 @@ import type { Diagrama } from "@/lib/footballIq/formaciones";
 const ROJO = "#fb7185";
 const C = { t1: "#0d5139", t2: "#0b4733", linea: "rgba(255,255,255,.55)", golpeo: "#38bdf8", aqua: "#00c795", navy: "#0f172a", oro: "#ffd84a" };
 
-export function Campo({ d, zoom: z = false, onToca }: { d: Diagrama; zoom?: boolean; onToca?: (t: string) => void }) {
+export function Campo({ d, zoom: z = false, onToca }: { d: Diagrama; zoom?: boolean; onToca?: (b: Blanco) => void }) {
+  const clic = onToca ? { cursor: "pointer" } : undefined;
   const zoom = z || !!d.zoom;
   const ancho = zoom ? 12.5 : 21.5;
   const conDefensa = d.jugadores.some((j) => j.tipo === "de" && j.y > -4);
@@ -44,6 +45,9 @@ export function Campo({ d, zoom: z = false, onToca }: { d: Diagrama; zoom?: bool
           strokeDasharray={t.tipo === "opcion" || t.tipo === "defensa" || t.tipo === "balon" ? "0.9 0.6" : undefined}
           markerEnd={`url(#${t.tipo === "bloqueo" ? "b" : t.tipo === "pase" ? "f" : t.tipo === "defensa" ? "fr" : "fo"}-${id})`} />
       ))}
+      {onToca && (d.trazos ?? []).map((t, i) => (
+        <polyline key={`h${i}`} points={t.p.map((q) => q.join(",")).join(" ")} fill="none" stroke="transparent" strokeWidth={2.6} style={clic} onClick={() => onToca({ tipo: "trazo", i })} />
+      ))}
       {(d.trazos ?? []).filter((t) => t.etiqueta).map((t, i) => {
         const [x, y] = t.p[t.p.length - 1];
         return <text key={`e${i}`} x={x} y={y - 1.3} textAnchor="middle" fontSize={1.35} fontWeight={900} fill="#fff" stroke={C.t2} strokeWidth={0.35} paintOrder="stroke">{t.etiqueta}</text>;
@@ -67,7 +71,7 @@ export function Campo({ d, zoom: z = false, onToca }: { d: Diagrama; zoom?: bool
         const fill = def ? C.navy : C.aqua, txt = def ? "#fff" : C.navy;
         const fs = j.t.length > 2 ? r * 0.82 : r * 1.0;
         return (
-          <g key={i} opacity={(d.foco && !d.foco.includes(j.t)) || d.apaga?.includes(i) ? 0.3 : 1} onClick={onToca && (() => onToca(j.t))} style={onToca ? { cursor: "pointer" } : undefined}>
+          <g key={i} opacity={(d.foco && !d.foco.includes(j.t)) || d.apaga?.includes(i) ? 0.3 : 1} onClick={onToca && (() => onToca({ tipo: "jugador", i, t: j.t, de: j.tipo === "de" }))} style={clic}>
             {d.foco?.includes(j.t) && <circle cx={j.x} cy={j.y} r={r + 0.75} fill="none" stroke="#fff" strokeWidth={0.3} strokeDasharray="0.6 0.4" />}
             <ellipse cx={j.x + 0.15} cy={j.y + 0.3} rx={r} ry={r * 0.8} fill="rgba(0,0,0,.3)" />
             {j.lee && <circle cx={j.x} cy={j.y} r={r + 0.7} fill="none" stroke={C.oro} strokeWidth={0.35} />}
@@ -80,11 +84,14 @@ export function Campo({ d, zoom: z = false, onToca }: { d: Diagrama; zoom?: bool
         );
       })}
       {(d.marcas ?? []).map((m, i) => (
-        <g key={`m${i}`}>
+        <g key={`m${i}`} onClick={onToca && (() => onToca({ tipo: "marca", i }))} style={clic}>
+          {onToca && <circle cx={m.x} cy={m.y} r={1.8} fill="transparent" />}
           {m.texto === undefined ? <circle cx={m.x} cy={m.y} r={0.7} fill={C.oro} stroke="#fff" strokeWidth={0.15} />
             : <text x={m.x} y={m.y} textAnchor="middle" dominantBaseline="central" fontSize={1.6} fontWeight={900} fill={C.oro} stroke={C.navy} strokeWidth={0.4} paintOrder="stroke">{m.texto}</text>}
         </g>
       ))}
+      {/* Huecos tocables, encima de los jugadores para que no estorben. */}
+      {onToca && gaps.map(({ g, x }, i) => <rect key={`gh${i}`} x={x - 0.75} y={-1.6} width={1.5} height={3.2} fill="transparent" style={clic} onClick={() => onToca({ tipo: "gap", k: g + (x > 0 ? "+" : "-") })} />)}
     </svg>
   );
 }
@@ -102,7 +109,7 @@ export function TarjetaDiagrama({ d, zoom }: { d: Diagrama; zoom?: boolean }) {
 }
 
 /** Campo completo visto desde arriba: 100 yardas y las dos zonas de anotación (x de -10 a 110). */
-export function CampoCompleto({ v }: { v: VistaCampo }) {
+export function CampoCompleto({ v, onToca }: { v: VistaCampo; onToca?: (b: Blanco) => void }) {
   const Y = 30, x0 = -10, ancho = 120;
   const zona = (lado: "izq" | "der") => v.zonas === "ambas" || v.zonas === lado;
   return (
@@ -130,17 +137,18 @@ export function CampoCompleto({ v }: { v: VistaCampo }) {
       ))}
       {v.texto && <text x={(v.tramo?.[0] ?? 30) - 1} y={-2.2} textAnchor="end" fontSize={3} fontWeight={900} fill="#fff">{v.texto}</text>}
       {v.tramo && <text x={v.tramo[1] + 1} y={-2.2} fontSize={2.6} fontWeight={800} fill={C.oro}>10 yardas</text>}
+      {onToca && (["izq", "der"] as const).map((lado) => <rect key={lado} x={lado === "izq" ? x0 : 50} y={-6} width={60} height={Y + 10} fill="transparent" style={{ cursor: "pointer" }} onClick={() => onToca({ tipo: "campo", lado })} />)}
       {v.nuevo && <text x={(v.balon ?? 0) + 3} y={Y / 2 - 3} fontSize={2.8} fontWeight={900} fill="#fff">¡4 nuevas!</text>}
     </svg>
   );
 }
 
 /** Pinta cualquier dibujo del recorrido: campo completo, un diagrama o varios lado a lado. */
-export function VerDibujo({ d, onToca }: { d: Dibujo; onToca?: (t: string) => void }) {
-  if (esCampo(d)) return <CampoCompleto v={d} />;
+export function VerDibujo({ d, onToca }: { d: Dibujo; onToca?: (b: Blanco) => void }) {
+  if (esCampo(d)) return <CampoCompleto v={d} onToca={onToca} />;
   if (Array.isArray(d)) return (
     <div className={`grid gap-1.5 grid-cols-1 ${d.length > 2 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
-      {d.map((x, i) => <figure key={i}><Campo d={x} /><figcaption className="mt-0.5 text-center text-xs font-bold">{x.nombre}</figcaption></figure>)}
+      {d.map((x, i) => <figure key={i} onClick={onToca && (() => onToca({ tipo: "dibujo", i }))} className={onToca ? "cursor-pointer" : undefined}><Campo d={x} /><figcaption className="mt-0.5 text-center text-xs font-bold">{x.nombre}</figcaption></figure>)}
     </div>
   );
   return <Campo d={d} onToca={onToca} />;

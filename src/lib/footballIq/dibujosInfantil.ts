@@ -7,6 +7,8 @@ import { S, de, of, type Diagrama, type Jugador, type Trazo } from "./formacione
 
 /** Vista del campo completo (100 yardas + zonas), para las lecciones del juego. */
 export type VistaCampo = { campo: true; zonas?: "ambas" | "der" | "izq"; flecha?: "der" | "izq"; yarda?: number; recorrido?: [number, number]; tramo?: [number, number]; balon?: number; downs?: boolean; texto?: string; nuevo?: boolean };
+/** Lo que el niño toca en el dibujo, para preguntas "Toca a…". */
+export type Blanco = { tipo: "jugador"; i: number; t: string; de: boolean } | { tipo: "trazo"; i: number } | { tipo: "marca"; i: number } | { tipo: "gap"; k: string } | { tipo: "dibujo"; i: number } | { tipo: "campo"; lado: "izq" | "der" };
 export type Dibujo = Diagrama | Diagrama[] | VistaCampo;
 export const esCampo = (d: Dibujo): d is VistaCampo => !Array.isArray(d) && "campo" in d;
 
@@ -136,7 +138,7 @@ export const DIBUJOS: Record<string, Dibujo> = {
   "1.3/q1": espejo(I), "INF-04": espejo(I),
   "1.4/1": con(linea2, { resaltaGaps: ["A", "B"] }), "1.4/2": con(linea2, { resaltaGaps: ["A"] }), "1.4/3": con(linea2, { resaltaGaps: ["B"] }),
   "1.4/q1": huecoGap("B+"), "INF-07": huecoGap("A-"),
-  "1.5/1": con(linea2, { resaltaGaps: ["C"] }), "1.5/2": con(linea2, { resaltaGaps: ["D"] }), "1.5/3": linea2, "1.5/q1": linea1,
+  "1.5/1": con(linea2, { resaltaGaps: ["C"] }), "1.5/2": con(linea2, { resaltaGaps: ["D"] }), "1.5/3": linea2, "1.5/q1": con(linea1, { gaps: true, gapsOcultos: true }),
   "INF-08": huecoGap("D-", espejo(linea1)), "INF-09": huecoGap("C-", espejo(linea1)),
   "1.6/1": I, "1.6/2": con(I, { foco: ["QB", "FB", "RB"] }), "1.6/q1": I, "1.6/q2": I, "INF-34": I,
   "1.7/1": con(WT, { foco: ["WB", "TE"] }), "1.7/2": WT, "1.7/q1": WT, "INF-05": espejo(WT),
@@ -153,7 +155,7 @@ export const DIBUJOS: Record<string, Dibujo> = {
   "INF-10": espejo(ocupa(["A", "B"])), "INF-11": espejo(ocupa(["B", "C"])),
   "INF-39": D([...LINEA, TE(), QB, dl(GX.A)], { zoom: true, gaps: true }),
   // 2 · Rutas de pase
-  "2.1/1": conRuta(I, pase(R.out(WZ))), "2.1/2": con(conRuta(I, pase(R.out(WZ))), { marcas: [{ x: WZ, y: -5 }] }), "2.1/q1": conRuta(I, pase(R.out(WZ))),
+  "2.1/1": conRuta(I, pase(R.out(WZ))), "2.1/2": con(conRuta(I, pase(R.out(WZ))), { marcas: [{ x: WZ, y: -5 }] }), "2.1/q1": con(conRuta(I, pase(R.out(WZ))), { marcas: [{ x: WZ, y: WY + 0.1 }, { x: WZ, y: -5 }, { x: WZ + 3.5, y: -5 }] }),
   "INF-42": con(conRuta(I, pase(R.slant(WZ))), { marcas: [{ x: WZ, y: WY + 0.1 }, { x: WZ, y: -2 }, { x: WZ - 7, y: -8 }] }),
   "2.2/1": conRuta(I, pase(R.go(WZ))), "2.2/q1": conRuta(I, pase(R.go(WX)), pase(R.out(WZ))),
   "2.3/1": con(conRuta(I, pase(R.slant(WZ))), { zonas: [{ x: -1.2, y: -12, w: 2.4, h: 10, color: "#38bdf8" }] }), "2.3/q1": conRuta(I, pase(R.go(WX)), pase(R.slant(WZ))),
@@ -203,4 +205,26 @@ export const DIBUJOS: Record<string, Dibujo> = {
   "INF-29": espejo(sobre(floodSin(), cb(WZ - 1.4, -12), lb(3 * S + 4.6, -6.4))),
   "INF-30": sobre(floodSin(), lb(3 * S + 4.6, -6.4)),
   "INF-45": floodSin(),
+};
+
+const porJugador = (m: Record<string, string>) => (b: Blanco) => (b.tipo === "jugador" ? m[b.t] ?? null : null);
+const porIndice = (tipo: "trazo" | "marca" | "dibujo", l: string[]) => (b: Blanco) => (b.tipo === tipo ? l[b.i] ?? null : null);
+/** Preguntas que se contestan tocando el dibujo: devuelve el texto de la opción tocada (null = no cuenta). */
+export const TOQUES: Record<string, (b: Blanco) => string | null> = {
+  "0.1/q1": (b) => (b.tipo === "campo" ? (b.lado === "der" ? "Zona derecha" : "Zona izquierda") : null),
+  "0.2/q1": (b) => (b.tipo === "jugador" ? (b.de ? "Triángulos" : "Círculos") : null),
+  "0.5/q1": porJugador({ QB: "Ficha detrás del centro", WR: "Ficha de la orilla", C: "Centro" }),
+  "1.1/q1": porJugador({ G: "Primero junto al centro", T: "Último de los cinco" }),
+  "1.2/q1": porJugador({ TE: "Ficha pegada al tackle", WR: "Ficha de la orilla", FB: "Ficha detrás del QB", RB: "Ficha detrás del QB" }),
+  "1.5/q1": (b) => (b.tipo === "gap" ? ({ "C+": "Entre T y TE", "B+": "Entre G y T", "D+": "Por fuera del TE" } as Record<string, string>)[b.k] ?? null : null),
+  "1.8/q2": porIndice("dibujo", ["I", "Wing T", "Double Wing"]),
+  "2.1/q1": porIndice("marca", ["Donde empieza", "Donde dobla", "Donde termina"]),
+  "2.2/q1": porIndice("trazo", ["Recta", "La que dobla"]),
+  "2.3/q1": porIndice("trazo", ["Go", "Slant"]),
+  "2.5/q1": porIndice("trazo", ["Flat", "Out corto"]),
+  "2.6/q1": porIndice("trazo", ["Go", "Slant", "Flat", "Out corto", "Curl corto"]),
+  "4.1/q1": porJugador({ CB: "Defensivo frente al receptor", S: "Defensivo al fondo", DL: "Defensivo pegado a la línea" }),
+  "INF-35": porJugador({ FB: "El primero detrás del quarterback", RB: "El último de la fila", WR: "El de la orilla" }),
+  "INF-38": porJugador({ DL: "Uno pegado a la línea de golpeo", LB: "Uno parado unos pasos atrás" }),
+  "INF-42": porIndice("marca", ["Inicio", "Corte", "Final"]),
 };

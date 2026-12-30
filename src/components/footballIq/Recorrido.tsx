@@ -51,7 +51,26 @@ function Termino({ k, def, cerrar }: { k: string; def: string; cerrar: () => voi
   );
 }
 
-function Opciones({ p, elegida, responder }: { p: Pregunta; elegida: number | null; responder: (i: number) => void }) {
+/** Al tocar el dibujo: la opción tocada, o null si no cuenta (avisa sin gastar la respuesta). */
+function useToque(p: Pregunta | null | undefined, elegida: number | null, responder: (i: number) => void) {
+  const [aviso, setAviso] = useState(false);
+  if (!p?.toque || elegida !== null) return { onToca: undefined, aviso: false };
+  return {
+    aviso,
+    onToca: (b: Parameters<NonNullable<Pregunta["toque"]>>[0]) => {
+      const txt = p.toque!(b);
+      if (txt === null) { setAviso(true); return; }
+      setAviso(false);
+      responder(p.opciones.indexOf(txt));
+    },
+  };
+}
+
+function Opciones({ p, elegida, responder, aviso }: { p: Pregunta; elegida: number | null; responder: (i: number) => void; aviso?: boolean }) {
+  if (p.toque) {
+    if (elegida === null) return <p className={`rounded-xl border-2 border-dashed px-4 py-3 text-base font-bold ${aviso ? "border-oro text-oro" : "border-marca text-marca"}`}>👆 {aviso ? "Ese no cuenta. Toca otra parte del dibujo." : "Contesta tocando el dibujo."}</p>;
+    return <p className={`rounded-xl border-2 px-4 py-3 text-base font-bold ${elegida === p.correcta ? "border-excelente bg-excelente/15" : "border-oro bg-oro/10"}`}>{elegida === p.correcta ? "👆 ¡Ese es!" : `Era: ${p.opciones[p.correcta]}`}</p>;
+  }
   return (
     <div className="grid gap-2">
       {p.opciones.map((o, i) => {
@@ -75,6 +94,7 @@ function VerLeccion({ l, color, glosario, salir, terminar }: { l: Leccion; color
   const ultima = k === pasos - 1;
   const ir = (n: number) => { setElegida(null); setK(n); };
   const terminos = { ...glosario, ...l.terminos };
+  const toque = useToque(p, elegida, setElegida);
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-3">
@@ -82,13 +102,13 @@ function VerLeccion({ l, color, glosario, salir, terminar }: { l: Leccion; color
         <b className="flex-1 leading-tight">{l.titulo}</b>
         <div className="flex gap-1">{Array.from({ length: pasos }, (_, i) => <i key={i} className="h-2 w-2 rounded-full" style={{ background: i <= k ? color : "#334155" }} />)}</div>
       </div>
-      {(pant?.d ?? p?.d) && <div className="rounded-xl bg-[#0b1222] p-1.5"><VerDibujo d={(pant?.d ?? p?.d)!} /></div>}
+      {(pant?.d ?? p?.d) && <div className="rounded-xl bg-[#0b1222] p-1.5"><VerDibujo d={(pant?.d ?? p?.d)!} onToca={toque.onToca} /></div>}
       {pant && <Texto t={pant.texto} terminos={terminos} abrir={setTermino} />}
       {p && (
         <>
           <p className="text-xs font-bold uppercase tracking-wide" style={{ color }}>¿Lo viste?</p>
           <p className="text-xl font-black">{p.pregunta}</p>
-          <Opciones p={p} elegida={elegida} responder={setElegida} />
+          <Opciones p={p} elegida={elegida} responder={setElegida} aviso={toque.aviso} />
           {elegida !== null && <p className={`text-sm font-bold ${elegida === p.correcta ? "text-excelente" : "text-oro"}`}>{elegida === p.correcta ? "✓ ¡Bien!" : "Casi."} <span className="font-normal text-suave">{p.porque}</span></p>}
         </>
       )}
@@ -116,6 +136,8 @@ function Evaluacion({ nv, usadas, salir, alTerminar, irALeccion }: { nv: Nivel; 
   const avisado = useRef(false);
   const p = preguntas[k];
   const fin = k >= preguntas.length;
+  const responderEval = (i: number) => { setElegida(i); if (i !== p.correcta) setFallas((f) => [...f, p.leccion!]); };
+  const toque = useToque(p, elegida, responderEval);
 
   useEffect(() => {
     if (!p || elegida !== null) return;
@@ -175,9 +197,9 @@ function Evaluacion({ nv, usadas, salir, alTerminar, irALeccion }: { nv: Nivel; 
         <span className="num text-sm font-bold text-suave">{k + 1} de {preguntas.length}</span>
       </div>
       <div className="h-2.5 overflow-hidden rounded bg-borde"><i className="block h-full rounded bg-oro transition-[width] duration-100" style={{ width: `${(elegida === null ? resta : 0) * 100}%` }} /></div>
-      {p.d && <div className="rounded-xl bg-[#0b1222] p-1.5"><VerDibujo d={p.d} /></div>}
+      {p.d && <div className="rounded-xl bg-[#0b1222] p-1.5"><VerDibujo d={p.d} onToca={toque.onToca} /></div>}
       <p className="text-xl font-black">{p.pregunta}</p>
-      <Opciones p={p} elegida={elegida} responder={(i) => { setElegida(i); if (i !== p.correcta) setFallas((f) => [...f, p.leccion!]); }} />
+      <Opciones p={p} elegida={elegida} responder={responderEval} aviso={toque.aviso} />
       {elegida !== null && (
         <>
           <p className={`text-sm font-bold ${elegida === p.correcta ? "text-excelente" : "text-oro"}`}>{elegida === p.correcta ? "✓ ¡Bien!" : elegida === -1 ? "Se acabó el tiempo." : "Casi."} <span className="font-normal text-suave">{p.porque}</span></p>

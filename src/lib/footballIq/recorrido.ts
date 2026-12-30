@@ -4,14 +4,14 @@
  * contenido); dibujos: dibujosInfantil.ts. Juvenil: solo la lista y Smash como muestra.
  */
 import INF from "./qb_infantil.json";
-import { DIBUJOS, type Dibujo } from "./dibujosInfantil";
+import { DIBUJOS, TOQUES, type Blanco, type Dibujo } from "./dibujosInfantil";
 import { ABIERTO, linea, of, qbEscopeta, JUGADAS_MUESTRA } from "./formaciones";
 import type { NombreNivel } from "./niveles";
 
 export const ACREDITA = 0.8; // Checo: se acredita con 80 %
 export const POR_INTENTO = 15; // Checo: mínimo 15 preguntas por nivel
 
-export type Pregunta = { id?: string; d?: Dibujo; pregunta: string; opciones: string[]; correcta: number; porque: string; leccion?: string; tema?: string };
+export type Pregunta = { id?: string; d?: Dibujo; toque?: (b: Blanco) => string | null; pregunta: string; opciones: string[]; correcta: number; porque: string; leccion?: string; tema?: string };
 export type Leccion = { id: string; titulo: string; terminos: Record<string, string>; pantallas: { texto: string; d?: Dibujo }[]; preguntas: Pregunta[] };
 export type Etapa = { titulo: string; lecciones: Leccion[] };
 export type Nivel = { nivel: NombreNivel; etapas: Etapa[]; banco: Pregunta[]; reparto: [string, number][]; muestra?: string };
@@ -23,10 +23,10 @@ const infantil: Nivel = {
     lecciones: e.lecciones.map((l) => ({
       id: l.id, titulo: l.titulo, terminos: l.terminos as Record<string, string>,
       pantallas: l.pantallas.map((texto, i) => ({ texto, d: DIBUJOS[`${l.id}/${i + 1}`] })),
-      preguntas: l.preguntas.map((q, i) => ({ ...q, d: DIBUJOS[`${l.id}/q${i + 1}`] })),
+      preguntas: l.preguntas.map((q, i) => ({ ...q, d: DIBUJOS[`${l.id}/q${i + 1}`], toque: TOQUES[`${l.id}/q${i + 1}`] })),
     })),
   })),
-  banco: INF.banco.map((b) => ({ ...b, d: DIBUJOS[b.id] })),
+  banco: INF.banco.map((b) => ({ ...b, d: DIBUJOS[b.id], toque: TOQUES[b.id] })),
   reparto: INF.reparto as [string, number][],
 };
 
