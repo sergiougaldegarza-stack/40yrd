@@ -66,7 +66,7 @@ const c6Des = (izqAlFondo = true) => {
 // ——— jugadas ———
 const zoneRead = mas(vs(SGI, 2), ...pasos(false, false), carrera([[-3.4, 6], [-0.5, 4.8], [2.2, 1.8], [3.2, -3]]));
 const ULT = 11; // último DL izquierdo (sin bloqueo en zone read a la derecha)
-const cierraZR = defT([[-2.6 * S + 0.6, -1.8], [-1.6, 1.4]]);
+const cierraZR = defT([[-2.6 * S - 0.4, -1.4], [-2.4, 4.6]]);
 const wishDef = [dl(-3.4 * S), dl(-1.5 * S), dl(0.5 * S), dl(2 * S), de("DL", 3.4 * S, -2.4), lb(-4), lb(4), de("LB", 3.4 * S + 4, -4.5), cb(X + 1, -4.8), cb(15, -6), sf(0, -15)];
 const W_ULT = 15, W_SIG = 18; // último DL derecho y el siguiente defensivo (afuera)
 const wish = D([...WISH.jugadores, ...wishDef], { trazos: [bloq([[-2 * S, -0.9], [-3.2 * S, -2]]), bloq([[-S, -0.9], [-1.5 * S, -2]]), bloq([[0, -0.9], [0.4 * S, -2]]), bloq([[S, -0.9], [1.9 * S, -2]]), bloq([[2 * S, -0.9], [4, -4.6]]), bloq([[3 * S, 0.3], [-3.6, -4.6]])] });
