@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es-MX"><head><meta charset="utf-8">
+<title>Football IQ · Jugada de práctica · 40 YRD</title><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Graduate&family=Inter:wght@400;500;600&family=Sora:wght@600;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--navy:#0f172a;--panel:#1e293b;--ink:#f8fafc;--soft:#c3d6d0;--aqua:#00c795;--t1:#0d5139;--t2:#0b4733;--line:rgba(255,255,255,.82)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--t2);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,h3,b,button{font-family:Sora,Inter,sans-serif}
+button{font-size:16px;font-weight:700;color:inherit;border:0;border-radius:10px;min-height:48px;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+
+/* Inicio: la página entera es el campo */
+#inicio{position:relative;background:var(--t1);max-width:560px;margin:auto;border-inline:6px solid #fff}
+.top{background:var(--navy);display:flex;justify-content:space-between;align-items:center;padding:12px 16px}
+.top img{height:28px;display:block}.top span{font-weight:600;font-size:15px}
+/* yardas: marcas de hash a los lados del contenido */
+.yd{position:relative;padding-inline:66px}
+.yd::before,.yd::after{content:"";position:absolute;inset-block:0;width:12px;background:repeating-linear-gradient(to bottom,transparent 0 calc(20% - 3px),var(--line) calc(20% - 3px) 20%);opacity:.75}
+.yd::before{left:50px}.yd::after{right:50px}
+.yd:nth-child(even){background:var(--t2)}
+.yd+.yd,.goal{border-top:4px solid var(--line)}
+.n{position:absolute;top:-2px;font:400 44px/1 Graduate,Rockwell,serif;color:#fff;opacity:.88;letter-spacing:.12em;white-space:nowrap;z-index:1}
+.n.l{left:26px;transform:translate(-50%,-50%) rotate(90deg)}
+.n.r{right:26px;transform:translate(50%,-50%) rotate(-90deg)}
+.mid{padding-block:20px 18px;text-align:center}
+.mid .n{top:50%}.mid i{position:absolute;inset-inline:0;top:50%;height:4px;margin-top:-2px;background:var(--line)}
+.mid>img{position:relative;height:214px;display:block;margin:auto;filter:drop-shadow(0 6px 0 rgba(0,0,0,.28))}
+.score{padding-block:16px 20px;text-align:center}
+.score h1{font-size:21px;line-height:1.2}
+.score p{color:var(--soft);font-size:15px}
+.score strong{font:800 64px/1 Sora;display:block;margin-top:8px;font-variant-numeric:tabular-nums}
+.bar{display:flex;gap:4px;margin:12px 0 8px}.bar span{height:12px;border-radius:3px;background:rgba(5,20,20,.6);overflow:hidden}.bar u{display:block;height:100%}
+.sec{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;min-height:104px;padding-block:14px;width:100%;text-align:left}
+.sec svg{width:52px;height:52px}
+.sec h2{font-size:18px;line-height:1.2}.sec p{font-size:14.5px;color:var(--soft);line-height:1.35;margin-top:3px}.sec .ok{color:#7ff5d3}
+#abrir{background:var(--aqua);color:var(--navy);border-radius:0;font-weight:400;min-height:128px}
+button.sec p{color:var(--navy);font-family:Inter}button.sec h2{font-size:20px}
+button.sec em{font:700 14.5px Sora;display:inline-block;background:var(--navy);color:#fff;border-radius:8px;padding:8px 14px;margin-top:9px}
+.ball{position:absolute;left:33px;top:-15px;width:46px;z-index:2}
+.goal{border-top:10px solid #fff;background:repeating-linear-gradient(135deg,var(--navy) 0 22px,#14203a 22px 44px);padding:22px 20px 28px;text-align:center}
+.goal h2{font:400 42px/1 Graduate,Rockwell,serif;letter-spacing:.14em;margin-right:-.14em}
+.goal ul{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);font-size:13.5px}
+.goal li img{width:64px;height:64px;display:block;margin:0 auto 4px}.goal li b{display:block}
+.pie{background:var(--navy);color:#a9b8cc;font-size:14px;text-align:center;padding:14px 20px 24px}
+
+/* Jugada */
+#jugada{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:600px;max-width:620px;margin:auto;background:var(--navy)}
+.bar2{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 6px}
+.bar2 button{background:none;width:48px;font-size:26px;line-height:1}
+.bar2 h2{font-size:17px;flex:1}.reps{display:flex;gap:6px}
+.reps i{width:22px;height:8px;border-radius:3px;background:#3a4a63}.reps .si{background:var(--aqua)}.reps .no{background:#ff2f6d}.reps .ya{background:#fff}
+#campo{position:relative;flex:1;overflow:hidden;min-height:330px;background:var(--t2)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tv{position:absolute;left:12px;bottom:12px;display:flex;font:700 13.5px/1 Sora;border-radius:6px;overflow:hidden;white-space:nowrap}
+.tv span{padding:8px 11px;background:var(--navy)}.tv span+span{background:#fff;color:var(--navy)}
+.rec{position:absolute;width:52px;height:52px;min-height:0;margin:-26px 0 0 -26px;border-radius:50%;background:none;border:3px solid #ffd84a;padding:0;color:transparent;animation:p 1s infinite alternate}
+@keyframes p{to{transform:scale(1.14)}}
+#panel{padding:0 16px 18px;height:216px;display:flex;flex-direction:column}
+#reloj{height:6px;margin:0 -16px 14px;background:#24324a}#reloj i{display:block;height:100%;background:#ffd84a;width:0}
+#panel h3{font-size:20px;line-height:1.25}#panel p{color:#c6d0de;font-size:15.5px;margin-top:5px}
+.bts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;margin-top:auto}
+.bts button{background:var(--aqua);color:var(--navy);min-height:56px;font-size:17px}.bts .alt{background:#2b3a53;color:#fff}
+@media(min-width:900px){
+ body{background:repeating-linear-gradient(to bottom,var(--t1) 0 116px,rgba(255,255,255,.35) 116px 119px,var(--t2) 119px 235px,rgba(255,255,255,.35) 235px 238px)}
+ main{display:grid;grid-template-columns:440px 480px;gap:48px;justify-content:center;align-items:start;padding:28px}
+ #inicio,#jugada{margin:0;width:100%}#jugada{position:sticky;top:28px;height:min(860px,calc(100vh - 56px));border-radius:14px;overflow:hidden}
+ #volver{visibility:hidden;width:6px}
+}
+@media(prefers-reduced-motion:reduce){.rec{animation:none}}
+</style><style>#inicio{display:none!important}#jugada,#jugada[hidden]{display:flex!important;position:static!important;height:100vh!important;height:100dvh!important;border-radius:0!important;margin:auto!important;max-width:620px!important}main{display:block!important;padding:0!important}#volver{visibility:visible!important;width:auto!important}</style></head><body>
+<main>
+<section id="inicio">
+ <div class="top"><img src="/football-iq/logo.png" alt="40 YRD"><span>Football IQ</span></div>
+ <div class="campo">
+  <div class="yd mid"><i></i><span class="n l">50</span><span class="n r">50</span><img src="/football-iq/football_iq_1_infantil.svg" alt="Escudo Football IQ, nivel Infantil"></div>
+  <div class="yd score"><span class="n l">40</span><span class="n r">40</span>
+   <h1>Atleta</h1><p>Quarterback</p><strong>18</strong><p>de 100 en tu Score</p>
+   <div class="bar" aria-hidden="true"><span style="flex:20"><u style="width:90%;background:#00ffc8"></u></span><span style="flex:30"></span><span style="flex:35"></span><span style="flex:15"></span></div>
+   <p>Te faltan 3 puntos para Juvenil</p></div>
+  <div id="secs" style="display:contents"></div>
+ </div>
+ <div class="goal"><h2>SCORE</h2><ul id="niv"></ul></div>
+ 
+</section>
+
+<section id="jugada">
+ <div class="bar2"><button id="volver" aria-label="Volver a Football IQ">‹</button><h2>¿Cover 2 o Cover 3?</h2><div class="reps" id="reps"></div></div>
+ <div id="campo"><canvas id="c" role="img" aria-label="Jugada vista desde arriba, con la ofensiva abajo"></canvas><div id="recs"></div><div class="tv"><span>2ª y 5</span><span>Yarda 25</span></div></div>
+ <div id="panel"><div id="reloj"><i></i></div><h3 id="t" aria-live="polite"></h3><p id="d"></p><div class="bts" id="b"></div></div>
+</section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+// ---------- Inicio ----------
+const O=(x,y,f='#fff')=>`<circle cx="${x}" cy="${y}" r="4.2" fill="${f}"/>`, A='<path fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" d="';
+const punta=(x,y,g)=>`<path transform="translate(${x} ${y}) rotate(${g})" d="M0 -6L6 4H-6Z" fill="currentColor"/>`;
+const ico={
+ form:[6,16,26,36,46].map(x=>O(x,20)).join('')+O(26,34)+O(26,46)+'<path d="M11 8v6M21 8v6M31 8v6M41 8v6" stroke="#00ffc8" stroke-width="3" stroke-linecap="round"/>',
+ ruta:A+'M26 46V10M26 36L12 28M26 28H42M26 18L12 8M26 18L40 8"/>'+punta(26,7,0)+O(26,46),
+ run:[6,17,35,46].map(x=>O(x,22)).join('')+A+'M14 46Q26 40 26 12"/>'+punta(26,8,0)+O(14,46,'#00ffc8'),
+ cob:'<path d="M3 5H24V24H3ZM28 5H49V24H28Z" fill="#0f172a"/>'+O(13.5,14)+O(38.5,14)+[5,15.5,26,36.5,47].map(x=>O(x,38,'#0f172a')).join(''),
+ book:'<rect x="7" y="5" width="38" height="42" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><path d="M14 14l7 7m0-7l-7 7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="34" cy="36" r="4.5" fill="none" stroke="currentColor" stroke-width="3"/>'+A+'M18 38V30H34V18"/>'+punta(34,15,0),
+ ev:'<circle cx="26" cy="29" r="18" fill="none" stroke="currentColor" stroke-width="3"/><path d="M21 4H31M26 4V11M26 29L33 21" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>'};
+const S=[['form','Formaciones','Gaps A, B, C y D','Completa'],['ruta','Rutas de pase','El árbol de rutas','Completa'],['run','Rutas de carrera','Por qué gap va cada una','Completa'],['cob','Coberturas','Reconoce la defensa y decide'],['book','Playbook','Jugadas ya probadas'],['ev','Evaluación','Es la que suma a tu Score']];
+const num=['30','','20','','10',''];
+const bal='<svg class="ball" viewBox="0 0 46 28" aria-hidden="true"><path d="M2 14Q23 -11 44 14Q23 39 2 14Z" fill="#a34a12" stroke="#fff" stroke-width="2.5"/><path d="M15 14H31M19 10v8M23 10v8M27 10v8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>';
+$('secs').outerHTML=S.map(([i,t,d,ok],k)=>{const g=i=='cob'?'button':'div';
+ return `<${g} class="yd sec"${g=='button'?' id="abrir"':''}>${num[k]?`<span class="n l">${num[k]}</span><span class="n r">${num[k]}</span>`:''}${g=='button'?bal:''}<svg viewBox="0 0 52 52" aria-hidden="true">${ico[i]}</svg><div><h2>${t}</h2><p>${d}</p>${ok?`<p class="ok">✓ ${ok}</p>`:''}${g=='button'?'<em>Jugar</em>':''}</div></${g}>`}).join('');
+$('niv').innerHTML=[['/football-iq/football_iq_1_infantil_chico.svg','Infantil','0–20'],['/football-iq/football_iq_2_juvenil_chico.svg','Juvenil','21–50'],['/football-iq/football_iq_3_college_chico.svg','College','51–85'],['/football-iq/football_iq_4_pro_chico.svg','PRO','86–100']].map(n=>`<li><img src="${n[0]}" alt=""><b>${n[1]}</b>${n[2]}</li>`).join('');
+
+// ---------- Jugada: yardas; x=0 al centro, y=0 línea de golpeo ----------
+const espejo=p=>p.map(([t,x,y])=>[t,-x,y]);
+const hitch=[[0,21,-.9],[.25,21,0],[1.1,21,6.4],[1.4,21,7],[1.7,20.8,6],[9,20.8,6]];
+const corner=[[0,12,-1.8],[.25,12,-.8],[1.5,12,8.2],[2.05,12,12],[3.3,19.5,19.5],[4,23,23]];
+const OF={X:espejo(hitch),H:espejo(corner),Y:corner,Z:hitch,QB:[[0,0,-6],[.4,0,-6],[1.3,0,-8.3],[9,0,-8.3]],RB:[[0,3.4,-6],[.5,3.4,-6],[1.3,3.6,-4.6],[9,3.6,-4.6]]};
+[-4.8,-2.4,0,2.4,4.8].forEach((x,i)=>OF['o'+i]=[[0,x,-.9],[.7,x*1.08,-2.2],[3,x*1.12,-3.2],[9,x*1.12,-3.2]]);
+const DL={E1:[[0,-6.6,.9],[.7,-7.2,-.7],[3,-6.6,-3.4],[9,-6.6,-3.4]],T1:[[0,-1.3,.9],[.7,-1.3,-.2],[3,-1.4,-1.2],[9,-1.4,-1.2]],T2:[[0,3.6,.9],[.7,3.7,-.2],[3,3.8,-1.2],[9,3.8,-1.2]],E2:[[0,6.6,.9],[.7,7.2,-.7],[3,6.6,-3.4],[9,6.6,-3.4]]};
+const cb3=(d)=>[[0,21.4,d],[1.5,20.8,12.8],[3.3,20,21.4],[4,20,22.5]];
+const C3={W:[[0,-3.4,5],[1.5,-5,8.8],[3.3,-5.5,10.5],[4,-5.5,10.5]],M:[[0,3,5],[1.5,4.6,8.8],[3.3,5.5,10.5],[4,5.5,10.5]],N:[[0,11.5,5.5],[1.5,14.8,7.8],[3.3,16.5,9.5],[4,17,9]]};
+const DEF=[
+ {k:2,CB:espejo([[0,21.5,5],[.8,19.4,7],[1.5,20,9.8],[3.3,20,10],[4,20,11.5]]),
+  W:[[0,-7,5],[1.5,-8.6,8.2],[3.3,-9,11],[4,-9,11]],M:[[0,.4,5],[1.5,0,9.5],[3.3,0,12.5],[4,0,12.5]],N:[[0,11.5,5.5],[1.5,8.8,8.4],[3.3,9,11],[4,9,11]],
+  SS:[[0,-10.5,13],[1.5,-12,16],[2.6,-12.5,19],[3.3,-14,20.3],[4,-17.6,21]],FS:[[0,10.5,13],[1.5,12,16],[2.6,12.5,19],[3.3,14,20.3],[4,17.6,21]],
+  pista:'Los dos safeties se abren a mitades y los esquineros se quedan cortos.'},
+ {k:3,...C3,CB:espejo(cb3(7.5)),SS:[[0,-11.5,7],[1.5,-14.8,7.8],[3.3,-16.5,9.5],[4,-17,9]],FS:[[0,0,14],[1.5,0,17.5],[3.3,0,21],[4,0,21]],
+  pista:'Un solo safety cuida el centro y los esquineros corren hacia atrás.'},
+ {k:3,...C3,CB:espejo(cb3(6.5)),SS:[[0,-10.5,13],[.8,-12.5,10.2],[1.5,-14.8,8],[3.3,-16.5,9.5],[4,-17,9]],FS:[[0,10.5,13],[1.5,3,17.2],[3.3,0,21],[4,0,21]],
+  pista:'Era un disfraz: salieron dos safeties, pero uno bajó al snap y el otro cerró al centro.'}];
+DEF.forEach(d=>{d.CI=d.CB;d.CD=espejo(d.CB);delete d.CB});
+const en=(p,t)=>{let i=0;while(i<p.length-2&&t>p[i+1][0])i++;const a=p[i],b=p[i+1],u=Math.max(0,Math.min(1,(t-a[0])/(b[0]-a[0])));return[a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u]};
+const PAUSA=1.5,FIN=3.9;
+
+const cv=$('c'),g=cv.getContext('2d');let w=0,h=0,s=1,v=1;
+const K=y=>90/(101+y),P=(x,y)=>[w/2+x*s*K(y),h-(y+11)*K(y)*v];
+let orden=[0,1,2],n=0,D,fase,t,reloj,lim,pase,zona,inicioQ,res=[],tiempos=[],ok1,ultimo=0,repite;
+
+const poli=(pts,f)=>{g.beginPath();pts.forEach((p,i)=>g[i?'lineTo':'moveTo'](...P(...p)));g.closePath();g.fillStyle=f;g.fill()};
+const raya=(x1,y1,x2,y2,c,a,dash=[])=>{g.beginPath();g.setLineDash(dash);g.moveTo(...P(x1,y1));g.lineTo(...P(x2,y2));g.strokeStyle=c;g.lineWidth=a;g.stroke();g.setLineDash([])};
+const letra=(x,y,txt,f,c)=>{g.fillStyle=c;g.font=f;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,x,y)};
+function pasto(){
+ g.fillStyle='#0a1a24';g.fillRect(0,0,w,h);const L=26.65,B='rgba(255,255,255,.8)';
+ for(let y=-15;y<25;y+=5)poli([[-L,y],[L,y],[L,y+5],[-L,y+5]],y/5%2?'#0f5c40':'#0c4f37');
+ poli([[-L,25],[L,25],[L,35],[-L,35]],'#0f172a');
+ for(let y=-10;y<25;y++){if(y%5==0)raya(-L,y,L,y,'rgba(255,255,255,.6)',1.6);else for(const x of[-L+.5,-7.2,6.2,L-1.5])raya(x,y,x+1,y,B,1.4)}
+ for(const[y,m]of[[-5,'30'],[5,'20'],[15,'10']])for(const l of[-1,1]){const[a,b]=P(l*17.2,y);g.save();g.translate(a,b);g.rotate(-l*Math.PI/2);g.globalAlpha=.42;letra(-13*K(y)*w/400,0,m[0],`${34*K(y)*w/400}px Graduate`,'#fff');letra(15*K(y)*w/400,0,m[1],`${34*K(y)*w/400}px Graduate`,'#fff');g.restore()}
+ raya(-L,25,L,25,'#fff',5);for(const l of[-L,L]){raya(l,-11,l,35,'#fff',5);const[a,b]=P(l,25);g.fillStyle='#ff7a1a';g.fillRect(a-3,b-11,6,12)}
+ const[a,b]=P(0,28.6);letra(a,b,'FOOTBALL IQ',`${26*w/400}px Graduate`,'rgba(255,255,255,.92)');
+ raya(-L,0,L,0,'#3aa0ff',3);raya(-L,5,L,5,'#ffd84a',3);
+}
+function zonas(){
+ g.globalAlpha=zona;const c='rgba(20,180,255,.3)',m=D.k,A=53.3/m;
+ for(let i=0;i<m;i++){const a=-26.65+A*i+.4,b=a+A-.8;poli([[a,13],[b,13],[b,24.6],[a,24.6]],c)}
+ const bajas=m==2?[-20.5,-10,0,10,20.5]:[-17.5,-5.5,5.5,17.5];
+ for(const x of bajas){const[a,b]=P(x,8.4);g.beginPath();g.ellipse(a,b,(m==2?4.7:5.4)*s*K(8),3.2*v*K(8),0,0,7);g.fillStyle='rgba(255,255,255,.17)';g.fill()}
+ for(let i=0;i<m;i++){const[a,b]=m==2?P(i?6.5:-6.5,18):P(17.8*(i-1),i==1?14.4:18);letra(a,b,m==2?'Mitad':'Tercio',`700 ${13*Math.min(1.3,w/390)}px Sora`,'#d5f0ff')}
+ g.globalAlpha=1;
+}
+function ficha(p,txt,of,aro){
+ const[x,y]=P(...p),e=K(p[1])/K(0)*Math.min(1.45,w/390),r=(txt?12.5:9)*e;
+ g.beginPath();g.ellipse(x+2,y+r*.55,r*1.05,r*.8,0,0,7);g.fillStyle='rgba(0,0,0,.32)';g.fill();
+ if(aro){g.beginPath();g.arc(x,y,r+5,0,7);g.strokeStyle='#ffd84a';g.lineWidth=3.5;g.stroke()}
+ g.beginPath();of==2?g.rect(x-r*.9,y-r*.9,r*1.8,r*1.8):g.arc(x,y,r,0,7);
+ g.fillStyle=of?'#00c795':'#0f172a';g.fill();g.strokeStyle=of?'#0f172a':'#fff';g.lineWidth=2;g.stroke();
+ if(txt)letra(x,y+.5,txt,`700 ${(txt.length>1?10.5:12)*e}px Sora`,of?'#0f172a':'#fff');
+}
+function balon(p,z=0){let[x,y]=P(...p);y-=z*34;const e=(1+z*.5)*Math.min(1.45,w/390);g.save();g.translate(x,y);g.rotate(-.6);g.beginPath();g.ellipse(0,0,7.5*e,4.6*e,0,0,7);g.fillStyle='#b4531a';g.fill();g.strokeStyle='#fff';g.lineWidth=1.6;g.stroke();g.restore()}
+const esCorner=r=>r=='H'||r=='Y',acierta=()=>pase&&(D.k==2)==esCorner(pase);
+function pos(q,def){
+ let p=en((def?{...D,...DL}:OF)[q],t);
+ if(pase&&def&&!acierta()&&((q=='CI'&&'XH'.includes(pase))||(q=='CD'&&'YZ'.includes(pase)))){ // el esquinero rompe al balón
+  const c=esCorner(pase),t0=c?2.5:1.7,t1=c?3.3:2.35,u=Math.max(0,Math.min(1,(t-t0)/(t1-t0))),m=en(OF[pase],t1),l=m[0]<0?1:-1,f=[m[0]+l*.9,m[1]+(c?.9:-1.1)];
+  p=[p[0]+(f[0]-p[0])*u,p[1]+(f[1]-p[1])*u]}
+ return p}
+function dibuja(){
+ g.clearRect(0,0,w,h);pasto();if(zona>0)zonas();
+ if(fase=='q2'||(zona&&t>PAUSA))for(const r of'XHYZ'){const p=OF[r].filter(a=>a[0]>t&&a[0]<3.6).map(a=>a.slice(1));let a=pos(r);for(const b of p){raya(a[0],a[1],b[0],b[1],'#7ff5d3',3,[2,7]);a=b}}
+ for(const q in DL)ficha(pos(q,1),'',0);
+ for(let i=0;i<5;i++)ficha(pos('o'+i),'',i==2?2:1);
+ const prof=D.k==2?['SS','FS']:['FS'],cla=zona>.5;
+ for(const q of['W','M','N','SS','FS','CI','CD'])ficha(pos(q,1),q[0]=='C'?'CB':q,0,cla&&(prof.includes(q)||q[0]=='C'));
+ for(const q of['RB','QB','X','H','Y','Z'])ficha(pos(q),q,1,q==pase);
+ // balón
+ const qb=pos('QB'),mano=[qb[0]+1.2,qb[1]+.8];let b,z=0;
+ if(t<.4){const u=t/.4;b=[1.2*u,-.4+(mano[1]+.4)*u]}else{b=mano;
+  if(pase){const c=esCorner(pase),t0=c?2.3:1.7,t1=c?3.3:2.35;
+   if(t>t1)b=(c&&!acierta())?pos(pase<'I'?'CI':'CD',1):acierta()?pos(pase).map((x,i)=>x+(i?.6:.9)):[en(OF[pase],t1)[0]*.93,en(OF[pase],t1)[1]-2.4];
+   else if(t>t0){const u=(t-t0)/(t1-t0),f=en(OF[pase],t1);b=[mano[0]+(f[0]-mano[0])*u,mano[1]+(f[1]-mano[1])*u];z=Math.sin(u*Math.PI)*(c?1:.35)}}}
+ balon(b,z)}
+const panel=(a,b,bs=[])=>{$('t').textContent=a;$('d').textContent=b;$('b').replaceChildren(...bs.map(([x,f,alt])=>{const e=document.createElement('button');e.textContent=x;if(alt)e.className='alt';e.addEventListener('click',f);return e}))};
+const marcas=()=>$('reps').innerHTML=orden.map((_,i)=>`<i class="${res[i]==null?(i==n?'ya':''):res[i]?'si':'no'}"></i>`).join('');
+function nueva(){D=DEF[orden[n]];fase='pre';t=0;zona=0;pase=null;lim=0;repite=false;$('recs').replaceChildren();marcas();
+ panel('Lee la defensa','Eres el QB (abajo, al centro). ¿Cuántos safeties hay al fondo? Cuando estés listo, da el snap.',[['Snap',()=>{fase='corre';panel('¡Hut!','Mira a los safeties y a los esquineros.')}]])}
+function q1(){fase='q1';lim=reloj=8;panel('¿Qué cobertura es?','Responde antes de que se acabe la barra amarilla.',[['Cover 2',()=>resp(2)],['Cover 3',()=>resp(3)]])}
+function resp(k){if(fase!='q1')return;ok1=k==D.k;tiempos[n]=8-reloj;fase='q2';zona=.01;lim=reloj=12;
+ panel(`${ok1?'Correcto':k?'No era esa':'Se acabó el tiempo'}: Cover ${D.k}`,D.pista+' Ahora toca al receptor que queda libre.');
+ $('recs').replaceChildren(...[...'XHYZ'].map(r=>{const b=document.createElement('button');b.className='rec';b.setAttribute('aria-label',`Lanzar a ${r}, ruta ${esCorner(r)?'corner':'hitch'}`);b.dataset.r=r;b.addEventListener('click',()=>lanza(r));return b}));ubica()}
+function ubica(){for(const b of $('recs').children){const[x,y]=P(...pos(b.dataset.r));b.style.left=x+'px';b.style.top=y+'px'}}
+function lanza(r){if(fase!='q2')return;pase=r;lim=0;$('recs').replaceChildren();fase='corre2';panel(r?'¡Balón al aire!':'Se acabó el tiempo','')}
+function fin(){fase='fin';const a=acierta();if(!repite){res[n]=ok1&&a;marcas()}
+ const T=a?'¡Pase completo!':!pase?'No salió el pase':D.k==2?'Pase defendido':'Intercepción';
+ const X=D.k==2?'En Cover 2 el esquinero se queda corto. La ruta corner cae a su espalda, lejos del safety.':'En Cover 3 el esquinero se va profundo. El hitch queda libre frente a él.';
+ const u=n==orden.length-1;
+ panel(T,X+(ok1&&!repite?` Reconociste la cobertura en ${tiempos[n].toFixed(1)} s.`:''),[['Repetir',()=>{t=0;repite=true;fase='corre2';panel('Repetición',D.pista)},1],[u?'Ver resultado':'Otra jugada',u?resumen:()=>{n++;nueva()}]])}
+function resumen(){const c=res.filter(Boolean).length,m=tiempos.reduce((a,b)=>a+b)/tiempos.length;fase='total';
+ panel(`${c} de 3 jugadas bien leídas`,`Tardaste ${m.toFixed(1)} s en promedio en responder la cobertura. Es práctica: no suma a tu Score.`,[['Practicar otra vez',()=>{orden=[0,1,2].sort(()=>Math.random()-.5);n=0;res=[];tiempos=[];nueva()}]])}
+function cuadro(now){const dt=Math.min(.05,(now-ultimo)/1000||0);ultimo=now;
+ if(w&&D){if(fase=='corre'){t+=dt*.8;if(t>=PAUSA){t=PAUSA;q1()}}
+  else if(fase=='corre2'){t+=dt*.8;if(t>=FIN){t=FIN;fin()}}
+  if(zona>0&&zona<1)zona=Math.min(1,zona+dt*3);
+  if(lim){reloj-=dt;if(reloj<=0){reloj=0;fase=='q1'?resp(0):lanza(null)}}
+  $('reloj').firstChild.style.width=lim?reloj/lim*100+'%':0;dibuja()}
+ requestAnimationFrame(cuadro)}
+const mide=new ResizeObserver(()=>{const r=$('campo').getBoundingClientRect();if(!r.width)return;w=r.width;h=r.height;const d=Math.min(3,devicePixelRatio||1);cv.width=w*d;cv.height=h*d;g.setTransform(d,0,0,d,0,0);s=w/(47*K(0));v=h/(42*K(31));ubica()});
+nueva();mide.observe($('campo'));requestAnimationFrame(cuadro);
+
+// ---------- Navegación: en celular una pantalla a la vez ----------
+const ancho=matchMedia('(min-width:900px)');
+const vista=()=>{const j=location.hash=='#jugada';$('inicio').hidden=!ancho.matches&&j;$('jugada').hidden=!ancho.matches&&!j;scrollTo(0,0)};
+$('abrir').addEventListener('click',()=>{if(!ancho.matches)location.hash='jugada'});
+$('volver').addEventListener('click',()=>{location.href='/football-iq#QB-4'});
+addEventListener('hashchange',vista);ancho.addEventListener('change',vista);vista();
+}
+</script></body></html>
