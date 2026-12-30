@@ -8,8 +8,14 @@ import type { Diagrama } from "@/lib/footballIq/formaciones";
 const ROJO = "#fb7185";
 const C = { t1: "#0d5139", t2: "#0b4733", linea: "rgba(255,255,255,.55)", golpeo: "#38bdf8", aqua: "#00c795", navy: "#0f172a", oro: "#ffd84a" };
 
-export function Campo({ d, zoom: z = false, onToca }: { d: Diagrama; zoom?: boolean; onToca?: (b: Blanco) => void }) {
+/** pista: tras dos toques que no cuentan, se iluminan todas las partes que sí cuentan (sin decir cuál es la buena). */
+export function Campo({ d, zoom: z = false, onToca, pista }: { d: Diagrama; zoom?: boolean; onToca?: (b: Blanco) => void; pista?: (b: Blanco) => boolean }) {
   const clic = onToca ? { cursor: "pointer" } : undefined;
+  /** Ruta que sale de este jugador; si de él salen varias, tocarlo no decide. */
+  const rutaDe = (j: { x: number; y: number }) => {
+    const ks = (d.trazos ?? []).map((t, k) => (Math.hypot(t.p[0][0] - j.x, t.p[0][1] - j.y) < 0.8 ? k : -1)).filter((k) => k >= 0);
+    return ks.length === 1 ? ks[0] : undefined;
+  };
   const zoom = z || !!d.zoom;
   const ancho = zoom ? 12.5 : 21.5;
   const conDefensa = d.jugadores.some((j) => j.tipo === "de" && j.y > -4);
@@ -46,7 +52,7 @@ export function Campo({ d, zoom: z = false, onToca }: { d: Diagrama; zoom?: bool
           markerEnd={`url(#${t.tipo === "bloqueo" ? "b" : t.tipo === "pase" ? "f" : t.tipo === "defensa" ? "fr" : "fo"}-${id})`} />
       ))}
       {onToca && (d.trazos ?? []).map((t, i) => (
-        <polyline key={`h${i}`} points={t.p.map((q) => q.join(",")).join(" ")} fill="none" stroke="transparent" strokeWidth={2.6} style={clic} onClick={() => onToca({ tipo: "trazo", i })} />
+        <polyline key={`h${i}`} points={t.p.map((q) => q.join(",")).join(" ")} fill="none" stroke={pista?.({ tipo: "trazo", i }) ? "rgba(255,216,74,.35)" : "transparent"} strokeLinecap="round" strokeLinejoin="round" strokeWidth={3.6} style={clic} onClick={() => onToca({ tipo: "trazo", i })} />
       ))}
       {(d.trazos ?? []).filter((t) => t.etiqueta).map((t, i) => {
         const [x, y] = t.p[t.p.length - 1];
@@ -71,9 +77,10 @@ export function Campo({ d, zoom: z = false, onToca }: { d: Diagrama; zoom?: bool
         const fill = def ? C.navy : C.aqua, txt = def ? "#fff" : C.navy;
         const fs = j.t.length > 2 ? r * 0.82 : r * 1.0;
         return (
-          <g key={i} opacity={(d.foco && !d.foco.includes(j.t)) || d.apaga?.includes(i) ? 0.3 : 1} onClick={onToca && (() => onToca({ tipo: "jugador", i, t: j.t, de: j.tipo === "de" }))} style={clic}>
+          <g key={i} opacity={(d.foco && !d.foco.includes(j.t)) || d.apaga?.includes(i) ? 0.3 : 1} onClick={onToca && (() => onToca({ tipo: "jugador", i, t: j.t, de: j.tipo === "de", trazo: rutaDe(j) }))} style={clic}>
             {d.foco?.includes(j.t) && <circle cx={j.x} cy={j.y} r={r + 0.75} fill="none" stroke="#fff" strokeWidth={0.3} strokeDasharray="0.6 0.4" />}
             <ellipse cx={j.x + 0.15} cy={j.y + 0.3} rx={r} ry={r * 0.8} fill="rgba(0,0,0,.3)" />
+            {pista?.({ tipo: "jugador", i, t: j.t, de: j.tipo === "de", trazo: rutaDe(j) }) && <circle cx={j.x} cy={j.y} r={r + 0.6} fill="rgba(255,216,74,.25)" stroke={C.oro} strokeWidth={0.25} />}
             {j.lee && <circle cx={j.x} cy={j.y} r={r + 0.7} fill="none" stroke={C.oro} strokeWidth={0.35} />}
             {/* Checo: toda la ofensiva en círculos, también la línea (2026-12-30). */}
             {def ? <path d={`M${j.x} ${j.y - r * 1.15}L${j.x + r * 1.1} ${j.y + r * 0.75}L${j.x - r * 1.1} ${j.y + r * 0.75}Z`} fill={fill} stroke="#fff" strokeWidth={0.15} strokeLinejoin="round" />
@@ -85,13 +92,13 @@ export function Campo({ d, zoom: z = false, onToca }: { d: Diagrama; zoom?: bool
       })}
       {(d.marcas ?? []).map((m, i) => (
         <g key={`m${i}`} onClick={onToca && (() => onToca({ tipo: "marca", i }))} style={clic}>
-          {onToca && <circle cx={m.x} cy={m.y} r={1.8} fill="transparent" />}
+          {onToca && <circle cx={m.x} cy={m.y} r={1.9} fill={pista?.({ tipo: "marca", i }) ? "rgba(255,216,74,.3)" : "transparent"} />}
           {m.texto === undefined ? <circle cx={m.x} cy={m.y} r={0.7} fill={C.oro} stroke="#fff" strokeWidth={0.15} />
             : <text x={m.x} y={m.y} textAnchor="middle" dominantBaseline="central" fontSize={1.6} fontWeight={900} fill={C.oro} stroke={C.navy} strokeWidth={0.4} paintOrder="stroke">{m.texto}</text>}
         </g>
       ))}
       {/* Huecos tocables, encima de los jugadores para que no estorben. */}
-      {onToca && gaps.map(({ g, x }, i) => <rect key={`gh${i}`} x={x - 0.75} y={-1.6} width={1.5} height={3.2} fill="transparent" style={clic} onClick={() => onToca({ tipo: "gap", k: g + (x > 0 ? "+" : "-") })} />)}
+      {onToca && gaps.map(({ g, x }, i) => <rect key={`gh${i}`} x={x - 0.75} y={-1.6} width={1.5} height={3.2} rx={0.4} fill={pista?.({ tipo: "gap", k: g + (x > 0 ? "+" : "-") }) ? "rgba(255,216,74,.45)" : "transparent"} style={clic} onClick={() => onToca({ tipo: "gap", k: g + (x > 0 ? "+" : "-") })} />)}
     </svg>
   );
 }
@@ -109,7 +116,7 @@ export function TarjetaDiagrama({ d, zoom }: { d: Diagrama; zoom?: boolean }) {
 }
 
 /** Campo completo visto desde arriba: 100 yardas y las dos zonas de anotación (x de -10 a 110). */
-export function CampoCompleto({ v, onToca }: { v: VistaCampo; onToca?: (b: Blanco) => void }) {
+export function CampoCompleto({ v, onToca, pista }: { v: VistaCampo; onToca?: (b: Blanco) => void; pista?: boolean }) {
   const Y = 30, x0 = -10, ancho = 120;
   const zona = (lado: "izq" | "der") => v.zonas === "ambas" || v.zonas === lado;
   return (
@@ -137,24 +144,24 @@ export function CampoCompleto({ v, onToca }: { v: VistaCampo; onToca?: (b: Blanc
       ))}
       {v.texto && <text x={(v.tramo?.[0] ?? 30) - 1} y={-2.2} textAnchor="end" fontSize={3} fontWeight={900} fill="#fff">{v.texto}</text>}
       {v.tramo && <text x={v.tramo[1] + 1} y={-2.2} fontSize={2.6} fontWeight={800} fill={C.oro}>10 yardas</text>}
-      {onToca && (["izq", "der"] as const).map((lado) => <rect key={lado} x={lado === "izq" ? x0 : 50} y={-6} width={60} height={Y + 10} fill="transparent" style={{ cursor: "pointer" }} onClick={() => onToca({ tipo: "campo", lado })} />)}
+      {onToca && (["izq", "der"] as const).map((lado) => <rect key={lado} x={lado === "izq" ? x0 : 50} y={-6} width={60} height={Y + 10} fill="transparent" stroke={pista ? C.oro : "none"} strokeWidth={0.6} style={{ cursor: "pointer" }} onClick={() => onToca({ tipo: "campo", lado })} />)}
       {v.nuevo && <text x={(v.balon ?? 0) + 3} y={Y / 2 - 3} fontSize={2.8} fontWeight={900} fill="#fff">¡4 nuevas!</text>}
     </svg>
   );
 }
 
 /** Pinta cualquier dibujo del recorrido: campo completo, un diagrama o varios lado a lado. */
-export function VerDibujo({ d, onToca, orden, nombres = true }: { d: Dibujo; onToca?: (b: Blanco) => void; orden?: number[]; nombres?: boolean }) {
-  if (esCampo(d)) return <CampoCompleto v={d} onToca={onToca} />;
+export function VerDibujo({ d, onToca, orden, nombres = true, pista }: { d: Dibujo; onToca?: (b: Blanco) => void; orden?: number[]; nombres?: boolean; pista?: (b: Blanco) => boolean }) {
+  if (esCampo(d)) return <CampoCompleto v={d} onToca={onToca} pista={!!pista} />;
   if (Array.isArray(d)) return (
     <div className={`grid gap-1.5 grid-cols-1 ${d.length > 2 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
       {(orden ?? d.map((_, i) => i)).map((i) => (
-        <figure key={i} onClick={onToca && (() => onToca({ tipo: "dibujo", i }))} className={onToca ? "cursor-pointer rounded-lg ring-2 ring-transparent hover:ring-marca" : undefined}>
+        <figure key={i} onClick={onToca && (() => onToca({ tipo: "dibujo", i }))} className={onToca ? `cursor-pointer rounded-lg ring-2 hover:ring-marca ${pista ? "ring-oro" : "ring-transparent"}` : undefined}>
           <Campo d={d[i]} />
           {nombres && <figcaption className="mt-0.5 text-center text-xs font-bold">{d[i].nombre}</figcaption>}
         </figure>
       ))}
     </div>
   );
-  return <Campo d={d} onToca={onToca} />;
+  return <Campo d={d} onToca={onToca} pista={pista} />;
 }

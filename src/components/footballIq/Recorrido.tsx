@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Check, ChevronDown, Lock, Play, RotateCcw, X } f
 import { VerDibujo } from "./Campo";
 import { NIVELES, type NombreNivel } from "@/lib/footballIq/niveles";
 import { ACREDITA, POR_INTENTO, armarIntento, barajar, type Leccion, type Nivel, type Pregunta } from "@/lib/footballIq/recorrido";
+import type { Blanco } from "@/lib/footballIq/dibujosInfantil";
 
 /** Avance guardado en este dispositivo (muestra). Para guardarlo por atleta hace falta una tabla en la base. */
 type Avance = { hechas: string[]; acreditados: string[]; mejor: Record<string, number>; usadas: Record<string, string[]> };
@@ -53,22 +54,26 @@ function Termino({ k, def, cerrar }: { k: string; def: string; cerrar: () => voi
 
 /** Al tocar el dibujo: la opción tocada, o null si no cuenta (avisa sin gastar la respuesta). */
 function useToque(p: Pregunta | null | undefined, elegida: number | null, responder: (i: number) => void) {
-  const [aviso, setAviso] = useState(false);
-  if (!p?.toque || elegida !== null) return { onToca: undefined, aviso: false };
+  const [cuenta, setCuenta] = useState<{ p: Pregunta | null | undefined; n: number }>({ p: null, n: 0 });
+  const fallos = cuenta.p === p ? cuenta.n : 0; // se reinicia en cada pregunta
+  const setFallos = (f: (n: number) => number) => setCuenta({ p, n: f(fallos) });
+  if (!p?.toque || elegida !== null) return { onToca: undefined, aviso: 0, pista: undefined };
   return {
-    aviso,
-    onToca: (b: Parameters<NonNullable<Pregunta["toque"]>>[0]) => {
+    aviso: fallos,
+    // Tras dos toques que no cuentan, se iluminan las partes que sí se pueden tocar.
+    pista: fallos >= 2 ? (b: Blanco) => p.toque!(b) !== null : undefined,
+    onToca: (b: Blanco) => {
       const txt = p.toque!(b);
-      if (txt === null) { setAviso(true); return; }
-      setAviso(false);
+      if (txt === null) { setFallos((f) => f + 1); return; }
+      setFallos(() => 0);
       responder(p.opciones.indexOf(txt));
     },
   };
 }
 
-function Opciones({ p, elegida, responder, aviso }: { p: Pregunta; elegida: number | null; responder: (i: number) => void; aviso?: boolean }) {
+function Opciones({ p, elegida, responder, aviso = 0 }: { p: Pregunta; elegida: number | null; responder: (i: number) => void; aviso?: number }) {
   if (p.toque) {
-    if (elegida === null) return <p className={`rounded-xl border-2 border-dashed px-4 py-3 text-base font-bold ${aviso ? "border-oro text-oro" : "border-marca text-marca"}`}>👆 {aviso ? "Ese no cuenta. Toca otra parte del dibujo." : "Contesta tocando el dibujo."}</p>;
+    if (elegida === null) return <p className={`rounded-xl border-2 border-dashed px-4 py-3 text-base font-bold ${aviso ? "border-oro text-oro" : "border-marca text-marca"}`}>👆 {aviso >= 2 ? "Toca una de las partes que brillan en el dibujo." : aviso ? "Ese no cuenta. Intenta otra vez." : "Contesta tocando el dibujo."}</p>;
     return <p className={`rounded-xl border-2 px-4 py-3 text-base font-bold ${elegida === p.correcta ? "border-excelente bg-excelente/15" : "border-oro bg-oro/10"}`}>{elegida === p.correcta ? "👆 ¡Ese es!" : `Era: ${p.opciones[p.correcta]}`}</p>;
   }
   return (
@@ -99,10 +104,10 @@ function VerLeccion({ l, color, glosario, salir, terminar }: { l: Leccion; color
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-3">
         <button type="button" onClick={salir} aria-label="Volver al recorrido" className="rounded-lg border border-borde p-2"><ArrowLeft size={18} /></button>
-        <b className="flex-1 leading-tight">{l.titulo}</b>
+        <b className="flex-1 leading-tight">{p ? "Pregunta" : l.titulo}</b>{/* el título puede delatar la respuesta */}
         <div className="flex gap-1">{Array.from({ length: pasos }, (_, i) => <i key={i} className="h-2 w-2 rounded-full" style={{ background: i <= k ? color : "#334155" }} />)}</div>
       </div>
-      {(pant?.d ?? p?.d) && <div className="rounded-xl bg-[#0b1222] p-1.5"><VerDibujo d={(pant?.d ?? p?.d)!} onToca={toque.onToca} orden={p?.orden} nombres={!p || elegida !== null} /></div>}
+      {(pant?.d ?? p?.d) && <div className="rounded-xl bg-[#0b1222] p-1.5"><VerDibujo d={(pant?.d ?? p?.d)!} onToca={toque.onToca} pista={toque.pista} orden={p?.orden} nombres={!p || elegida !== null} /></div>}
       {pant && <Texto t={pant.texto} terminos={terminos} abrir={setTermino} />}
       {p && (
         <>
@@ -197,7 +202,7 @@ function Evaluacion({ nv, usadas, salir, alTerminar, irALeccion }: { nv: Nivel; 
         <span className="num text-sm font-bold text-suave">{k + 1} de {preguntas.length}</span>
       </div>
       <div className="h-2.5 overflow-hidden rounded bg-borde"><i className="block h-full rounded bg-oro transition-[width] duration-100" style={{ width: `${(elegida === null ? resta : 0) * 100}%` }} /></div>
-      {p.d && <div className="rounded-xl bg-[#0b1222] p-1.5"><VerDibujo d={p.d} onToca={toque.onToca} orden={p.orden} nombres={elegida !== null} /></div>}
+      {p.d && <div className="rounded-xl bg-[#0b1222] p-1.5"><VerDibujo d={p.d} onToca={toque.onToca} pista={toque.pista} orden={p.orden} nombres={elegida !== null} /></div>}
       <p className="text-xl font-black">{p.pregunta}</p>
       <Opciones p={p} elegida={elegida} responder={responderEval} aviso={toque.aviso} />
       {elegida !== null && (

@@ -8,7 +8,7 @@ import { S, de, of, type Diagrama, type Jugador, type Trazo } from "./formacione
 /** Vista del campo completo (100 yardas + zonas), para las lecciones del juego. */
 export type VistaCampo = { campo: true; zonas?: "ambas" | "der" | "izq"; flecha?: "der" | "izq"; yarda?: number; recorrido?: [number, number]; tramo?: [number, number]; balon?: number; downs?: boolean; texto?: string; nuevo?: boolean };
 /** Lo que el niño toca en el dibujo, para preguntas "Toca a…". */
-export type Blanco = { tipo: "jugador"; i: number; t: string; de: boolean } | { tipo: "trazo"; i: number } | { tipo: "marca"; i: number } | { tipo: "gap"; k: string } | { tipo: "dibujo"; i: number } | { tipo: "campo"; lado: "izq" | "der" };
+export type Blanco = { tipo: "jugador"; i: number; t: string; de: boolean; trazo?: number } | { tipo: "trazo"; i: number } | { tipo: "marca"; i: number } | { tipo: "gap"; k: string } | { tipo: "dibujo"; i: number } | { tipo: "campo"; lado: "izq" | "der" };
 export type Dibujo = Diagrama | Diagrama[] | VistaCampo;
 export const esCampo = (d: Dibujo): d is VistaCampo => !Array.isArray(d) && "campo" in d;
 
@@ -208,7 +208,8 @@ export const DIBUJOS: Record<string, Dibujo> = {
 };
 
 const porJugador = (m: Record<string, string>) => (b: Blanco) => (b.tipo === "jugador" ? m[b.t] ?? null : null);
-const porIndice = (tipo: "trazo" | "marca" | "dibujo", l: string[]) => (b: Blanco) => (b.tipo === tipo ? l[b.i] ?? null : null);
+const porIndice = (tipo: "trazo" | "marca" | "dibujo", l: string[]) => (b: Blanco) =>
+  b.tipo === tipo ? l[b.i] ?? null : tipo === "trazo" && b.tipo === "jugador" && b.trazo !== undefined ? l[b.trazo] ?? null : null; // tocar al que corre la ruta también vale
 /** Preguntas que se contestan tocando el dibujo: devuelve el texto de la opción tocada (null = no cuenta). */
 export const TOQUES: Record<string, (b: Blanco) => string | null> = {
   "0.1/q1": (b) => (b.tipo === "campo" ? (b.lado === "der" ? "Zona derecha" : "Zona izquierda") : null),
