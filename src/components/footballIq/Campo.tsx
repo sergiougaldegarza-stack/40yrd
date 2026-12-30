@@ -117,6 +117,7 @@ export function TarjetaDiagrama({ d, zoom }: { d: Diagrama; zoom?: boolean }) {
 
 /** Campo completo visto desde arriba: 100 yardas y las dos zonas de anotación (x de -10 a 110). */
 export function CampoCompleto({ v, onToca, pista }: { v: VistaCampo; onToca?: (b: Blanco) => void; pista?: boolean }) {
+  if (v.acerca && v.tramo) return <TramoYardas v={v} />;
   const Y = 30, x0 = -10, ancho = 120;
   const zona = (lado: "izq" | "der") => v.zonas === "ambas" || v.zonas === lado;
   return (
@@ -143,7 +144,7 @@ export function CampoCompleto({ v, onToca, pista }: { v: VistaCampo; onToca?: (b
         <g key={n}><circle cx={35 + n * 7} cy={-2.5} r={2.4} fill={C.oro} /><text x={35 + n * 7} y={-2.5} textAnchor="middle" dominantBaseline="central" fontSize={2.8} fontWeight={900} fill={C.navy}>{n}</text></g>
       ))}
       {v.texto && <text x={(v.tramo?.[0] ?? 30) - 1} y={-2.2} textAnchor="end" fontSize={3} fontWeight={900} fill="#fff">{v.texto}</text>}
-      {v.tramo && <text x={v.tramo[1] + 1} y={-2.2} fontSize={2.6} fontWeight={800} fill={C.oro}>10 yardas</text>}
+      {v.tramo && !v.downs && <text x={v.tramo[1] + 1} y={-2.2} fontSize={2.6} fontWeight={800} fill={C.oro}>10 yardas</text>}
       {onToca && (["izq", "der"] as const).map((lado) => <rect key={lado} x={lado === "izq" ? x0 : 50} y={-6} width={60} height={Y + 10} fill="transparent" stroke={pista ? C.oro : "none"} strokeWidth={0.6} style={{ cursor: "pointer" }} onClick={() => onToca({ tipo: "campo", lado })} />)}
       {v.nuevo && <text x={(v.balon ?? 0) + 3} y={Y / 2 - 3} fontSize={2.8} fontWeight={900} fill="#fff">¡4 nuevas!</text>}
     </svg>
@@ -164,4 +165,34 @@ export function VerDibujo({ d, onToca, orden, nombres = true, pista }: { d: Dibu
     </div>
   );
   return <Campo d={d} onToca={onToca} pista={pista} />;
+}
+
+/** Acercamiento al tramo que importa: una marca por yarda (más larga cada 5), para contar sin adivinar. */
+function TramoYardas({ v }: { v: VistaCampo }) {
+  const [a, b] = v.tramo!;
+  const x0 = a - 3, x1 = Math.max(b, v.balon ?? b) + 4, Y = 7;
+  const yardas = Array.from({ length: x1 - x0 + 1 }, (_, i) => x0 + i);
+  const num = (y: number) => (y <= 50 ? y : 100 - y);
+  return (
+    <svg viewBox={`${x0 - 0.5} -5 ${x1 - x0 + 1} ${Y + 9}`} className="block w-full rounded-lg" role="img" aria-label="Tramo de yardas">
+      <rect x={x0 - 0.5} y={-5} width={x1 - x0 + 1} height={Y + 9} fill={C.t2} />
+      <rect x={a} y={0} width={b - a} height={Y} fill="#38bdf8" opacity={0.22} />
+      {yardas.map((y) => {
+        const cinco = y % 5 === 0;
+        return cinco
+          ? <line key={y} x1={y} x2={y} y1={0} y2={Y} stroke={C.linea} strokeWidth={0.14} />
+          : <g key={y}><line x1={y} x2={y} y1={0} y2={1.3} stroke={C.linea} strokeWidth={0.12} /><line x1={y} x2={y} y1={Y - 1.3} y2={Y} stroke={C.linea} strokeWidth={0.12} /></g>;
+      })}
+      {yardas.filter((y) => y % 10 === 0).map((y) => <text key={y} x={y + 0.25} y={Y - 1.8} fontSize={1.4} fontWeight={800} fill="rgba(255,255,255,.7)">{num(y)}</text>)}
+      <line x1={b} x2={b} y1={-0.6} y2={Y + 0.6} stroke={C.oro} strokeWidth={0.3} />
+      <text x={b} y={-1.3} textAnchor="middle" fontSize={1.1} fontWeight={900} fill={C.oro}>Primer down</text>
+      <line x1={a} x2={a} y1={-0.6} y2={Y + 0.6} stroke="#38bdf8" strokeWidth={0.3} />
+      <text x={a} y={-1.3} textAnchor="middle" fontSize={1.1} fontWeight={900} fill="#38bdf8">Inicio</text>
+      <text x={(a + b) / 2} y={Y + 2.4} textAnchor="middle" fontSize={1.2} fontWeight={800} fill="#7dd3fc">10 yardas</text>
+      {v.recorrido && <line x1={v.recorrido[0]} x2={v.recorrido[1]} y1={Y / 2} y2={Y / 2} stroke={C.oro} strokeWidth={0.25} strokeDasharray="0.6 0.4" />}
+      {v.balon !== undefined && <ellipse cx={v.balon} cy={Y / 2} rx={0.75} ry={0.48} fill="#b4531a" stroke="#fff" strokeWidth={0.12} />}
+      {v.texto && <text x={x0} y={-3.4} fontSize={1.3} fontWeight={900} fill="#fff">{v.texto}</text>}
+      {v.nuevo && <text x={(v.balon ?? 0)} y={Y / 2 - 1.2} textAnchor="end" fontSize={1.1} fontWeight={900} fill="#fff">¡4 nuevas!</text>}
+    </svg>
+  );
 }

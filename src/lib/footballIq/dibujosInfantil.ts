@@ -6,7 +6,7 @@
 import { S, de, of, type Diagrama, type Jugador, type Trazo } from "./formaciones";
 
 /** Vista del campo completo (100 yardas + zonas), para las lecciones del juego. */
-export type VistaCampo = { campo: true; zonas?: "ambas" | "der" | "izq"; flecha?: "der" | "izq"; yarda?: number; recorrido?: [number, number]; tramo?: [number, number]; balon?: number; downs?: boolean; texto?: string; nuevo?: boolean };
+export type VistaCampo = { campo: true; zonas?: "ambas" | "der" | "izq"; flecha?: "der" | "izq"; yarda?: number; recorrido?: [number, number]; tramo?: [number, number]; balon?: number; downs?: boolean; texto?: string; nuevo?: boolean; acerca?: boolean };
 /** Lo que el niño toca en el dibujo, para preguntas "Toca a…". */
 export type Blanco = { tipo: "jugador"; i: number; t: string; de: boolean; trazo?: number } | { tipo: "trazo"; i: number } | { tipo: "marca"; i: number } | { tipo: "gap"; k: string } | { tipo: "dibujo"; i: number } | { tipo: "campo"; lado: "izq" | "der" };
 export type Dibujo = Diagrama | Diagrama[] | VistaCampo;
@@ -117,12 +117,12 @@ export const DIBUJOS: Record<string, Dibujo> = {
   "0.3/1": con(veintidos, { zonas: [{ x: -21.5, y: -2, w: 43, h: 1, color: "#38bdf8" }] }), "0.3/2": con(veintidos, { foco: ["C"] }),
   "0.3/3": mas(con(veintidos, { foco: ["C", "QB"] }), ballSnap), "0.3/q1": con(veintidos, { foco: ["C"] }),
   "INF-31": con(veintidos, { sinLetras: true }),
-  "0.4/1": { campo: true, downs: true, balon: 30, tramo: [30, 40] }, "0.4/2": { campo: true, tramo: [30, 40], balon: 30 },
-  "0.4/3": { campo: true, tramo: [30, 40], recorrido: [30, 43], balon: 43, nuevo: true },
-  "0.4/q1": { campo: true, tramo: [30, 40], recorrido: [30, 36], balon: 36, texto: "1.er down" },
-  "INF-02": { campo: true, tramo: [30, 40], recorrido: [30, 37], balon: 37, texto: "2 downs" },
-  "INF-03": { campo: true, tramo: [30, 40], recorrido: [30, 43], balon: 43, texto: "3.er down" },
-  "INF-33": { campo: true, tramo: [30, 40], recorrido: [30, 38], balon: 38, texto: "4.º down" },
+  "0.4/1": { campo: true, downs: true, balon: 30, tramo: [30, 40] }, "0.4/2": { campo: true, acerca: true, tramo: [30, 40], balon: 30 },
+  "0.4/3": { campo: true, acerca: true, tramo: [30, 40], recorrido: [30, 43], balon: 43, nuevo: true },
+  "0.4/q1": { campo: true, acerca: true, tramo: [30, 40], recorrido: [30, 36], balon: 36, texto: "Avanzó en 1 down" },
+  "INF-02": { campo: true, acerca: true, tramo: [30, 40], recorrido: [30, 37], balon: 37, texto: "Avanzó en 2 downs" },
+  "INF-03": { campo: true, acerca: true, tramo: [30, 40], recorrido: [30, 43], balon: 43, texto: "Avanzó en 3 downs" },
+  "INF-33": { campo: true, acerca: true, tramo: [30, 40], recorrido: [30, 38], balon: 38, texto: "Ya usó los 4 downs" },
   "0.5/1": con(I, { foco: ["QB", "C"] }), "0.5/2": mas(con(I, { foco: ["QB", "C"] }), ballSnap),
   "0.5/3": mas(con(I, { foco: ["QB"] }), { tipo: "balon", p: [[0.8, 3.6], [1.4, 8]], etiqueta: "Entregar" }, pase([[0.6, 2], [9, -10]], "Lanzar"), { ...carrera([[-0.8, 2.6], [-7, -3]]), etiqueta: "Correr" }),
   "0.5/q1": con(I, { sinLetras: true }),
@@ -168,7 +168,7 @@ export const DIBUJOS: Record<string, Dibujo> = {
   "2.6/q2": conRuta(I, pase(R.go(WZ)), pase(R.slant(WZ)), pase(R.flat(WZ)), pase(R.out(WZ)), pase(R.curl(WZ))),
   "INF-13": conRuta(I, pase(R.go(WX))), "INF-14": conRuta(I, pase(R.slant(WX))), "INF-15": conRuta(I, flatFB()),
   "INF-16": conRuta(I, pase(R.out(WX))), "INF-17": conRuta(I, pase(R.curl(WX))), "INF-18": conRuta(I, pase(R.slant(WX)), pase(R.out(WZ))),
-  "INF-40": con(conRuta(I, pase(R.go(WZ)), pase(R.flat(WZ)), pase(R.curl(WX))), { zonas: [{ x: -21.5, y: -5.9, w: 43, h: 0.6, color: "#fff" }] }),
+  "INF-40": con(conRuta(I, pase(R.go(WZ)), pase(R.flat(WZ)), pase(R.curl(WX))), { zonas: [{ x: -21.5, y: -5.9, w: 43, h: 0.6, color: "#fff" }], marcas: [{ x: -4, y: -7, texto: "5 yardas" }] }),
   "INF-41": conRuta(I, pase(R.slant(WX)), pase(R.go(WZ)), flatFB(), pase(R.out(3 * S, 0.3))),
   // 3 · Rutas de carrera
   "3.1/1": mas(I, ...empujan), "3.1/2": mas(I, ...atras), "3.1/q1": mas(I, ...atras), "3.1/q2": mas(I, ...empujan), "INF-19": mas(WT, ...atras),
