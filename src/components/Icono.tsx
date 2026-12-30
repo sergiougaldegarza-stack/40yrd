@@ -32,12 +32,22 @@ function Pizarra({ size = 18, className = "", style }: PropsIcono) {
   );
 }
 
+/** Football IQ: escudo con las 4 barras de nivel (Checo 2026-12-29). */
+function EscudoIQ({ size = 18, strokeWidth = 2.2, className = "", style }: PropsIcono) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={className} style={style} aria-hidden>
+      <path d="M12 2.5 4.5 5.2v6.1c0 4.7 3.2 8.4 7.5 10.2 4.3-1.8 7.5-5.5 7.5-10.2V5.2z" />
+      <path d="M8.6 16v-1.6M10.9 16v-3.6M13.1 16v-5.6M15.4 16V8.4" />
+    </svg>
+  );
+}
+
 /** Iconos de la plataforma (Módulo 10): trazo uniforme, sobre placa con degradado por sección. */
 export const ICONOS = {
   top25: Trophy, pruebas: Timer, records: Medal, registro: ClipboardPen, entrar: LogIn, perfil: UserRound,
   dashboard: LayoutDashboard, atletas: Users, combines: CalendarDays, usuarios: KeyRound, seguridad: ShieldCheck,
   velocidad: Zap, agilidad: Activity, fuerza: Dumbbell, potencia: Flame, medidas: Ruler, puntuacion: Gauge,
-  premio: Award, estrella: Star, buscar: Search, vs: Cascos, coachData: FileSpreadsheet, coaches: Pizarra,
+  premio: Award, estrella: Star, buscar: Search, vs: Cascos, coachData: FileSpreadsheet, coaches: Pizarra, iq: EscudoIQ,
 } satisfies Record<string, ComponentType<PropsIcono>>;
 export type NombreIcono = keyof typeof ICONOS;
 
@@ -47,7 +57,7 @@ const PLACAS: Partial<Record<NombreIcono, [string, string]>> = {
   pruebas: ["#38bdf8", "#0369a1"], velocidad: ["#38bdf8", "#0369a1"],
   agilidad: ["#a78bfa", "#6d28d9"], fuerza: ["#fb923c", "#c2410c"], potencia: ["#f472b6", "#be185d"],
   usuarios: ["#f87171", "#b91c1c"], seguridad: ["#f87171", "#b91c1c"],
-  coachData: ["#34d399", "#047857"], coaches: ["#ffffff", "#e2e8f0"],
+  coachData: ["#34d399", "#047857"], iq: ["#00ffc8", "#14b4ff"], coaches: ["#ffffff", "#e2e8f0"],
 };
 const MARCA: [string, string] = ["#00c795", "#047857"];
 /** Placas partidas en dos colores (1 vs 1: dorado contra turquesa). */

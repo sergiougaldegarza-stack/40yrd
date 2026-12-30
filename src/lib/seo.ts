@@ -4,4 +4,4 @@ import type { Metadata } from "next";
 export const INDEXAR: Metadata["robots"] = { index: true, follow: true };
 
 /** Mapa del sitio: solo páginas generales, nunca perfiles ni listados de atletas. */
-export const PAGINAS_GENERALES = ["/", "/pruebas", "/records", "/registrarme", "/registro", "/registro-coach", "/privacidad"] as const;
+export const PAGINAS_GENERALES = ["/", "/pruebas", "/records", "/registrarme", "/registro", "/registro-coach", "/privacidad", "/football-iq"] as const;
