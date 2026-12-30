@@ -71,10 +71,9 @@ export function Campo({ d, zoom: z = false, onToca }: { d: Diagrama; zoom?: bool
             {d.foco?.includes(j.t) && <circle cx={j.x} cy={j.y} r={r + 0.75} fill="none" stroke="#fff" strokeWidth={0.3} strokeDasharray="0.6 0.4" />}
             <ellipse cx={j.x + 0.15} cy={j.y + 0.3} rx={r} ry={r * 0.8} fill="rgba(0,0,0,.3)" />
             {j.lee && <circle cx={j.x} cy={j.y} r={r + 0.7} fill="none" stroke={C.oro} strokeWidth={0.35} />}
-            {j.tipo === "ol"
-              ? <rect x={j.x - r * 0.92} y={j.y - r * 0.92} width={r * 1.84} height={r * 1.84} rx={0.35} fill={fill} stroke="#fff" strokeWidth={0.15} />
-              : def ? <path d={`M${j.x} ${j.y - r * 1.15}L${j.x + r * 1.1} ${j.y + r * 0.75}L${j.x - r * 1.1} ${j.y + r * 0.75}Z`} fill={fill} stroke="#fff" strokeWidth={0.15} strokeLinejoin="round" />
-              : <circle cx={j.x} cy={j.y} r={r} fill={fill} stroke="#fff" strokeWidth={0.15} />}
+            {/* Checo: toda la ofensiva en círculos, también la línea (2026-12-30). */}
+            {def ? <path d={`M${j.x} ${j.y - r * 1.15}L${j.x + r * 1.1} ${j.y + r * 0.75}L${j.x - r * 1.1} ${j.y + r * 0.75}Z`} fill={fill} stroke="#fff" strokeWidth={0.15} strokeLinejoin="round" />
+              : <circle cx={j.x} cy={j.y} r={j.tipo === "ol" ? r * 0.93 : r} fill={fill} stroke="#fff" strokeWidth={0.15} />}
             {!d.sinLetras && <text x={j.x} y={j.y} textAnchor="middle" dominantBaseline="central" fontSize={fs} fontWeight={800} fill={txt} dy={def ? r * 0.12 : 0}>{j.t}</text>}
             {j.balon && <ellipse cx={j.x} cy={j.y - r - 0.55} rx={0.6} ry={0.38} fill="#b4531a" stroke="#fff" strokeWidth={0.1} />}
           </g>
