@@ -3,6 +3,9 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Play } from "lucide-react";
 import { CONTENIDO } from "@/lib/footballIq/contenido";
 import { NIVELES, POSICIONES, type NombreNivel } from "@/lib/footballIq/niveles";
+import { DIAGRAMA_GAPS, FORMACIONES, JUGADAS_MUESTRA } from "@/lib/footballIq/formaciones";
+import { TarjetaDiagrama } from "@/components/footballIq/Campo";
+import { TarjetasJugadas, type Jugada } from "@/components/footballIq/TarjetasJugadas";
 
 type Vista = "inicio" | "posicion" | "carreras" | "playbook" | "glosario";
 const VISTAS: { v: Vista; t: string }[] = [
@@ -10,6 +13,8 @@ const VISTAS: { v: Vista; t: string }[] = [
   { v: "playbook", t: "Playbook" }, { v: "glosario", t: "Glosario" },
 ];
 const SECCIONES = ["Formaciones y gaps", "Rutas de pase", "Rutas de carrera", "Coberturas", "Playbook", "Evaluación", "Score"];
+/** Del Playbook en texto quedan las partes que no son la lista de jugadas (mezclas, señales, defensas). */
+const playbookTexto = CONTENIDO.playbook.slice(CONTENIDO.playbook.indexOf("<h2>Cómo se mezclan"));
 type Pregunta = (typeof CONTENIDO.preguntas)[number];
 
 function Html({ h }: { h: string }) {
@@ -152,6 +157,21 @@ function Ronda({ pos, nivel }: { pos: string; nivel: NombreNivel }) {
   );
 }
 
+/** Las 30 jugadas de una posición, con sus datos del Playbook. */
+function jugadasDe(pos: string): Jugada[] {
+  const lista = (CONTENIDO.lista30 as Record<string, Record<string, readonly string[]>>)[pos] ?? {};
+  const todas = CONTENIDO.jugadas as readonly Jugada[];
+  return Object.entries(lista).flatMap(([nivel, nombres]) => nombres.map((n) => todas.find((j) => j.nombre.toLowerCase() === n.toLowerCase()) ?? { nivel, nombre: n, desde: "", contra: "", reconoce: "", quien: "" })).map((j) => ({ ...j }));
+}
+
+function MuestraJugadas() {
+  return (
+    <div className="mt-3 grid gap-3 lg:grid-cols-2">
+      {JUGADAS_MUESTRA.map((d) => <TarjetaDiagrama key={d.nombre} d={d} />)}
+    </div>
+  );
+}
+
 function Posicion({ pos, abierta, setAbierta }: { pos: string; abierta: number | null; setAbierta: (n: number | null) => void }) {
   const qb = CONTENIDO.qb as Record<string, string>;
   const otras = CONTENIDO.posiciones as Record<string, string>;
@@ -164,11 +184,32 @@ function Posicion({ pos, abierta, setAbierta }: { pos: string; abierta: number |
       const h = qb[Object.keys(qb)[n - 1]];
       return (
         <>
+          {n === 1 && <div className="mt-3"><TarjetaDiagrama d={DIAGRAMA_GAPS} zoom /></div>}
+          {n === 5 && (
+            <>
+              <h3 className="mb-1 mt-3 font-black text-marca">Tus 30 jugadas</h3>
+              <p className="mb-3 text-xs text-suave">Toca una jugada para verla en grande.</p>
+              <TarjetasJugadas jugadas={jugadasDe(pos)} />
+              <div className="mt-5" />
+            </>
+          )}
           <Html h={h} />
+          {n === 1 && (
+            <div className="mt-2 flex flex-col gap-5">
+              {NIVELES.map((nv) => (
+                <div key={nv.nombre}>
+                  <h4 className="mb-2 text-sm font-black" style={{ color: nv.color }}>{nv.nombre}</h4>
+                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {FORMACIONES.filter((f) => f.nivel === nv.nombre).map((f) => <TarjetaDiagrama key={f.nombre} d={f} />)}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
           {n === 4 && (
             <a href="/football-iq/jugada.html#jugada" className="btn btn-marca mt-2"><Play size={16} /> Jugar: ¿Cover 2 o Cover 3?</a>
           )}
-          {n === 5 && jugadas && <><h3 className="mt-5 font-black text-marca">Tus 30 jugadas</h3><Html h={jugadas} /></>}
+
         </>
       );
     }
@@ -233,7 +274,7 @@ export function FootballIQ() {
       )}
 
       {vista === "carreras" && <section className="tarjeta p-5"><Html h={CONTENIDO.carreras} /></section>}
-      {vista === "playbook" && <section className="tarjeta p-5"><Html h={CONTENIDO.playbook} /></section>}
+      {vista === "playbook" && <section className="tarjeta p-5"><p className="mb-3 text-xs text-suave">Toca una jugada para verla en grande.</p><TarjetasJugadas jugadas={[...(CONTENIDO.jugadas as readonly Jugada[])]} /><div className="mt-6"><Html h={playbookTexto} /></div></section>}
       {vista === "glosario" && <section className="tarjeta p-5"><Html h={CONTENIDO.glosario} /></section>}
     </div>
   );

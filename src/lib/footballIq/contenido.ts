@@ -6,7 +6,7 @@ export const CONTENIDO = {
   "2. Rutas de pase (route tree)": "<p>Los números cambian según el equipo; esta es una versión común.</p>\n<div class=\"iq-tabla\"><table>\n<thead>\n<tr class=\"header\">\n<th>Número</th>\n<th>Ruta</th>\n<th>Movimiento</th>\n<th>Nivel</th>\n</tr>\n</thead>\n<tbody>\n<tr class=\"odd\">\n<td>1</td>\n<td>Flat</td>\n<td>Corta hacia la banda</td>\n<td>Infantil</td>\n</tr>\n<tr class=\"even\">\n<td>2</td>\n<td>Slant</td>\n<td>Corta en diagonal hacia adentro</td>\n<td>Infantil</td>\n</tr>\n<tr class=\"odd\">\n<td>3</td>\n<td>Comeback</td>\n<td>Sube y regresa hacia la banda</td>\n<td>College</td>\n</tr>\n<tr class=\"even\">\n<td>4</td>\n<td>Curl</td>\n<td>Sube y regresa hacia el QB</td>\n<td>Juvenil</td>\n</tr>\n<tr class=\"odd\">\n<td>5</td>\n<td>Out</td>\n<td>Sube y corta hacia la banda</td>\n<td>Infantil, en versión corta</td>\n</tr>\n<tr class=\"even\">\n<td>6</td>\n<td>Dig</td>\n<td>Sube y corta hacia el centro</td>\n<td>Juvenil</td>\n</tr>\n<tr class=\"odd\">\n<td>7</td>\n<td>Corner</td>\n<td>Profunda en diagonal hacia la banda</td>\n<td>Juvenil</td>\n</tr>\n<tr class=\"even\">\n<td>8</td>\n<td>Post</td>\n<td>Profunda en diagonal hacia los postes</td>\n<td>Juvenil</td>\n</tr>\n<tr class=\"odd\">\n<td>9</td>\n<td>Go o fade</td>\n<td>Recta y profunda</td>\n<td>Infantil</td>\n</tr>\n</tbody>\n</table></div>\n<p>Las rutas 3 a 8 suelen quebrar a 12–15 yardas; en Infantil se corren más cortas.</p>\n",
   "3. Rutas de carrera": "<div class=\"iq-tabla\"><table>\n<thead>\n<tr class=\"header\">\n<th>Carrera</th>\n<th>Gap al que ataca</th>\n<th>Señal que la distingue</th>\n<th>Nivel</th>\n</tr>\n</thead>\n<tbody>\n<tr class=\"odd\">\n<td>Dive</td>\n<td>A o B</td>\n<td>El RB va directo a la línea</td>\n<td>Infantil</td>\n</tr>\n<tr class=\"even\">\n<td>Sweep</td>\n<td>Por fuera de D</td>\n<td>Todo el bloqueo corre a la banda</td>\n<td>Infantil</td>\n</tr>\n<tr class=\"odd\">\n<td>Trap</td>\n<td>A o B</td>\n<td>Un G jala y bloquea a un DL que dejaron pasar</td>\n<td>Infantil</td>\n</tr>\n<tr class=\"even\">\n<td>Inside zone</td>\n<td>A o B, con cutback</td>\n<td>La línea da el primer paso lateral, todos juntos</td>\n<td>Juvenil</td>\n</tr>\n<tr class=\"odd\">\n<td>Outside zone</td>\n<td>C o D</td>\n<td>Igual que inside zone, pero más abierta</td>\n<td>Juvenil</td>\n</tr>\n<tr class=\"even\">\n<td>Power</td>\n<td>B o C</td>\n<td>Un G jala del lado contrario</td>\n<td>Juvenil</td>\n</tr>\n<tr class=\"odd\">\n<td>Counter</td>\n<td>B o C</td>\n<td>Dos bloqueadores vienen del lado contrario</td>\n<td>Juvenil</td>\n</tr>\n<tr class=\"even\">\n<td>Zone read</td>\n<td>Interior o por fuera</td>\n<td>Dejan libre al DE: si cierra, el QB corre; si espera, entrega</td>\n<td>College</td>\n</tr>\n<tr class=\"odd\">\n<td>Draw</td>\n<td>A</td>\n<td>La línea finge pase y el RB recibe tarde</td>\n<td>Juvenil</td>\n</tr>\n<tr class=\"even\">\n<td>Duo</td>\n<td>A o B</td>\n<td>Dobles bloqueos al frente y nadie jala</td>\n<td>PRO</td>\n</tr>\n</tbody>\n</table></div>\n",
   "4. Coberturas": "<ul>\n<li><p><strong>Juvenil, safeties:</strong> uno profundo indica Cover 1 o 3; dos, Cover 2 o 4. Se confirma después del snap.</p></li>\n<li><p><strong>Juvenil, individual o zona:</strong> si el defensor mira al receptor, suele ser individual; si mira al QB, zona.</p></li>\n<li><p><strong>College, blitz:</strong> un safety que se acerca o un LB que entra a un gap antes del snap.</p></li>\n<li><p><strong>College, RPO:</strong> si el defensor en conflicto sube contra la carrera, pase; si se queda, carrera.</p></li>\n<li><p><strong>PRO, disfraz:</strong> muestran cuatro o más al frente, pero uno cae a cobertura y otro llega.</p></li>\n</ul>\n",
-  "5. Playbook": "<div class=\"iq-tabla\"><table>\n<thead>\n<tr class=\"header\">\n<th>Nivel</th>\n<th>Jugada</th>\n<th>Formación</th>\n<th>Contra</th>\n<th>Clave para el QB</th>\n<th>Quién la usó</th>\n</tr>\n</thead>\n<tbody>\n<tr class=\"odd\">\n<td>Infantil</td>\n<td>Dive</td>\n<td>I</td>\n<td>6-2</td>\n<td>Qué gap queda libre</td>\n<td>Nebraska</td>\n</tr>\n<tr class=\"even\">\n<td>Infantil</td>\n<td>Sweep</td>\n<td>I</td>\n<td>5-2</td>\n<td>Si el defensor de la orilla queda bloqueado</td>\n<td>Green Bay, con Lombardi</td>\n</tr>\n<tr class=\"odd\">\n<td>Juvenil</td>\n<td>Slant-flat</td>\n<td>Shotgun 2x2</td>\n<td>Cover 3</td>\n<td>Si el defensor del flat sale a la banda, slant; si se queda, flat</td>\n<td>Green Bay, con LaFleur</td>\n</tr>\n<tr class=\"even\">\n<td>Juvenil</td>\n<td>Smash</td>\n<td>Shotgun 2x2</td>\n<td>Cover 2</td>\n<td>Si el CB se queda corto, corner; si se hunde, la ruta corta</td>\n<td>Pittsburgh, 2015</td>\n</tr>\n<tr class=\"odd\">\n<td>College</td>\n<td>Zone read</td>\n<td>Shotgun</td>\n<td>4-2-5</td>\n<td>Si el DE cierra, corre el QB; si espera, entrega</td>\n<td>Glenville State, con Rich Rodriguez</td>\n</tr>\n<tr class=\"even\">\n<td>College</td>\n<td>Cuatro verticales</td>\n<td>Shotgun 2x2</td>\n<td>Cover 3</td>\n<td>A cuál de los dos receptores de adentro deja libre el safety</td>\n<td>Texas Tech, con Mike Leach</td>\n</tr>\n<tr class=\"odd\">\n<td>PRO</td>\n<td>Dagger</td>\n<td>11 personal</td>\n<td>Cover 3</td>\n<td>Si los LB se quedan cortos, dig; si se hunden, pase corto al RB</td>\n<td>Green Bay, con LaFleur</td>\n</tr>\n<tr class=\"even\">\n<td>PRO</td>\n<td>Scissors</td>\n<td>11 personal</td>\n<td>Cover 4</td>\n<td>Si el safety sigue la ruta corner, post</td>\n<td>San Diego 2015, Arizona y Minnesota 2017</td>\n</tr>\n</tbody>\n</table></div>\n<p><strong>Errores comunes del QB</strong></p>\n<ul>\n<li><p>Decidir a quién lanzar antes del snap y no confirmar la cobertura.</p></li>\n<li><p>Mirar desde el inicio al receptor que quiere y llevar al safety hacia él.</p></li>\n<li><p>Leer al receptor en lugar del defensor que decide la jugada.</p></li>\n<li><p>En zone read, decidir antes de que el DE se mueva.</p></li>\n</ul>\n"
+  "5. Playbook": "<p><strong>Errores comunes del QB</strong></p>\n<ul>\n<li><p>Decidir a quién lanzar antes del snap y no confirmar la cobertura.</p></li>\n<li><p>Mirar desde el inicio al receptor que quiere y llevar al safety hacia él.</p></li>\n<li><p>Leer al receptor en lugar del defensor que decide la jugada.</p></li>\n<li><p>En zone read, decidir antes de que el DE se mueva.</p></li>\n</ul>\n"
  },
  "posiciones": {
   "RB": "<p><strong>Su mirada:</strong> a qué gap voy, a quién leo y a quién protejo.</p>\n<div class=\"iq-tabla\"><table>\n<thead>\n<tr class=\"header\">\n<th>Sección</th>\n<th>Infantil</th>\n<th>Juvenil</th>\n<th>College</th>\n<th>PRO</th>\n</tr>\n</thead>\n<tbody>\n<tr class=\"odd\">\n<td>1. Formaciones y gaps</td>\n<td>En la I, el FB va delante y el RB atrás</td>\n<td>A qué lado del QB me paro en Shotgun</td>\n<td>En empty salgo como receptor</td>\n<td>Qué defensa provoca cada grupo: 11, 12 o 21</td>\n</tr>\n<tr class=\"even\">\n<td>2. Rutas de pase</td>\n<td>Flat</td>\n<td>Flat y salida corta al centro</td>\n<td>Wheel y screen</td>\n<td>Ruta de opción según el LB que me cubre</td>\n</tr>\n<tr class=\"odd\">\n<td>3. Rutas de carrera</td>\n<td>Dive y sweep: llegar al gap marcado</td>\n<td>Inside zone: leer al DT. Outside zone: al defensor de la orilla</td>\n<td>Zone read: el QB decide, yo no arrebato el balón</td>\n<td>Duo: leer al LB del lado de la jugada y cortar según se mueva</td>\n</tr>\n<tr class=\"even\">\n<td>4. Coberturas y presión</td>\n<td>Quién está cerca y puede entrar</td>\n<td>Qué LB me cubre</td>\n<td>Si vienen dos en blitz, primero el de adentro</td>\n<td>Confirmar la presión antes de salir a ruta</td>\n</tr>\n<tr class=\"odd\">\n<td>5. Playbook</td>\n<td>Sweep: espero mi bloqueo antes de acelerar</td>\n<td>Slant-flat y smash: primero protejo</td>\n<td>Zone read: corro igual con o sin balón</td>\n<td>Dagger: soy el pase corto si los LB se hunden</td>\n</tr>\n</tbody>\n</table></div>\n<h3>Run Zones del RB</h3>\n<p>Se enseñan de Juvenil en adelante. El RB no corre a un hueco fijo: lee y decide.</p>\n<div class=\"iq-tabla\"><table>\n<thead>\n<tr class=\"header\">\n<th>Nivel</th>\n<th>Inside Zone</th>\n<th>Outside Zone</th>\n</tr>\n</thead>\n<tbody>\n<tr class=\"odd\">\n<td>Juvenil</td>\n<td>Apunto al pie exterior del G (algunos equipos, al gap A). Leo al primer DL del lado de la jugada: si se abre, corto por dentro</td>\n<td>Apunto a la orilla. Leo al último defensor de la línea</td>\n</tr>\n<tr class=\"even\">\n<td>College</td>\n<td>Zone read: corro mi camino y el QB decide si entrega</td>\n<td>Elijo entre tres salidas: por fuera (bounce), directo (bang) o de regreso (bend)</td>\n</tr>\n<tr class=\"odd\">\n<td>PRO</td>\n<td>Split zone: el TE cruza y puede abrir el corte de regreso</td>\n<td>Leo la orilla y luego al siguiente DL hacia adentro</td>\n</tr>\n</tbody>\n</table></div>\n<p>La diferencia: en Inside Zone corro casi recto y el corte de regreso está cerca. En Outside Zone estiro a la defensa antes de cortar. El error común es irme por fuera demasiado pronto.</p>\n<p><strong>Errores comunes</strong></p>\n<ul>\n<li><p>Correr a la banda en cuanto se cierra el gap, sin buscar el corte.</p></li>\n<li><p>Rebasar al bloqueador en sweep o power.</p></li>\n<li><p>Salir a ruta sin revisar si viene presión.</p></li>\n</ul>\n",
@@ -501,5 +501,849 @@ export const CONTENIDO = {
    "correcta": 2,
    "explicacion": "Antes, el QB descubre la cobertura."
   }
- ]
+ ],
+ "jugadas": [
+  {
+   "nivel": "Infantil",
+   "nombre": "Dive",
+   "desde": "I, Wing T",
+   "contra": "5-2, 6-2, 4-4",
+   "reconoce": "Qué gap interior queda libre",
+   "quien": "Nebraska"
+  },
+  {
+   "nivel": "Infantil",
+   "nombre": "Iso",
+   "desde": "I",
+   "contra": "5-2, 6-2, 4-4",
+   "reconoce": "El FB bloquea al LB y el RB lee ese bloqueo",
+   "quien": "Nebraska"
+  },
+  {
+   "nivel": "Infantil",
+   "nombre": "Trap",
+   "desde": "I, Wing T",
+   "contra": "5-2, 6-2, 4-4",
+   "reconoce": "Un G jala y el RB espera un instante",
+   "quien": "Nebraska"
+  },
+  {
+   "nivel": "Infantil",
+   "nombre": "Toss",
+   "desde": "I, Double Wing",
+   "contra": "5-2, 6-2, 4-4",
+   "reconoce": "El balón va por fuera y el FB guía",
+   "quien": "Nebraska"
+  },
+  {
+   "nivel": "Infantil",
+   "nombre": "Sweep",
+   "desde": "I, Wing T, Double Wing",
+   "contra": "5-2, 6-2, 4-4",
+   "reconoce": "Los bloqueos corren a la banda",
+   "quien": "Green Bay, con Lombardi"
+  },
+  {
+   "nivel": "Infantil",
+   "nombre": "Kickout",
+   "desde": "I, Wing T",
+   "contra": "5-2, 6-2, 4-4",
+   "reconoce": "Sacan al último DL y el FB entra por dentro",
+   "quien": "Ligas infantiles"
+  },
+  {
+   "nivel": "Infantil",
+   "nombre": "Curl corto",
+   "desde": "I, Wing T",
+   "contra": "5-2, 6-2, 4-4",
+   "reconoce": "Los receptores se detienen a 5 yardas",
+   "quien": "Ligas infantiles"
+  },
+  {
+   "nivel": "Infantil",
+   "nombre": "Go",
+   "desde": "I, Wing T",
+   "contra": "5-2, 6-2, 4-4",
+   "reconoce": "Quién rebasa a su defensor",
+   "quien": "Ligas infantiles"
+  },
+  {
+   "nivel": "Infantil",
+   "nombre": "Swing",
+   "desde": "I",
+   "contra": "5-2, 6-2, 4-4",
+   "reconoce": "El RB sale a la banda; ver si alguien lo sigue",
+   "quien": "Ligas infantiles"
+  },
+  {
+   "nivel": "Infantil",
+   "nombre": "Flood",
+   "desde": "I, Wing T",
+   "contra": "5-2, 6-2, 4-4",
+   "reconoce": "Tres rutas a distinta profundidad en un lado",
+   "quien": "Ligas infantiles"
+  },
+  {
+   "nivel": "Juvenil",
+   "nombre": "Inside zone",
+   "desde": "Single-back, Shotgun 2x2, I",
+   "contra": "4-3, 3-4, 5-2",
+   "reconoce": "El RB lee al DT: si se abre, corta por dentro",
+   "quien": "Southlake Carroll, Texas"
+  },
+  {
+   "nivel": "Juvenil",
+   "nombre": "Outside zone",
+   "desde": "Single-back, I",
+   "contra": "4-3, 3-4, 5-2",
+   "reconoce": "El RB lee al defensor de la orilla",
+   "quien": "San Francisco, con Shanahan"
+  },
+  {
+   "nivel": "Juvenil",
+   "nombre": "Power",
+   "desde": "I, Single-back con TE, Shotgun 2x2",
+   "contra": "4-3, 3-4, 5-2",
+   "reconoce": "Un G jala del lado contrario y guía",
+   "quien": "Duncanville, Texas"
+  },
+  {
+   "nivel": "Juvenil",
+   "nombre": "Counter trey",
+   "desde": "I, Shotgun 2x2",
+   "contra": "4-3, 3-4, 5-2",
+   "reconoce": "Dos bloqueadores vienen del lado contrario",
+   "quien": "De La Salle, California"
+  },
+  {
+   "nivel": "Juvenil",
+   "nombre": "Buck sweep",
+   "desde": "Wing T",
+   "contra": "4-3, 3-4, 5-2",
+   "reconoce": "Los dos G jalan a la banda y el FB finge",
+   "quien": "Delaware y escuelas de Massachusetts"
+  },
+  {
+   "nivel": "Juvenil",
+   "nombre": "Veer",
+   "desde": "Pro Set con dos corredores",
+   "contra": "4-3, 3-4, 5-2",
+   "reconoce": "El QB lee al DE: si cierra, se queda el balón",
+   "quien": "De La Salle, California"
+  },
+  {
+   "nivel": "Juvenil",
+   "nombre": "Slant-flat",
+   "desde": "Shotgun 2x2, Pro Set",
+   "contra": "Cover 1, 2 y 3",
+   "reconoce": "A qué ruta va el defensor del flat",
+   "quien": "Green Bay, con LaFleur"
+  },
+  {
+   "nivel": "Juvenil",
+   "nombre": "Smash",
+   "desde": "Shotgun 2x2, Single-back",
+   "contra": "Cover 1, 2 y 3",
+   "reconoce": "En Cover 2: si el CB se queda corto, corner",
+   "quien": "Pittsburgh, 2015"
+  },
+  {
+   "nivel": "Juvenil",
+   "nombre": "Curl-flat",
+   "desde": "Shotgun 2x2, Pro Set",
+   "contra": "Cover 1, 2 y 3",
+   "reconoce": "Si el defensor del flat sale, curl; si no, flat",
+   "quien": "Pittsburgh, 2013"
+  },
+  {
+   "nivel": "Juvenil",
+   "nombre": "Boot",
+   "desde": "Single-back, Shotgun 2x2",
+   "contra": "Cover 1, 2 y 3",
+   "reconoce": "Fingen zona y el QB sale al lado contrario",
+   "quien": "St. John Bosco, California"
+  },
+  {
+   "nivel": "Juvenil",
+   "nombre": "Waggle",
+   "desde": "Wing T",
+   "contra": "Cover 1, 2 y 3",
+   "reconoce": "Parece buck sweep, pero el QB sale a lanzar",
+   "quien": "Escuelas de Massachusetts"
+  },
+  {
+   "nivel": "Juvenil",
+   "nombre": "Tunnel screen",
+   "desde": "Shotgun 2x2",
+   "contra": "Cover 1, 2 y 3",
+   "reconoce": "El receptor entra detrás de sus bloqueadores",
+   "quien": "St. John Bosco, California"
+  },
+  {
+   "nivel": "Juvenil",
+   "nombre": "Draw",
+   "desde": "Shotgun 2x2, Single-back",
+   "contra": "4-3, 3-4, nickel",
+   "reconoce": "Parece pase: la DL se abre y el RB entra por el centro",
+   "quien": "Colts de Indianapolis"
+  },
+  {
+   "nivel": "Juvenil",
+   "nombre": "Stick",
+   "desde": "Shotgun 2x2, Single-back",
+   "contra": "Cover 1, 2 y 3",
+   "reconoce": "Si el LB de ese lado sale al flat, stick; si se queda, flat",
+   "quien": "New England"
+  },
+  {
+   "nivel": "Juvenil",
+   "nombre": "Pin and pull",
+   "desde": "Shotgun 2x2, Single-back",
+   "contra": "4-3, 3-4, 5-2",
+   "reconoce": "Unos sellan hacia adentro; el C y un G jalan a la banda",
+   "quien": "St. John Bosco, California"
+  },
+  {
+   "nivel": "College",
+   "nombre": "Zone read",
+   "desde": "Shotgun 2x2, trips",
+   "contra": "4-2-5, 3-4, 4-3",
+   "reconoce": "Si el DE cierra, corre el QB; si espera, entrega",
+   "quien": "Glenville State, con Rich Rodriguez"
+  },
+  {
+   "nivel": "College",
+   "nombre": "Triple option",
+   "desde": "Flexbone, Wishbone",
+   "contra": "4-3, 3-4, 4-4",
+   "reconoce": "Primero lee el dive y luego el pitch",
+   "quien": "Georgia Tech y Texas"
+  },
+  {
+   "nivel": "College",
+   "nombre": "GT counter",
+   "desde": "Shotgun 2x2, dos corredores",
+   "contra": "4-2-5, 3-3-5, 4-3",
+   "reconoce": "Jalan el G y el T del lado contrario",
+   "quien": "USC, 2026"
+  },
+  {
+   "nivel": "College",
+   "nombre": "Bash QB counter",
+   "desde": "Shotgun 2x2, trips",
+   "contra": "4-2-5, 3-3-5, 4-3",
+   "reconoce": "El RB va a un lado y el QB sigue el counter al otro",
+   "quien": "Georgia Tech, 2024"
+  },
+  {
+   "nivel": "College",
+   "nombre": "QB power",
+   "desde": "Shotgun 2x2, empty",
+   "contra": "4-2-5, 3-3-5, 4-3",
+   "reconoce": "El QB corre como si fuera el RB, detrás del G",
+   "quien": "Florida, con Urban Meyer"
+  },
+  {
+   "nivel": "College",
+   "nombre": "Option con shovel",
+   "desde": "Shotgun 2x2, trips",
+   "contra": "4-2-5, 3-3-5, 4-3",
+   "reconoce": "El QB amenaza por fuera y puede pasar corto por dentro",
+   "quien": "Vanderbilt, 2024"
+  },
+  {
+   "nivel": "College",
+   "nombre": "Cuatro verticales",
+   "desde": "Shotgun 2x2, trips",
+   "contra": "Cover 2, 3 y 4",
+   "reconoce": "A qué receptor de adentro suelta el safety",
+   "quien": "Texas Tech, con Mike Leach"
+  },
+  {
+   "nivel": "College",
+   "nombre": "Mesh",
+   "desde": "Shotgun 2x2, trips, bunch",
+   "contra": "Cover 1, 3 y 4",
+   "reconoce": "En individual siguen corriendo; en zona se detienen",
+   "quien": "USC, 2026"
+  },
+  {
+   "nivel": "College",
+   "nombre": "Y-cross",
+   "desde": "Shotgun 2x2, trips",
+   "contra": "Cover 1, 2 y 3",
+   "reconoce": "Un receptor cruza a media profundidad; contar safeties",
+   "quien": "Texas, con Sarkisian"
+  },
+  {
+   "nivel": "College",
+   "nombre": "RPO glance",
+   "desde": "Shotgun 2x2, trips",
+   "contra": "Cover 1, 3 y 4",
+   "reconoce": "Si el defensor en conflicto sube, pase a su espalda",
+   "quien": "Texas, con Sarkisian"
+  },
+  {
+   "nivel": "College",
+   "nombre": "Post-wheel",
+   "desde": "Shotgun 2x2, trips",
+   "contra": "Cover 1, 3 y 4",
+   "reconoce": "El post se lleva al CB y al safety; el de adentro sale a la banda",
+   "quien": "Tennessee, con Heupel"
+  },
+  {
+   "nivel": "College",
+   "nombre": "Counter con tunnel screen",
+   "desde": "Trips, 11 personnel",
+   "contra": "Cover 1, 3 y 4",
+   "reconoce": "Parece counter; el pase sale al receptor de adentro",
+   "quien": "Incarnate Word, Texas"
+  },
+  {
+   "nivel": "College",
+   "nombre": "Screen al RB",
+   "desde": "Shotgun 2x2, trips",
+   "contra": "Blitz con Cover 1, Cover 3 y 4",
+   "reconoce": "La OL deja pasar a la presión y sale a bloquear por delante del RB",
+   "quien": "New England, Super Bowl LII"
+  },
+  {
+   "nivel": "College",
+   "nombre": "Midline",
+   "desde": "Shotgun con uno o dos corredores",
+   "contra": "4-2-5, 4-3, 3-4",
+   "reconoce": "El QB lee a un DT sin bloqueo: si se queda, entrega; si se mueve de más, corre",
+   "quien": "Oklahoma y TCU"
+  },
+  {
+   "nivel": "College",
+   "nombre": "Shallow cross",
+   "desde": "Shotgun 2x2, trips",
+   "contra": "Cover 1, 3 y 4",
+   "reconoce": "Un cruce corto y un dig ponen en conflicto al LB: va el que él deje libre",
+   "quien": "Oklahoma State"
+  },
+  {
+   "nivel": "PRO",
+   "nombre": "Duo",
+   "desde": "11, 12 y 21",
+   "contra": "Over, under y nickel",
+   "reconoce": "Dobles bloqueos al frente; el RB lee al LB del lado de la jugada",
+   "quien": "San Francisco"
+  },
+  {
+   "nivel": "PRO",
+   "nombre": "Split zone",
+   "desde": "11, 12 y 21",
+   "contra": "Over, under y nickel",
+   "reconoce": "El TE cruza y sella al DE del lado contrario",
+   "quien": "Indianapolis, 2021"
+  },
+  {
+   "nivel": "PRO",
+   "nombre": "Zone bluff",
+   "desde": "Shotgun con 11 o 21",
+   "contra": "Over, under y nickel",
+   "reconoce": "Fingen bloquear al DE, pero el QB lo lee",
+   "quien": "San Francisco"
+  },
+  {
+   "nivel": "PRO",
+   "nombre": "Spinner trap",
+   "desde": "11 y 12",
+   "contra": "Over, under y nickel",
+   "reconoce": "Un giro esconde el balón antes del trap",
+   "quien": "Tampa Bay, 2024"
+  },
+  {
+   "nivel": "PRO",
+   "nombre": "G/H counter",
+   "desde": "11 y 12",
+   "contra": "Over, under y nickel",
+   "reconoce": "Jalan un G y el TE o H-back",
+   "quien": "Green Bay, 2024"
+  },
+  {
+   "nivel": "PRO",
+   "nombre": "Wide zone con motion",
+   "desde": "11 y 21",
+   "contra": "Over, under y nickel",
+   "reconoce": "El motion cambia el conteo antes del snap",
+   "quien": "Atlanta, 2024"
+  },
+  {
+   "nivel": "PRO",
+   "nombre": "Dagger",
+   "desde": "11, en 2x2 o trips",
+   "contra": "Cover 2, 3 y 4",
+   "reconoce": "Si los LB se hunden, corto; si suben, dig",
+   "quien": "Green Bay, con LaFleur"
+  },
+  {
+   "nivel": "PRO",
+   "nombre": "Scissors",
+   "desde": "11, en 2x2 o trips",
+   "contra": "Cover 1, 3 y 4",
+   "reconoce": "En Cover 4: si el safety sigue la corner, post",
+   "quien": "San Diego, 2015"
+  },
+  {
+   "nivel": "PRO",
+   "nombre": "Deep cross",
+   "desde": "12 y 21, bajo centro",
+   "contra": "Cover 1, 3 y 4",
+   "reconoce": "Play action con rutas a tres profundidades",
+   "quien": "San Francisco"
+  },
+  {
+   "nivel": "PRO",
+   "nombre": "Boot flood",
+   "desde": "11 y 12",
+   "contra": "Cover 1, 3 y 4",
+   "reconoce": "El QB sale y tiene tres rutas de su lado",
+   "quien": "Rams, 2024"
+  },
+  {
+   "nivel": "PRO",
+   "nombre": "TE leak",
+   "desde": "12 y 21, bajo centro",
+   "contra": "Cover 1, 3 y 4",
+   "reconoce": "El TE finge bloquear y se escapa al lado contrario",
+   "quien": "Buffalo"
+  },
+  {
+   "nivel": "PRO",
+   "nombre": "RB choice",
+   "desde": "11 y 21",
+   "contra": "Cover 1, 2 y 4",
+   "reconoce": "El RB elige la ruta según el LB que lo cubre",
+   "quien": "San Francisco, 2024"
+  },
+  {
+   "nivel": "PRO",
+   "nombre": "Wham",
+   "desde": "12 y 11 con H-back",
+   "contra": "Over, under y nickel",
+   "reconoce": "Dejan libre a un DT y el H-back lo bloquea de lado",
+   "quien": "San Francisco, 2011"
+  },
+  {
+   "nivel": "PRO",
+   "nombre": "Jet sweep",
+   "desde": "11 y 12",
+   "contra": "Over, under y nickel",
+   "reconoce": "Un WR en motion recibe a toda velocidad, o solo sirve de engaño",
+   "quien": "Rams, 2018"
+  },
+  {
+   "nivel": "PRO",
+   "nombre": "Levels",
+   "desde": "11 y 12, en 2x2",
+   "contra": "Cover 1, 2 y 3",
+   "reconoce": "Dos rutas hacia adentro a distinta altura: si el LB salta la corta, dig",
+   "quien": "Indianapolis, 2020 y 2021"
+  },
+  {
+   "nivel": "PRO",
+   "nombre": "Mills",
+   "desde": "11, en 2x2 o trips",
+   "contra": "Cover 1, 3 y 4",
+   "reconoce": "Si el safety baja al dig, post; si se queda profundo, dig",
+   "quien": "Green Bay y Tennessee"
+  },
+  {
+   "nivel": "PRO",
+   "nombre": "Sail",
+   "desde": "11 y 12, en trips",
+   "contra": "Cover 1, 3 y 4",
+   "reconoce": "Vertical, corner y flat del mismo lado; primero la corner y, si la tapan, el flat",
+   "quien": "Tennessee, contra Pittsburgh"
+  },
+  {
+   "nivel": "PRO",
+   "nombre": "Yankee",
+   "desde": "11 y 12",
+   "contra": "Cover 1, 3 y 4",
+   "reconoce": "Play action con dos rutas profundas que se cruzan: ver cuál toma el safety",
+   "quien": "Pittsburgh, 2021"
+  },
+  {
+   "nivel": "PRO",
+   "nombre": "Spider 2 Y Banana",
+   "desde": "21, bajo centro",
+   "contra": "Cover 1, 2 y 3",
+   "reconoce": "El FB finge bloquear y sale al flat; si lo cubren, el TE va a la corner",
+   "quien": "Raiders, con Jon Gruden"
+  },
+  {
+   "nivel": "PRO",
+   "nombre": "Texas",
+   "desde": "11 y 21",
+   "contra": "Cover 1, 2 y 4",
+   "reconoce": "El TE se lleva al LB al fondo y el RB corta por el centro",
+   "quien": "Green Bay, 2017 y 2018"
+  }
+ ],
+ "lista30": {
+  "QB": {
+   "Infantil": [
+    "Dive",
+    "Sweep",
+    "Curl corto",
+    "Go",
+    "Flood"
+   ],
+   "Juvenil": [
+    "Veer",
+    "Draw",
+    "Slant-flat",
+    "Smash",
+    "Curl-flat",
+    "Boot",
+    "Stick"
+   ],
+   "College": [
+    "Zone read",
+    "Triple option",
+    "Cuatro verticales",
+    "Mesh",
+    "Y-cross",
+    "RPO glance",
+    "Shallow cross",
+    "Screen al RB"
+   ],
+   "PRO": [
+    "Zone bluff",
+    "Dagger",
+    "Scissors",
+    "Deep cross",
+    "Boot flood",
+    "Levels",
+    "Mills",
+    "Sail",
+    "Yankee",
+    "Spider 2 Y Banana"
+   ]
+  },
+  "RB": {
+   "Infantil": [
+    "Dive",
+    "Iso",
+    "Trap",
+    "Toss",
+    "Sweep"
+   ],
+   "Juvenil": [
+    "Inside zone",
+    "Outside zone",
+    "Power",
+    "Counter trey",
+    "Draw",
+    "Slant-flat",
+    "Smash"
+   ],
+   "College": [
+    "Zone read",
+    "Triple option",
+    "Midline",
+    "GT counter",
+    "Bash QB counter",
+    "Option con shovel",
+    "RPO glance",
+    "Screen al RB"
+   ],
+   "PRO": [
+    "Duo",
+    "Split zone",
+    "Spinner trap",
+    "G/H counter",
+    "Wide zone con motion",
+    "Wham",
+    "Dagger",
+    "RB choice",
+    "Texas",
+    "Spider 2 Y Banana"
+   ]
+  },
+  "WR": {
+   "Infantil": [
+    "Sweep",
+    "Curl corto",
+    "Go",
+    "Swing",
+    "Flood"
+   ],
+   "Juvenil": [
+    "Outside zone",
+    "Slant-flat",
+    "Smash",
+    "Curl-flat",
+    "Boot",
+    "Tunnel screen",
+    "Stick"
+   ],
+   "College": [
+    "Cuatro verticales",
+    "Mesh",
+    "Y-cross",
+    "RPO glance",
+    "Post-wheel",
+    "Shallow cross",
+    "Counter con tunnel screen",
+    "Screen al RB"
+   ],
+   "PRO": [
+    "Wide zone con motion",
+    "Jet sweep",
+    "Dagger",
+    "Scissors",
+    "Deep cross",
+    "Boot flood",
+    "Levels",
+    "Mills",
+    "Sail",
+    "Yankee"
+   ]
+  },
+  "TE": {
+   "Infantil": [
+    "Dive",
+    "Sweep",
+    "Kickout",
+    "Curl corto",
+    "Flood"
+   ],
+   "Juvenil": [
+    "Inside zone",
+    "Outside zone",
+    "Power",
+    "Pin and pull",
+    "Slant-flat",
+    "Boot",
+    "Stick"
+   ],
+   "College": [
+    "Zone read",
+    "GT counter",
+    "QB power",
+    "Cuatro verticales",
+    "Mesh",
+    "Y-cross",
+    "RPO glance",
+    "Shallow cross"
+   ],
+   "PRO": [
+    "Duo",
+    "Split zone",
+    "G/H counter",
+    "Wham",
+    "Scissors",
+    "Boot flood",
+    "TE leak",
+    "Levels",
+    "Sail",
+    "Spider 2 Y Banana"
+   ]
+  },
+  "OL": {
+   "Infantil": [
+    "Dive",
+    "Iso",
+    "Trap",
+    "Toss",
+    "Sweep"
+   ],
+   "Juvenil": [
+    "Inside zone",
+    "Outside zone",
+    "Power",
+    "Counter trey",
+    "Pin and pull",
+    "Draw",
+    "Slant-flat"
+   ],
+   "College": [
+    "Zone read",
+    "Triple option",
+    "Midline",
+    "GT counter",
+    "QB power",
+    "RPO glance",
+    "Counter con tunnel screen",
+    "Screen al RB"
+   ],
+   "PRO": [
+    "Duo",
+    "Split zone",
+    "Spinner trap",
+    "G/H counter",
+    "Wide zone con motion",
+    "Wham",
+    "Jet sweep",
+    "Dagger",
+    "Deep cross",
+    "Yankee"
+   ]
+  },
+  "DL": {
+   "Infantil": [
+    "Dive",
+    "Iso",
+    "Trap",
+    "Toss",
+    "Sweep"
+   ],
+   "Juvenil": [
+    "Inside zone",
+    "Outside zone",
+    "Power",
+    "Counter trey",
+    "Buck sweep",
+    "Draw",
+    "Smash"
+   ],
+   "College": [
+    "Zone read",
+    "Triple option",
+    "Midline",
+    "GT counter",
+    "QB power",
+    "Option con shovel",
+    "RPO glance",
+    "Screen al RB"
+   ],
+   "PRO": [
+    "Duo",
+    "Split zone",
+    "Zone bluff",
+    "Spinner trap",
+    "G/H counter",
+    "Wide zone con motion",
+    "Wham",
+    "Jet sweep",
+    "Scissors",
+    "Boot flood"
+   ]
+  },
+  "LB": {
+   "Infantil": [
+    "Dive",
+    "Iso",
+    "Trap",
+    "Sweep",
+    "Swing"
+   ],
+   "Juvenil": [
+    "Inside zone",
+    "Outside zone",
+    "Power",
+    "Counter trey",
+    "Draw",
+    "Slant-flat",
+    "Curl-flat"
+   ],
+   "College": [
+    "Zone read",
+    "Triple option",
+    "GT counter",
+    "Mesh",
+    "Y-cross",
+    "RPO glance",
+    "Shallow cross",
+    "Screen al RB"
+   ],
+   "PRO": [
+    "Duo",
+    "Split zone",
+    "G/H counter",
+    "Wham",
+    "Dagger",
+    "Deep cross",
+    "TE leak",
+    "RB choice",
+    "Levels",
+    "Texas"
+   ]
+  },
+  "CB": {
+   "Infantil": [
+    "Toss",
+    "Sweep",
+    "Curl corto",
+    "Go",
+    "Flood"
+   ],
+   "Juvenil": [
+    "Outside zone",
+    "Slant-flat",
+    "Smash",
+    "Curl-flat",
+    "Boot",
+    "Waggle",
+    "Tunnel screen"
+   ],
+   "College": [
+    "Triple option",
+    "Cuatro verticales",
+    "Mesh",
+    "Y-cross",
+    "RPO glance",
+    "Post-wheel",
+    "Shallow cross",
+    "Counter con tunnel screen"
+   ],
+   "PRO": [
+    "Jet sweep",
+    "Dagger",
+    "Scissors",
+    "Deep cross",
+    "Boot flood",
+    "TE leak",
+    "Levels",
+    "Mills",
+    "Sail",
+    "Yankee"
+   ]
+  },
+  "S": {
+   "Infantil": [
+    "Dive",
+    "Sweep",
+    "Go",
+    "Swing",
+    "Flood"
+   ],
+   "Juvenil": [
+    "Inside zone",
+    "Outside zone",
+    "Power",
+    "Smash",
+    "Curl-flat",
+    "Boot",
+    "Waggle"
+   ],
+   "College": [
+    "Zone read",
+    "Triple option",
+    "Cuatro verticales",
+    "Mesh",
+    "Y-cross",
+    "RPO glance",
+    "Post-wheel",
+    "Shallow cross"
+   ],
+   "PRO": [
+    "Duo",
+    "Split zone",
+    "Dagger",
+    "Scissors",
+    "Deep cross",
+    "TE leak",
+    "Mills",
+    "Sail",
+    "Yankee",
+    "Texas"
+   ]
+  }
+ }
 } as const;
