@@ -303,7 +303,7 @@ export function Recorrido({ pos, niveles }: { pos: string; niveles: Nivel[] }) {
   const todasL = nv ? lecciones(nv) : [];
   const glosario = useMemo(() => Object.assign({}, ...niveles.flatMap((n) => lecciones(n).map((l) => l.terminos))), [niveles]);
   const alTerminar = useCallback((r: Resumen & { score: number | null }, ids: string[]) => {
-    if (r.score !== null) { cargarAvance(pos).then((c) => c && setEnCuenta(c)); return; }
+    if (r.score !== null) cargarAvance(pos).then((c) => c && setEnCuenta(c)).catch(() => null);
     guardar((a) => ({
       ...a, mejor: { ...a.mejor, [ver]: Math.max(a.mejor[ver] ?? 0, r.aciertos / r.total) },
       puntos: { ...a.puntos, [ver]: Math.max(a.puntos?.[ver] ?? 0, r.puntos) },
@@ -314,8 +314,10 @@ export function Recorrido({ pos, niveles }: { pos: string; niveles: Nivel[] }) {
   const terminarLeccion = (id: string) => {
     if (enCuenta) {
       setEnCuenta({ ...enCuenta, hechas: enCuenta.hechas.includes(id) ? enCuenta.hechas : [...enCuenta.hechas, id] });
-      leccionHecha(pos, id).then((c) => c && setEnCuenta(c));
-    } else guardar((a) => ({ ...a, hechas: a.hechas.includes(id) ? a.hechas : [...a.hechas, id] }));
+      leccionHecha(pos, id).then((c) => c && setEnCuenta(c)).catch(() => null);
+    }
+    // Copia en el aparato también con sesión: si falla la red, no se pierde lo avanzado.
+    guardar((a) => ({ ...a, hechas: a.hechas.includes(id) ? a.hechas : [...a.hechas, id] }));
   };
   const muestra = process.env.NEXT_PUBLIC_VERCEL_ENV !== "production";
   const subir = () => window.scrollTo({ top: 0 });
